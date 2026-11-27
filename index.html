@@ -12,7 +12,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="健身教練專屬學員排課、訓練部位追蹤、課表週期與 InBody 雲端管理儀表板">
+  <meta name="description" content="健身教練專屬學員排課、訓練出席行事曆、自訂週期與 InBody 雲端管理儀表板">
 
   <!-- 動態掛載 App 圖示與 Manifest (支援加入主畫面全螢幕開啟) -->
   <link id="pwa-favicon" rel="icon" type="image/svg+xml">
@@ -44,7 +44,7 @@
       const manifestObj = {
         name: '教練隨身管理台',
         short_name: '教練管理台',
-        description: '健身教練學員排課與訓練部位追蹤系統',
+        description: '健身教練學員排課、訓練出席行事曆與週期追蹤系統',
         start_url: window.location.href.split('#')[0],
         display: 'standalone',
         orientation: 'portrait',
@@ -127,16 +127,26 @@
         </div>
       </div>
 
-      <!-- 右側：雲端同步、調整版面、新增學員、設定選單 -->
+      <!-- 右側：雲端同步、週期設定、調整版面、新增學員、設定選單 -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button type="button" id="cloud-status-btn" onclick="openCloudModal()"
           class="bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 border border-slate-300 font-extrabold text-xs px-2.5 py-2.5 rounded-xl transition flex items-center gap-1.5"
           title="設定 Google 試算表雲端同步">
           <span id="cloud-status-dot" class="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0"></span>
-          <span id="cloud-status-label" class="hidden sm:inline">本機模式</span>
-          <svg class="w-4 h-4 sm:hidden shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <span id="cloud-status-label" class="hidden md:inline">本機模式</span>
+          <svg class="w-4 h-4 md:hidden shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
           </svg>
+        </button>
+
+        <button type="button" onclick="openCycleSettingsModal()"
+          class="bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-800 border border-slate-300 font-extrabold text-xs sm:text-sm px-2.5 sm:px-3 py-2.5 rounded-xl transition flex items-center gap-1"
+          title="設定預設換課表與量 InBody 提醒天數">
+          <svg class="w-4 h-4 text-slate-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span class="hidden sm:inline">週期設定</span>
         </button>
 
         <button type="button" id="layout-toggle-btn" onclick="toggleLayoutEditMode()"
@@ -144,7 +154,7 @@
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
           </svg>
-          <span id="layout-toggle-text">版面</span>
+          <span id="layout-toggle-text" class="hidden sm:inline">版面</span>
         </button>
 
         <button type="button" onclick="openStudentModal()"
@@ -163,6 +173,10 @@
             </svg>
           </button>
           <div id="settings-dropdown" class="hidden absolute right-0 mt-2 w-60 bg-white rounded-2xl shadow-xl border border-slate-200 py-1.5 z-40">
+            <button type="button" onclick="openCycleSettingsModal()" class="w-full text-left px-4 py-2.5 text-sm font-bold text-slate-800 hover:bg-slate-50 flex items-center gap-2">
+              <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              自訂提醒週期天數設定
+            </button>
             <button type="button" onclick="openCloudModal()" class="w-full text-left px-4 py-2.5 text-sm font-bold text-blue-700 hover:bg-blue-50 flex items-center gap-2">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
               Google 雲端同步設定
@@ -267,7 +281,7 @@
               <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center font-black text-sm">醒</span>
               <div>
                 <h3 class="font-black text-slate-900 text-base">週期到期提醒</h3>
-                <p class="text-[11px] font-bold text-slate-400">課表滿 28 天 / InBody 滿 30 天</p>
+                <p id="due-alert-subtitle" class="text-[11px] font-bold text-slate-400">依預設與個別自訂週期自動提醒</p>
               </div>
             </div>
             <span id="due-alert-count" class="bg-rose-600 text-white text-xs font-extrabold px-2.5 py-1 rounded-full">0 項</span>
@@ -303,12 +317,12 @@
       </div>
     </section>
 
-    <!-- ==================== 區塊二：互動式上課月曆行事曆 ==================== -->
+    <!-- ==================== 區塊二：互動式總上課月曆行事曆 ==================== -->
     <section id="sec-calendar" data-section-id="sec-calendar" aria-label="互動式上課行事曆" class="dashboard-section">
       <div class="layout-control-bar hidden mb-3 bg-blue-100 border border-blue-300 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
           <span class="section-order-badge w-6 h-6 rounded-lg bg-blue-600 text-white font-black text-xs flex items-center justify-center">2</span>
-          <span class="font-black text-blue-950 text-sm">區塊：上課行事曆</span>
+          <span class="font-black text-blue-950 text-sm">區塊：總上課行事曆</span>
         </div>
         <div class="flex items-center gap-1.5">
           <button type="button" onclick="moveSection('sec-calendar', -1)" class="move-up-btn px-3 py-1.5 rounded-lg bg-white hover:bg-blue-600 hover:text-white disabled:opacity-40 disabled:pointer-events-none text-slate-800 font-extrabold text-xs sm:text-sm border border-blue-200 shadow-2xs transition">
@@ -324,7 +338,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
           <div class="flex items-center gap-2">
             <span class="w-2 h-5 rounded-full bg-indigo-600 inline-block"></span>
-            <h2 class="text-base sm:text-lg font-black text-slate-900">上課行事曆</h2>
+            <h2 class="text-base sm:text-lg font-black text-slate-900">總上課行事曆</h2>
           </div>
 
           <div class="flex items-center gap-1.5 sm:gap-2">
@@ -348,8 +362,8 @@
           <span class="flex items-center gap-1.5"><span class="px-1.5 py-0.5 rounded bg-sky-600 text-white text-[10px]">早</span> 早上</span>
           <span class="flex items-center gap-1.5"><span class="px-1.5 py-0.5 rounded bg-amber-500 text-white text-[10px]">中</span> 中午</span>
           <span class="flex items-center gap-1.5"><span class="px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[10px]">晚</span> 晚上</span>
-          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> 預計換課表日(+28天)</span>
-          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> 預計量InBody日(+30天)</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> 預計換課表日</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> 預計量InBody日</span>
         </div>
 
         <div class="grid grid-cols-7 bg-slate-100 rounded-t-xl border border-slate-200 text-center py-2 text-xs sm:text-sm font-black text-slate-700">
@@ -426,6 +440,68 @@
 
   </main>
 
+  <!-- ==================== 彈窗 0：全域自訂提醒週期設定 ==================== -->
+  <div id="cycle-settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <h3 class="text-lg font-black">自訂預設提醒週期</h3>
+        </div>
+        <button type="button" onclick="closeCycleSettingsModal()" class="p-1.5 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form onsubmit="saveGlobalCycleSettings(event)" class="p-5 space-y-5">
+        <p class="text-xs sm:text-sm font-medium text-slate-600 leading-relaxed">
+          設定所有學員的<strong>預設提醒週期天數</strong>。若某位學員有特殊需求，也可在該學員的「編輯」視窗中單獨覆蓋設定。
+        </p>
+
+        <div class="bg-rose-50/70 border border-rose-200 rounded-2xl p-4 space-y-2.5">
+          <label class="block text-sm font-black text-rose-950">預設「換課表」提醒週期（天）</label>
+          <div class="flex items-center gap-2">
+            <input type="number" id="setting-default-program-days" min="1" max="365" required
+              class="w-28 bg-white border border-rose-300 rounded-xl px-3.5 py-2 text-base font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500">
+            <span class="text-sm font-extrabold text-slate-700">天提醒一次</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <button type="button" onclick="document.getElementById('setting-default-program-days').value = 14" class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-100 border border-rose-200 text-xs font-extrabold text-rose-800">14 天 (2週)</button>
+            <button type="button" onclick="document.getElementById('setting-default-program-days').value = 21" class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-100 border border-rose-200 text-xs font-extrabold text-rose-800">21 天 (3週)</button>
+            <button type="button" onclick="document.getElementById('setting-default-program-days').value = 28" class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-100 border border-rose-200 text-xs font-extrabold text-rose-800">28 天 (4週)</button>
+            <button type="button" onclick="document.getElementById('setting-default-program-days').value = 42" class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-100 border border-rose-200 text-xs font-extrabold text-rose-800">42 天 (6週)</button>
+          </div>
+        </div>
+
+        <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 space-y-2.5">
+          <label class="block text-sm font-black text-amber-950">預設「量 InBody」提醒週期（天）</label>
+          <div class="flex items-center gap-2">
+            <input type="number" id="setting-default-inbody-days" min="1" max="365" required
+              class="w-28 bg-white border border-amber-300 rounded-xl px-3.5 py-2 text-base font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <span class="text-sm font-extrabold text-slate-700">天提醒一次</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <button type="button" onclick="document.getElementById('setting-default-inbody-days').value = 14" class="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-100 border border-amber-200 text-xs font-extrabold text-amber-800">14 天</button>
+            <button type="button" onclick="document.getElementById('setting-default-inbody-days').value = 30" class="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-100 border border-amber-200 text-xs font-extrabold text-amber-800">30 天 (1個月)</button>
+            <button type="button" onclick="document.getElementById('setting-default-inbody-days').value = 45" class="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-100 border border-amber-200 text-xs font-extrabold text-amber-800">45 天</button>
+            <button type="button" onclick="document.getElementById('setting-default-inbody-days').value = 60" class="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-100 border border-amber-200 text-xs font-extrabold text-amber-800">60 天 (2個月)</button>
+          </div>
+        </div>
+
+        <div class="flex gap-2.5 pt-1">
+          <button type="button" onclick="closeCycleSettingsModal()" class="flex-1 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm transition">
+            取消
+          </button>
+          <button type="submit" class="flex-1 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow-sm transition">
+            儲存週期設定
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- ==================== 彈窗 1：Google 雲端試算表雙向同步設定 ==================== -->
   <div id="cloud-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
@@ -488,6 +564,77 @@
           </ol>
 
           <pre id="gas-script-box" class="bg-slate-900 text-emerald-300 text-[11px] leading-relaxed p-3.5 rounded-xl overflow-x-auto max-h-48 font-mono select-all"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗 1.4：學員個人訓練出席行事曆與頻率看板 ==================== -->
+  <div id="attendance-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <!-- 頂部標題列 -->
+      <div class="px-5 py-4 bg-emerald-700 text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-9 h-9 rounded-xl bg-white/20 text-white flex items-center justify-center font-black text-base shrink-0">練</span>
+          <div class="min-w-0">
+            <h3 id="attendance-modal-title" class="text-base sm:text-lg font-black truncate">學員訓練出席行事曆</h3>
+            <p id="attendance-modal-subtitle" class="text-xs text-emerald-100 font-bold truncate">點擊月曆日期可直接打卡或取消紀錄</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeAttendanceModal()" class="p-1.5 rounded-lg text-white/80 hover:bg-emerald-800 hover:text-white shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- 內容滾動區 -->
+      <div class="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1">
+        <input type="hidden" id="attendance-student-id">
+
+        <!-- 4 大訓練頻率與資歷統計卡片 -->
+        <div id="attendance-stats-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <!-- JS 動態生成 -->
+        </div>
+
+        <!-- 個人月曆導覽與格子 -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 sm:p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="changePersonalCalMonth(-1)" aria-label="上個月"
+                class="p-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+              </button>
+              <span id="personal-cal-month-label" class="min-w-[105px] text-center font-black text-slate-900 text-sm sm:text-base">2026年 11月</span>
+              <button type="button" onclick="changePersonalCalMonth(1)" aria-label="下個月"
+                class="p-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-bold text-slate-600">
+              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> 已來訓練</span>
+              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-blue-100 border border-blue-400 inline-block"></span> 預計上課</span>
+            </div>
+          </div>
+
+          <!-- 星期標頭 -->
+          <div class="grid grid-cols-7 bg-slate-200/80 rounded-t-xl border border-slate-300 text-center py-1.5 text-xs font-black text-slate-700">
+            <div class="text-rose-600">日</div>
+            <div>一</div>
+            <div>二</div>
+            <div>三</div>
+            <div>四</div>
+            <div>五</div>
+            <div class="text-blue-600">六</div>
+          </div>
+
+          <!-- 月曆日期格 -->
+          <div id="personal-cal-grid" class="grid grid-cols-7 border-l border-b border-slate-300 rounded-b-xl overflow-hidden bg-slate-300 gap-px">
+            <!-- JS 動態生成 -->
+          </div>
+        </div>
+
+        <!-- 點選日期後的打卡 / 編輯操作面板 -->
+        <div id="personal-day-editor" class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 space-y-3">
+          <!-- JS 動態生成 -->
         </div>
       </div>
     </div>
@@ -637,7 +784,7 @@
     </div>
   </div>
 
-  <!-- ==================== 彈窗 3：新增 / 編輯學員資料 (含下次訓練部位快捷複選) ==================== -->
+  <!-- ==================== 彈窗 3：新增 / 編輯學員資料 (含開始重訓日、自訂週期與訓練部位) ==================== -->
   <div id="student-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden">
       <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
@@ -647,13 +794,20 @@
         </button>
       </div>
 
-      <form id="student-form" onsubmit="saveStudentForm(event)" class="p-5 space-y-4 max-h-[84vh] overflow-y-auto">
+      <form id="student-form" onsubmit="saveStudentForm(event)" class="p-5 space-y-4 max-h-[85vh] overflow-y-auto">
         <input type="hidden" id="form-student-id">
 
-        <div>
-          <label class="block text-sm font-extrabold text-slate-800 mb-1">學員姓名 *</label>
-          <input type="text" id="form-name" required placeholder="例如：林冠宇"
-            class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-sm font-extrabold text-slate-800 mb-1">學員姓名 *</label>
+            <input type="text" id="form-name" required placeholder="例如：林冠宇"
+              class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+          <div>
+            <label class="block text-sm font-extrabold text-slate-800 mb-1">開始重訓日期</label>
+            <input type="date" id="form-start-date"
+              class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          </div>
         </div>
 
         <div class="bg-blue-50/70 p-3.5 rounded-xl border border-blue-100 space-y-3">
@@ -697,17 +851,34 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-extrabold text-slate-700 mb-1">上次換課表日期</label>
-            <input type="date" id="form-program-date" required
-              class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <!-- 換課表 & InBody 日期 + 個別自訂週期天數 -->
+        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-extrabold text-slate-700 mb-1">上次換課表日期</label>
+              <input type="date" id="form-program-date" required
+                class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold text-slate-700 mb-1">換課表提醒週期 (天)</label>
+              <input type="number" id="form-program-cycle" min="1" max="365" placeholder="預設 28 天"
+                class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500">
+            </div>
           </div>
-          <div>
-            <label class="block text-xs font-extrabold text-slate-700 mb-1">上次量 InBody 日期</label>
-            <input type="date" id="form-inbody-date" required
-              class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
+
+          <div class="grid grid-cols-2 gap-3 pt-1 border-t border-slate-200/80">
+            <div>
+              <label class="block text-xs font-extrabold text-slate-700 mb-1">上次量 InBody 日期</label>
+              <input type="date" id="form-inbody-date" required
+                class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold text-slate-700 mb-1">量 InBody 週期 (天)</label>
+              <input type="number" id="form-inbody-cycle" min="1" max="365" placeholder="預設 30 天"
+                class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500">
+            </div>
           </div>
+          <p class="text-[11px] font-medium text-slate-500">💡 週期欄位若留空，將自動套用上方「週期設定」的全域預設天數。</p>
         </div>
 
         <div>
@@ -836,7 +1007,7 @@
       const parts = dateStr.split('-');
       if (parts.length !== 3) return '';
       const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), 12, 0, 0);
-      d.setDate(d.getDate() + days);
+      d.setDate(d.getDate() + Number(days || 0));
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, '0');
       const day = String(d.getDate()).padStart(2, '0');
@@ -851,7 +1022,25 @@
       const now = new Date();
       now.setHours(12, 0, 0, 0);
       const diffMs = now.getTime() - past.getTime();
-      return Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      return Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
+    }
+
+    // 計算「已開始重訓多久」人類可讀格式 (例如：1年3個月 / 4個月12天 / 18天)
+    function formatTrainingTenure(startDateStr) {
+      if (!startDateStr) return '尚未設定開始日';
+      const totalDays = calcDaysElapsed(startDateStr);
+      if (totalDays < 30) {
+        return `已重訓 ${totalDays} 天`;
+      }
+      const years = Math.floor(totalDays / 365);
+      const remainAfterYear = totalDays % 365;
+      const months = Math.floor(remainAfterYear / 30);
+      const days = remainAfterYear % 30;
+
+      if (years > 0) {
+        return months > 0 ? `已重訓 ${years} 年 ${months} 個月` : `已重訓 ${years} 年`;
+      }
+      return days > 0 ? `已重訓 ${months} 個月 ${days} 天` : `已重訓 ${months} 個月`;
     }
 
     function getWeekdayShort(dateStr) {
@@ -916,7 +1105,6 @@
         .replace(/'/g, '&#039;');
     }
 
-    // 解析學員的 nextTargets（相容陣列或逗號/斜線分隔字串）
     function normalizeTargetsList(rawTargets) {
       if (!rawTargets) return [];
       if (Array.isArray(rawTargets)) {
@@ -928,7 +1116,6 @@
         .filter(Boolean);
     }
 
-    // 渲染訓練部位標籤組
     function renderTargetBadgesHtml(rawTargets, clickableStudentId = null) {
       const list = normalizeTargetsList(rawTargets);
       if (list.length === 0) {
@@ -946,24 +1133,37 @@
       return `<div class="flex flex-wrap items-center gap-1">${chips}</div>`;
     }
 
+    // 取得學員實際生效的換課表與量 InBody 週期天數
+    function getEffectiveProgramCycle(student) {
+      const custom = Number(student && student.programCycleDays);
+      return custom > 0 ? custom : globalSettings.defaultProgramCycleDays;
+    }
+
+    function getEffectiveInbodyCycle(student) {
+      const custom = Number(student && student.inbodyCycleDays);
+      return custom > 0 ? custom : globalSettings.defaultInbodyCycleDays;
+    }
+
     // ==================== 2. 狀態與 LocalStorage + Google 雲端同步引擎 ====================
     const STORAGE_KEY_STUDENTS = 'coach_dashboard_students_v4';
     const STORAGE_KEY_TODOS = 'coach_dashboard_todos_v4';
     const STORAGE_KEY_INBODY = 'coach_dashboard_inbody_v1';
+    const STORAGE_KEY_ATTENDANCE = 'coach_dashboard_attendance_v1';
+    const STORAGE_KEY_SETTINGS = 'coach_dashboard_settings_v1';
     const STORAGE_KEY_LAYOUT = 'coach_dashboard_layout_order_v1';
     const STORAGE_KEY_CLOUD_URL = 'coach_dashboard_gas_url_v1';
     const STORAGE_KEY_LAST_SYNC = 'coach_dashboard_last_sync_v1';
     const DEFAULT_SECTION_ORDER = ['sec-today', 'sec-calendar', 'sec-students'];
 
-    // Google Apps Script 後端程式碼（支援下次訓練部位欄位同步）
-    const GAS_TEMPLATE_CODE = `// 健身教練學員管理儀表板 - Google 試算表雙向同步後端 (含下次訓練部位 & InBody)
+    // Google Apps Script 後端程式碼（支援學員資料、自訂週期、開始重訓日、InBody紀錄、訓練出席紀錄）
+    const GAS_TEMPLATE_CODE = `// 健身教練學員管理儀表板 - Google 試算表雙向同步後端 (含自訂週期、訓練出席紀錄 & InBody)
 function doGet(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var dbSheet = getOrCreateSheet(ss, '教練管理系統資料庫');
   var rawJson = dbSheet.getRange('A2').getValue();
   var payload = rawJson ? JSON.parse(rawJson) : { empty: true, students: [], todos: [] };
 
-  // 從「InBody紀錄」分頁讀取所有數據
+  // 1. 從「InBody紀錄」分頁讀取所有數據
   var inbodySheet = getOrCreateInbodySheet(ss);
   var lastRow = inbodySheet.getLastRow();
   var inbodyRecords = [];
@@ -973,12 +1173,7 @@ function doGet(e) {
       var name = String(row[0] || '').trim();
       var dateVal = row[1];
       if (!name || !dateVal) return;
-      var dateStr = '';
-      if (Object.prototype.toString.call(dateVal) === '[object Date]') {
-        dateStr = Utilities.formatDate(dateVal, Session.getScriptTimeZone(), 'yyyy-MM-dd');
-      } else {
-        dateStr = String(dateVal).trim().replace(/\\//g, '-');
-      }
+      var dateStr = formatDateCell(dateVal);
       inbodyRecords.push({
         id: 'ib_sheet_' + (idx + 2),
         studentName: name,
@@ -990,10 +1185,36 @@ function doGet(e) {
       });
     });
   }
-
   if (inbodyRecords.length > 0) {
     payload.empty = false;
     payload.inbodyRecords = inbodyRecords;
+  }
+
+  // 2. 從「訓練出席紀錄」分頁讀取所有出席日期
+  var attSheet = getOrCreateAttendanceSheet(ss);
+  var attLastRow = attSheet.getLastRow();
+  var attendanceRecords = [];
+  if (attLastRow >= 2) {
+    var attValues = attSheet.getRange(2, 1, attLastRow - 1, 4).getValues();
+    attValues.forEach(function(row, idx) {
+      var name = String(row[0] || '').trim();
+      var dateVal = row[1];
+      if (!name || !dateVal) return;
+      var dateStr = formatDateCell(dateVal);
+      var targetsStr = String(row[2] || '').trim();
+      var targetsArr = targetsStr ? targetsStr.split(/[,，、\\/]+/).map(function(s){ return s.trim(); }).filter(Boolean) : [];
+      attendanceRecords.push({
+        id: 'att_sheet_' + (idx + 2),
+        studentName: name,
+        date: dateStr,
+        targets: targetsArr,
+        note: String(row[3] || '').trim()
+      });
+    });
+  }
+  if (attendanceRecords.length > 0) {
+    payload.empty = false;
+    payload.attendanceRecords = attendanceRecords;
   }
 
   return ContentService.createTextOutput(JSON.stringify(payload))
@@ -1013,29 +1234,32 @@ function doPost(e) {
     dbSheet.getRange('A2').setValue(body);
     dbSheet.getRange('B2').setValue(new Date().toLocaleString('zh-TW'));
 
-    // 2. 同步輸出可讀性高的學員總表 (含下次訓練部位與專屬課表)
+    // 2. 同步輸出可讀性高的學員總表
     if (Array.isArray(parsed.students)) {
-      var headers = [['學員姓名', '下次上課日', '上課時段', '下次訓練部位', '上次換課表日', '上次量InBody日', '訓練備註', '專屬課表內容']];
-      dbSheet.getRange(4, 1, 1, 8).setValues(headers).setFontWeight('bold').setBackground('#e2e8f0');
+      var headers = [['學員姓名', '開始重訓日', '下次上課日', '上課時段', '下次訓練部位', '上次換課表日', '換課表週期(天)', '上次量InBody日', 'InBody週期(天)', '訓練備註', '專屬課表內容']];
+      dbSheet.getRange(4, 1, 1, 11).setValues(headers).setFontWeight('bold').setBackground('#e2e8f0');
       var lastRow = dbSheet.getLastRow();
       if (lastRow >= 5) {
-        dbSheet.getRange(5, 1, lastRow - 4, 8).clearContent();
+        dbSheet.getRange(5, 1, lastRow - 4, 11).clearContent();
       }
       if (parsed.students.length > 0) {
         var rows = parsed.students.map(function(s) {
           var targetsStr = Array.isArray(s.nextTargets) ? s.nextTargets.join('、') : (s.nextTargets || '');
           return [
             s.name || '',
+            s.startDate || '',
             s.nextDate || '',
             s.nextPeriod || '',
             targetsStr,
             s.lastProgramDate || '',
+            s.programCycleDays || '',
             s.lastInbodyDate || '',
+            s.inbodyCycleDays || '',
             s.notes || '',
             s.workoutPlan || ''
           ];
         });
-        dbSheet.getRange(5, 1, rows.length, 8).setValues(rows);
+        dbSheet.getRange(5, 1, rows.length, 11).setValues(rows);
       }
     }
 
@@ -1061,12 +1285,40 @@ function doPost(e) {
       }
     }
 
+    // 4. 同步更新「訓練出席紀錄」分頁
+    if (Array.isArray(parsed.attendanceRecords)) {
+      var attSheet = getOrCreateAttendanceSheet(ss);
+      var attLastRow = attSheet.getLastRow();
+      if (attLastRow >= 2) {
+        attSheet.getRange(2, 1, attLastRow - 1, 4).clearContent();
+      }
+      if (parsed.attendanceRecords.length > 0) {
+        var attRows = parsed.attendanceRecords.map(function(a) {
+          var tStr = Array.isArray(a.targets) ? a.targets.join('、') : (a.targets || '');
+          return [
+            a.studentName || '',
+            a.date || '',
+            tStr,
+            a.note || ''
+          ];
+        });
+        attSheet.getRange(2, 1, attRows.length, 4).setValues(attRows);
+      }
+    }
+
     return ContentService.createTextOutput(JSON.stringify({ status: 'ok', updatedAt: new Date().toISOString() }))
       .setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
     return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: err.toString() }))
       .setMimeType(ContentService.MimeType.JSON);
   }
+}
+
+function formatDateCell(dateVal) {
+  if (Object.prototype.toString.call(dateVal) === '[object Date]') {
+    return Utilities.formatDate(dateVal, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  }
+  return String(dateVal).trim().replace(/\\//g, '-');
 }
 
 function getOrCreateSheet(ss, name) {
@@ -1085,17 +1337,39 @@ function getOrCreateInbodySheet(ss) {
     sheet.getRange(1, 1, 1, 6).setValues(headers).setFontWeight('bold').setBackground('#fef3c7');
   }
   return sheet;
+}
+
+function getOrCreateAttendanceSheet(ss) {
+  var sheet = ss.getSheetByName('訓練出席紀錄');
+  if (!sheet) {
+    sheet = ss.insertSheet('訓練出席紀錄');
+    var headers = [['學員姓名', '訓練日期', '訓練部位', '當次訓練筆記']];
+    sheet.getRange(1, 1, 1, 4).setValues(headers).setFontWeight('bold').setBackground('#d1fae5');
+  }
+  return sheet;
 }`;
 
     let students = [];
     let todos = [];
     let inbodyRecords = [];
+    let attendanceRecords = [];
+    let globalSettings = {
+      defaultProgramCycleDays: 28,
+      defaultInbodyCycleDays: 30
+    };
     let sectionOrder = [...DEFAULT_SECTION_ORDER];
     let isLayoutEditMode = false;
     let cloudWebAppUrl = '';
     let cloudSyncDebounceTimer = null;
     let activeWorkoutStudentId = null;
     let activeInbodyStudentId = null;
+
+    // 學員個人訓練出席行事曆狀態
+    let activeAttendanceStudentId = null;
+    let personalCalYear = new Date().getFullYear();
+    let personalCalMonth = new Date().getMonth();
+    let personalSelectedDateStr = getLocalTodayStr(0);
+    let personalDaySelectedTargets = [];
 
     // 兩個彈窗各自目前選取的訓練部位陣列
     let formSelectedTargets = [];
@@ -1112,44 +1386,56 @@ function getOrCreateInbodySheet(ss) {
         {
           id: 'st_1',
           name: '林冠宇',
+          startDate: getLocalTodayStr(-165),
           nextDate: getLocalTodayStr(0),
           nextPeriod: '早上',
           nextTargets: ['胸', '三頭'],
           lastProgramDate: getLocalTodayStr(-31),
+          programCycleDays: '',
           lastInbodyDate: getLocalTodayStr(-15),
+          inbodyCycleDays: '',
           notes: '目標增肌減脂。深蹲目前 80kg 4x8，右肩前側偶爾緊繃，熱身需加強肩袖激活。',
           workoutPlan: '【週一／四 胸＋三頭推訓練】\n1. 槓鈴臥推 4組 x 8下 (65kg) 休90秒\n2. 上斜啞鈴臥推 4組 x 10下 (22kg) 休75秒\n3. 雙槓撐體 3組 x 10下 休60秒\n4. 繩索三頭下壓 3組 x 12下 休60秒'
         },
         {
           id: 'st_2',
           name: '吳家豪',
+          startDate: getLocalTodayStr(-92),
           nextDate: getLocalTodayStr(0),
           nextPeriod: '中午',
           nextTargets: ['背', '核心'],
           lastProgramDate: getLocalTodayStr(-18),
+          programCycleDays: 21,
           lastInbodyDate: getLocalTodayStr(-22),
+          inbodyCycleDays: '',
           notes: '久坐上班族，下背容易痠痛，每次訓練前先做 10 分鐘核心穩定與胸椎活動度。',
           workoutPlan: '【背部肌力＋下背穩定課表】\n1. 鳥狗式＋死蟲式 3組 x 10下/邊\n2. 滑輪下拉 4組 x 10下 (45kg) 休75秒\n3. 啞鈴單臂划船 3組 x 12下 (14kg) 休60秒\n4. 臀橋推舉 3組 x 15下 (30kg) 休60秒'
         },
         {
           id: 'st_3',
           name: '陳小美',
+          startDate: getLocalTodayStr(-240),
           nextDate: getLocalTodayStr(0),
           nextPeriod: '晚上',
           nextTargets: ['臀腿', '核心'],
           lastProgramDate: getLocalTodayStr(-12),
+          programCycleDays: '',
           lastInbodyDate: getLocalTodayStr(-34),
+          inbodyCycleDays: '',
           notes: '體態雕塑、臀腿線條。硬舉 55kg 姿勢穩定，記得提醒量 InBody。',
           workoutPlan: '【臀腿線條雕塑課表】\n1. 傳統硬舉 4組 x 8下 (55kg) 休90秒\n2. 槓鈴臀推 4組 x 12下 (60kg) 休75秒\n3. 保加利亞分腿蹲 3組 x 10下/邊 (8kg) 休60秒\n4. 棒式核心穩定 3組 x 45秒'
         },
         {
           id: 'st_4',
           name: '張淑芬',
+          startDate: getLocalTodayStr(-48),
           nextDate: getLocalTodayStr(1),
           nextPeriod: '早上',
           nextTargets: ['臀腿', '有氧'],
           lastProgramDate: getLocalTodayStr(-28),
+          programCycleDays: '',
           lastInbodyDate: getLocalTodayStr(-20),
+          inbodyCycleDays: 45,
           notes: '改善膝蓋無力、增強下肢肌力。上下階梯訓練表現進步很多，避免高衝擊跳躍。',
           workoutPlan: '【下肢肌力與心肺訓練】\n1. 箱上坐站起立 3組 x 12下\n2. 登階訓練 3組 x 10下/腳\n3. 彈力帶側向行走 3組 x 12步\n4. 腳踏車低衝擊有氧 15分鐘'
         }
@@ -1166,6 +1452,18 @@ function getOrCreateInbodySheet(ss) {
       ];
     }
 
+    function getDefaultAttendanceRecords() {
+      return [
+        { id: 'att_1', studentName: '林冠宇', date: getLocalTodayStr(-14), targets: ['胸', '三頭'], note: '臥推 65kg 完成度佳' },
+        { id: 'att_2', studentName: '林冠宇', date: getLocalTodayStr(-10), targets: ['背', '二頭'], note: '引體向上進步 2 下' },
+        { id: 'att_3', studentName: '林冠宇', date: getLocalTodayStr(-7), targets: ['臀腿', '核心'], note: '深蹲 80kg 4x8 穩定' },
+        { id: 'att_4', studentName: '林冠宇', date: getLocalTodayStr(-3), targets: ['肩', '有氧'], note: '肩推 18kg' },
+        { id: 'att_5', studentName: '陳小美', date: getLocalTodayStr(-9), targets: ['臀腿', '核心'], note: '臀推 60kg' },
+        { id: 'att_6', studentName: '陳小美', date: getLocalTodayStr(-4), targets: ['背', '肩'], note: '划船動作控制提升' },
+        { id: 'att_7', studentName: '吳家豪', date: getLocalTodayStr(-6), targets: ['背', '核心'], note: '下背無不適' }
+      ];
+    }
+
     function getDefaultTodos() {
       return [
         { id: 'td_1', text: '幫林冠宇編排下一階段 4 週肌肥大課表', done: false },
@@ -1179,6 +1477,19 @@ function getOrCreateInbodySheet(ss) {
         cloudWebAppUrl = localStorage.getItem(STORAGE_KEY_CLOUD_URL) || '';
       } catch (e) {
         cloudWebAppUrl = '';
+      }
+
+      try {
+        const rawSettings = localStorage.getItem(STORAGE_KEY_SETTINGS);
+        if (rawSettings) {
+          const parsedSet = JSON.parse(rawSettings);
+          if (parsedSet && typeof parsedSet === 'object') {
+            globalSettings.defaultProgramCycleDays = Number(parsedSet.defaultProgramCycleDays) || 28;
+            globalSettings.defaultInbodyCycleDays = Number(parsedSet.defaultInbodyCycleDays) || 30;
+          }
+        }
+      } catch (e) {
+        globalSettings = { defaultProgramCycleDays: 28, defaultInbodyCycleDays: 30 };
       }
 
       try {
@@ -1218,6 +1529,19 @@ function getOrCreateInbodySheet(ss) {
         }
       } catch (err) {
         inbodyRecords = getDefaultInbodyRecords();
+      }
+
+      try {
+        const rawAtt = localStorage.getItem(STORAGE_KEY_ATTENDANCE);
+        if (rawAtt) {
+          const parsedAtt = JSON.parse(rawAtt);
+          attendanceRecords = Array.isArray(parsedAtt) ? parsedAtt : getDefaultAttendanceRecords();
+        } else {
+          attendanceRecords = getDefaultAttendanceRecords();
+          localStorage.setItem(STORAGE_KEY_ATTENDANCE, JSON.stringify(attendanceRecords));
+        }
+      } catch (err) {
+        attendanceRecords = getDefaultAttendanceRecords();
       }
 
       try {
@@ -1261,6 +1585,24 @@ function getOrCreateInbodySheet(ss) {
       scheduleCloudPush();
     }
 
+    function saveAttendanceRecords() {
+      try {
+        localStorage.setItem(STORAGE_KEY_ATTENDANCE, JSON.stringify(attendanceRecords));
+      } catch (e) {
+        console.error('本機儲存訓練出席紀錄失敗', e);
+      }
+      scheduleCloudPush();
+    }
+
+    function saveGlobalSettings() {
+      try {
+        localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(globalSettings));
+      } catch (e) {
+        console.error('本機儲存週期設定失敗', e);
+      }
+      scheduleCloudPush();
+    }
+
     function saveSectionOrder() {
       try {
         localStorage.setItem(STORAGE_KEY_LAYOUT, JSON.stringify(sectionOrder));
@@ -1268,6 +1610,31 @@ function getOrCreateInbodySheet(ss) {
         console.error('本機儲存版面順序失敗', e);
       }
       scheduleCloudPush();
+    }
+
+    // ==================== 2.3 全域週期設定彈窗控制 ====================
+    function openCycleSettingsModal() {
+      const dropdown = document.getElementById('settings-dropdown');
+      if (dropdown) dropdown.classList.add('hidden');
+      document.getElementById('setting-default-program-days').value = globalSettings.defaultProgramCycleDays || 28;
+      document.getElementById('setting-default-inbody-days').value = globalSettings.defaultInbodyCycleDays || 30;
+      document.getElementById('cycle-settings-modal').classList.remove('hidden');
+    }
+
+    function closeCycleSettingsModal() {
+      document.getElementById('cycle-settings-modal').classList.add('hidden');
+    }
+
+    function saveGlobalCycleSettings(e) {
+      e.preventDefault();
+      const progVal = parseInt(document.getElementById('setting-default-program-days').value, 10);
+      const inbodyVal = parseInt(document.getElementById('setting-default-inbody-days').value, 10);
+      if (progVal > 0) globalSettings.defaultProgramCycleDays = progVal;
+      if (inbodyVal > 0) globalSettings.defaultInbodyCycleDays = inbodyVal;
+      saveGlobalSettings();
+      closeCycleSettingsModal();
+      renderAll();
+      showToast(`已更新預設週期：換課表 ${globalSettings.defaultProgramCycleDays} 天 / InBody ${globalSettings.defaultInbodyCycleDays} 天`);
     }
 
     // ==================== 2.5 Google 雲端雙向同步方法 ====================
@@ -1340,6 +1707,8 @@ function getOrCreateInbodySheet(ss) {
         students,
         todos,
         inbodyRecords,
+        attendanceRecords,
+        globalSettings,
         sectionOrder
       };
 
@@ -1386,6 +1755,10 @@ function getOrCreateInbodySheet(ss) {
           if (Array.isArray(data.todos)) {
             todos = data.todos;
           }
+          if (data.globalSettings && typeof data.globalSettings === 'object') {
+            globalSettings.defaultProgramCycleDays = Number(data.globalSettings.defaultProgramCycleDays) || 28;
+            globalSettings.defaultInbodyCycleDays = Number(data.globalSettings.defaultInbodyCycleDays) || 30;
+          }
           if (Array.isArray(data.inbodyRecords)) {
             inbodyRecords = data.inbodyRecords;
             students.forEach(st => {
@@ -1395,6 +1768,9 @@ function getOrCreateInbodySheet(ss) {
               }
             });
           }
+          if (Array.isArray(data.attendanceRecords)) {
+            attendanceRecords = data.attendanceRecords;
+          }
           if (Array.isArray(data.sectionOrder) && data.sectionOrder.length === DEFAULT_SECTION_ORDER.length) {
             const isValid = DEFAULT_SECTION_ORDER.every(id => data.sectionOrder.includes(id));
             if (isValid) sectionOrder = data.sectionOrder;
@@ -1403,6 +1779,8 @@ function getOrCreateInbodySheet(ss) {
           localStorage.setItem(STORAGE_KEY_STUDENTS, JSON.stringify(students));
           localStorage.setItem(STORAGE_KEY_TODOS, JSON.stringify(todos));
           localStorage.setItem(STORAGE_KEY_INBODY, JSON.stringify(inbodyRecords));
+          localStorage.setItem(STORAGE_KEY_ATTENDANCE, JSON.stringify(attendanceRecords));
+          localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(globalSettings));
           localStorage.setItem(STORAGE_KEY_LAYOUT, JSON.stringify(sectionOrder));
 
           const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -1412,6 +1790,9 @@ function getOrCreateInbodySheet(ss) {
           renderAll();
           if (activeInbodyStudentId) {
             renderInbodyModalContent(activeInbodyStudentId);
+          }
+          if (activeAttendanceStudentId) {
+            renderAttendanceModalContent();
           }
           updateCloudStatusUI('synced', '已同步雲端');
           if (!isSilent) showToast('已從 Google 試算表載入最新資料！');
@@ -1543,7 +1924,7 @@ function getOrCreateInbodySheet(ss) {
         controlBars.forEach(bar => bar.classList.remove('hidden'));
 
         toggleBtn.className = 'bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white border border-blue-600 font-black text-xs sm:text-sm px-3 py-2.5 rounded-xl shadow-sm transition flex items-center gap-1';
-        toggleText.textContent = '完成';
+        if (toggleText) toggleText.textContent = '完成';
         applySectionOrder();
       } else {
         container.classList.remove('layout-editing');
@@ -1551,7 +1932,7 @@ function getOrCreateInbodySheet(ss) {
         controlBars.forEach(bar => bar.classList.add('hidden'));
 
         toggleBtn.className = 'bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-800 border border-slate-300 font-extrabold text-xs sm:text-sm px-2.5 sm:px-3 py-2.5 rounded-xl transition flex items-center gap-1';
-        toggleText.textContent = '版面';
+        if (toggleText) toggleText.textContent = '版面';
         saveSectionOrder();
         showToast('已儲存自訂版面順序');
       }
@@ -1593,6 +1974,11 @@ function getOrCreateInbodySheet(ss) {
         const headerDateEl = document.getElementById('header-today-text');
         if (headerDateEl) {
           headerDateEl.textContent = formatFullDateWithWeekday(todayStr);
+        }
+
+        const dueSubEl = document.getElementById('due-alert-subtitle');
+        if (dueSubEl) {
+          dueSubEl.textContent = `預設：換課表 ${globalSettings.defaultProgramCycleDays} 天 / InBody ${globalSettings.defaultInbodyCycleDays} 天`;
         }
 
         renderTodayClasses();
@@ -1647,7 +2033,7 @@ function getOrCreateInbodySheet(ss) {
             <button type="button" onclick="completeTodayTraining('${s.id}')"
               class="w-full bg-white hover:bg-blue-600 text-blue-700 hover:text-white active:bg-blue-700 border border-blue-300 font-extrabold py-2.5 rounded-lg text-xs sm:text-sm transition flex items-center justify-center gap-1.5 shadow-2xs">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-              <span>完成訓練並排下次</span>
+              <span>完成訓練並打卡排下次</span>
             </button>
           </div>
         `;
@@ -1662,23 +2048,27 @@ function getOrCreateInbodySheet(ss) {
       const alerts = [];
       students.forEach(s => {
         const progDays = calcDaysElapsed(s.lastProgramDate);
-        if (progDays >= 28) {
+        const progCycle = getEffectiveProgramCycle(s);
+        if (progDays >= progCycle) {
           alerts.push({
             studentId: s.id,
             name: s.name,
             type: 'program',
             label: '該換課表了',
-            days: progDays
+            days: progDays,
+            cycle: progCycle
           });
         }
         const inbodyDays = calcDaysElapsed(s.lastInbodyDate);
-        if (inbodyDays >= 30) {
+        const inbodyCycle = getEffectiveInbodyCycle(s);
+        if (inbodyDays >= inbodyCycle) {
           alerts.push({
             studentId: s.id,
             name: s.name,
             type: 'inbody',
             label: '該量 InBody',
-            days: inbodyDays
+            days: inbodyDays,
+            cycle: inbodyCycle
           });
         }
       });
@@ -1689,7 +2079,7 @@ function getOrCreateInbodySheet(ss) {
         container.innerHTML = `
           <div class="h-full min-h-[130px] flex flex-col items-center justify-center text-center p-4 bg-emerald-50/50 rounded-xl border border-dashed border-emerald-200">
             <p class="text-sm font-extrabold text-emerald-700">目前所有學員週期皆正常</p>
-            <p class="text-xs font-medium text-emerald-600/80 mt-1">尚無滿 28 天換課表或滿 30 天 InBody</p>
+            <p class="text-xs font-medium text-emerald-600/80 mt-1">尚無達到換課表或量測 InBody 天數</p>
           </div>
         `;
         return;
@@ -1714,7 +2104,7 @@ function getOrCreateInbodySheet(ss) {
                 <span class="${tagStyle} text-[11px] font-black px-2 py-0.5 rounded-md">${a.label}</span>
                 <span class="font-black text-sm truncate">${escapeHtml(a.name)}</span>
               </div>
-              <p class="text-xs font-bold opacity-80 mt-1">距離上次已過 <span class="underline font-black">${a.days} 天</span></p>
+              <p class="text-xs font-bold opacity-85 mt-1">已過 <span class="underline font-black">${a.days} 天</span>（設定週期 ${a.cycle} 天）</p>
             </div>
             <button type="button" onclick="resetCycleToToday('${a.studentId}', '${a.type}')"
               class="${btnStyle} text-xs font-extrabold px-3 py-2.5 rounded-lg shrink-0 shadow-2xs transition">
@@ -1757,7 +2147,7 @@ function getOrCreateInbodySheet(ss) {
       `).join('');
     }
 
-    // ==================== 5. 區塊二：互動式月曆渲染 ====================
+    // ==================== 5. 區塊二：總上課月曆渲染 ====================
     function renderCalendar() {
       const grid = document.getElementById('calendar-grid');
       const monthLabel = document.getElementById('calendar-month-label');
@@ -1780,11 +2170,11 @@ function getOrCreateInbodySheet(ss) {
           ensureDay(s.nextDate).classes.push(s);
         }
         if (s.lastProgramDate) {
-          const pDue = addDaysToDateStr(s.lastProgramDate, 28);
+          const pDue = addDaysToDateStr(s.lastProgramDate, getEffectiveProgramCycle(s));
           if (pDue) ensureDay(pDue).dueProg.push(s);
         }
         if (s.lastInbodyDate) {
-          const iDue = addDaysToDateStr(s.lastInbodyDate, 30);
+          const iDue = addDaysToDateStr(s.lastInbodyDate, getEffectiveInbodyCycle(s));
           if (iDue) ensureDay(iDue).dueInbody.push(s);
         }
       });
@@ -1867,8 +2257,8 @@ function getOrCreateInbodySheet(ss) {
         .filter(s => s.nextDate === selectedDateStr)
         .sort((a, b) => getPeriodRank(a.nextPeriod) - getPeriodRank(b.nextPeriod));
 
-      const dayDueProg = students.filter(s => addDaysToDateStr(s.lastProgramDate, 28) === selectedDateStr);
-      const dayDueInbody = students.filter(s => addDaysToDateStr(s.lastInbodyDate, 30) === selectedDateStr);
+      const dayDueProg = students.filter(s => addDaysToDateStr(s.lastProgramDate, getEffectiveProgramCycle(s)) === selectedDateStr);
+      const dayDueInbody = students.filter(s => addDaysToDateStr(s.lastInbodyDate, getEffectiveInbodyCycle(s)) === selectedDateStr);
 
       if (dayClasses.length === 0 && dayDueProg.length === 0 && dayDueInbody.length === 0) {
         container.innerHTML = `
@@ -1902,11 +2292,12 @@ function getOrCreateInbodySheet(ss) {
       });
 
       dayDueProg.forEach(s => {
+        const cyc = getEffectiveProgramCycle(s);
         html += `
           <div class="bg-rose-50 border border-rose-200 rounded-xl p-3 flex items-center justify-between gap-2">
             <div class="min-w-0">
               <span class="bg-rose-600 text-white text-[11px] font-black px-2 py-0.5 rounded-md">預計換課表</span>
-              <p class="font-black text-rose-950 text-sm mt-1 truncate">${escapeHtml(s.name)}（滿 28 天）</p>
+              <p class="font-black text-rose-950 text-sm mt-1 truncate">${escapeHtml(s.name)}（滿 ${cyc} 天）</p>
             </div>
             <button type="button" onclick="resetCycleToToday('${s.id}', 'program')" class="bg-rose-600 text-white text-xs font-extrabold px-2.5 py-1.5 rounded-lg shrink-0">
               已換課表
@@ -1916,11 +2307,12 @@ function getOrCreateInbodySheet(ss) {
       });
 
       dayDueInbody.forEach(s => {
+        const cyc = getEffectiveInbodyCycle(s);
         html += `
           <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-center justify-between gap-2">
             <div class="min-w-0">
               <span class="bg-amber-500 text-white text-[11px] font-black px-2 py-0.5 rounded-md">預計量 InBody</span>
-              <p class="font-black text-amber-950 text-sm mt-1 truncate">${escapeHtml(s.name)}（滿 30 天）</p>
+              <p class="font-black text-amber-950 text-sm mt-1 truncate">${escapeHtml(s.name)}（滿 ${cyc} 天）</p>
             </div>
             <button type="button" onclick="resetCycleToToday('${s.id}', 'inbody')" class="bg-amber-600 text-white text-xs font-extrabold px-2.5 py-1.5 rounded-lg shrink-0">
               已量測
@@ -1961,27 +2353,40 @@ function getOrCreateInbodySheet(ss) {
       }
 
       const todayStr = getLocalTodayStr(0);
+      const currentMonthPrefix = todayStr.slice(0, 7);
 
       grid.innerHTML = filtered.map(s => {
         const isToday = s.nextDate === todayStr;
         const progDays = calcDaysElapsed(s.lastProgramDate);
+        const progCycle = getEffectiveProgramCycle(s);
         const inbodyDays = calcDaysElapsed(s.lastInbodyDate);
-        const isProgDue = progDays >= 28;
-        const isInbodyDue = inbodyDays >= 30;
+        const inbodyCycle = getEffectiveInbodyCycle(s);
+        const isProgDue = progDays >= progCycle;
+        const isInbodyDue = inbodyDays >= inbodyCycle;
+
         const hasPlan = Boolean(s.workoutPlan && s.workoutPlan.trim());
         const stInbodyList = getStudentInbodyHistory(s.name);
         const latestIb = stInbodyList.length > 0 ? stInbodyList[0] : null;
         const targetsHtml = renderTargetBadgesHtml(s.nextTargets, s.id);
 
+        // 計算學員出席次數與重訓資歷
+        const stAttList = getStudentAttendanceList(s.name);
+        const monthAttCount = stAttList.filter(a => a.date && a.date.startsWith(currentMonthPrefix)).length;
+        const tenureText = formatTrainingTenure(s.startDate);
+
         return `
           <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between gap-3.5">
             <div>
-              <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+              <!-- 卡片標題列：姓名 + 重訓資歷 + 編輯/刪除 -->
+              <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-100">
                 <div class="flex items-center gap-2.5 min-w-0">
-                  <div class="w-9 h-9 rounded-xl bg-slate-800 text-white font-black text-base flex items-center justify-center shrink-0">
+                  <div class="w-10 h-10 rounded-xl bg-slate-800 text-white font-black text-base flex items-center justify-center shrink-0">
                     ${escapeHtml(s.name.charAt(0) || '學')}
                   </div>
-                  <h3 class="text-lg font-black text-slate-900 truncate">${escapeHtml(s.name)}</h3>
+                  <div class="min-w-0">
+                    <h3 class="text-lg font-black text-slate-900 truncate leading-tight">${escapeHtml(s.name)}</h3>
+                    <p class="text-[11px] font-extrabold text-emerald-700 mt-0.5 truncate">${escapeHtml(tenureText)}</p>
+                  </div>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
                   <button type="button" onclick="openStudentModal('${s.id}')"
@@ -1995,33 +2400,54 @@ function getOrCreateInbodySheet(ss) {
                 </div>
               </div>
 
-              <!-- 專屬課表 & InBody 數據看板快捷按鈕列 -->
-              <div class="mt-3 grid grid-cols-2 gap-2">
-                <button type="button" onclick="openWorkoutModal('${s.id}')"
-                  class="p-2.5 rounded-xl border text-left transition flex flex-col justify-between gap-1 ${hasPlan ? 'bg-slate-900 hover:bg-slate-800 text-white border-slate-900 shadow-2xs' : 'bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-200'}">
-                  <div class="flex items-center justify-between w-full">
-                    <span class="text-xs font-black">📋 專屬課表</span>
-                    <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded ${hasPlan ? 'bg-blue-500 text-white' : 'bg-slate-200 text-slate-600'}">
-                      ${hasPlan ? '已編排' : '空白'}
-                    </span>
+              <!-- 個人訓練行事曆 / 專屬課表 / InBody 數據 三大功能按鈕列 -->
+              <div class="mt-3 space-y-2">
+                <!-- 專屬個人訓練出席行事曆 (全寬醒目按鈕) -->
+                <button type="button" onclick="openAttendanceModal('${s.id}')"
+                  class="w-full p-2.5 rounded-xl border bg-emerald-50/80 hover:bg-emerald-100/80 border-emerald-200 text-left transition flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="text-sm">🗓️</span>
+                    <div class="min-w-0">
+                      <span class="text-xs font-black text-emerald-950 block">訓練出席行事曆 & 頻率</span>
+                      <span class="text-[11px] font-bold text-emerald-700 truncate block">點擊查看個人月曆或補登出席日期</span>
+                    </div>
                   </div>
-                  <span class="text-[11px] truncate w-full ${hasPlan ? 'text-slate-300' : 'text-slate-500'}">
-                    ${hasPlan ? escapeHtml(s.workoutPlan.split('\n')[0]) : '點擊輸入或複製課表'}
-                  </span>
+                  <div class="text-right shrink-0">
+                    <span class="inline-block text-[11px] font-black px-2 py-0.5 rounded-md bg-emerald-600 text-white">
+                      本月 ${monthAttCount} 次
+                    </span>
+                    <span class="block text-[10px] font-extrabold text-emerald-800 mt-0.5">累計 ${stAttList.length} 堂</span>
+                  </div>
                 </button>
 
-                <button type="button" onclick="openInbodyModal('${s.id}')"
-                  class="p-2.5 rounded-xl border bg-amber-50/70 hover:bg-amber-100/80 border-amber-200 text-left transition flex flex-col justify-between gap-1">
-                  <div class="flex items-center justify-between w-full">
-                    <span class="text-xs font-black text-amber-950">📈 InBody 紀錄</span>
-                    <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-200/80 text-amber-900">
-                      ${stInbodyList.length} 筆
+                <!-- 專屬課表 & InBody 雙欄按鈕 -->
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" onclick="openWorkoutModal('${s.id}')"
+                    class="p-2.5 rounded-xl border text-left transition flex flex-col justify-between gap-1 ${hasPlan ? 'bg-slate-900 hover:bg-slate-800 text-white border-slate-900 shadow-2xs' : 'bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-200'}">
+                    <div class="flex items-center justify-between w-full">
+                      <span class="text-xs font-black">📋 專屬課表</span>
+                      <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded ${hasPlan ? 'bg-blue-500 text-white' : 'bg-slate-200 text-slate-600'}">
+                        ${hasPlan ? '已編排' : '空白'}
+                      </span>
+                    </div>
+                    <span class="text-[11px] truncate w-full ${hasPlan ? 'text-slate-300' : 'text-slate-500'}">
+                      ${hasPlan ? escapeHtml(s.workoutPlan.split('\n')[0]) : '點擊輸入或複製'}
                     </span>
-                  </div>
-                  <span class="text-[11px] font-bold text-amber-800 truncate w-full">
-                    ${latestIb ? `${latestIb.weight}kg · 肌${latestIb.muscle} · 脂${latestIb.fat}%` : '點擊查看或新增數據'}
-                  </span>
-                </button>
+                  </button>
+
+                  <button type="button" onclick="openInbodyModal('${s.id}')"
+                    class="p-2.5 rounded-xl border bg-amber-50/70 hover:bg-amber-100/80 border-amber-200 text-left transition flex flex-col justify-between gap-1">
+                    <div class="flex items-center justify-between w-full">
+                      <span class="text-xs font-black text-amber-950">📈 InBody</span>
+                      <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-200/80 text-amber-900">
+                        ${stInbodyList.length} 筆
+                      </span>
+                    </div>
+                    <span class="text-[11px] font-bold text-amber-800 truncate w-full">
+                      ${latestIb ? `${latestIb.weight}kg · 肌${latestIb.muscle} · 脂${latestIb.fat}%` : '查看或新增數據'}
+                    </span>
+                  </button>
+                </div>
               </div>
 
               <!-- 下次上課日期 + 訓練部位標籤 + 早/中/晚三大按鈕 -->
@@ -2036,7 +2462,7 @@ function getOrCreateInbodySheet(ss) {
                   </div>
                 </div>
 
-                <!-- 訓練部位顯示列（點擊可直接調整部位） -->
+                <!-- 訓練部位顯示列 -->
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex-1 min-w-0">${targetsHtml}</div>
                   <button type="button" onclick="openQuickScheduleModal('${s.id}')" class="text-[11px] font-extrabold text-blue-700 hover:underline shrink-0">
@@ -2066,14 +2492,14 @@ function getOrCreateInbodySheet(ss) {
                 </div>
               </div>
 
-              <!-- 換課表 & InBody 週期追蹤 -->
+              <!-- 換課表 & InBody 週期追蹤 (顯示自訂週期天數與直接改日期) -->
               <div class="mt-3 grid grid-cols-2 gap-2.5">
                 <div class="rounded-xl p-2.5 border ${isProgDue ? 'bg-rose-50 border-rose-200' : 'bg-slate-50 border-slate-200'} flex flex-col justify-between gap-2">
                   <div>
                     <div class="flex items-center justify-between gap-1">
                       <span class="text-[11px] font-extrabold ${isProgDue ? 'text-rose-800' : 'text-slate-600'}">上次換課表</span>
-                      <span class="text-[11px] font-black px-1.5 py-0.5 rounded ${isProgDue ? 'bg-rose-600 text-white' : 'bg-slate-200 text-slate-700'}">
-                        已過 ${progDays} 天
+                      <span class="text-[10px] font-black px-1.5 py-0.5 rounded ${isProgDue ? 'bg-rose-600 text-white' : 'bg-slate-200 text-slate-700'}">
+                        ${progDays}/${progCycle}天
                       </span>
                     </div>
                     <input type="date" value="${s.lastProgramDate || ''}" onchange="updateCycleDate('${s.id}', 'lastProgramDate', this.value)"
@@ -2089,8 +2515,8 @@ function getOrCreateInbodySheet(ss) {
                   <div>
                     <div class="flex items-center justify-between gap-1">
                       <span class="text-[11px] font-extrabold ${isInbodyDue ? 'text-amber-800' : 'text-slate-600'}">量 InBody</span>
-                      <span class="text-[11px] font-black px-1.5 py-0.5 rounded ${isInbodyDue ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-700'}">
-                        已過 ${inbodyDays} 天
+                      <span class="text-[10px] font-black px-1.5 py-0.5 rounded ${isInbodyDue ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-700'}">
+                        ${inbodyDays}/${inbodyCycle}天
                       </span>
                     </div>
                     <input type="date" value="${s.lastInbodyDate || ''}" onchange="updateCycleDate('${s.id}', 'lastInbodyDate', this.value)"
@@ -2115,14 +2541,54 @@ function getOrCreateInbodySheet(ss) {
     }
 
     // ==================== 7. 互動操作事件函式 ====================
+    function getStudentAttendanceList(studentName) {
+      if (!studentName) return [];
+      const target = studentName.trim();
+      return attendanceRecords
+        .filter(a => a.studentName && a.studentName.trim() === target)
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    }
+
+    function upsertAttendanceRecord(studentName, dateStr, targets = [], note = '') {
+      if (!studentName || !dateStr) return;
+      const trimmedName = studentName.trim();
+      const existingIdx = attendanceRecords.findIndex(
+        a => a.studentName && a.studentName.trim() === trimmedName && a.date === dateStr
+      );
+      if (existingIdx !== -1) {
+        attendanceRecords[existingIdx].targets = targets;
+        if (note !== undefined) attendanceRecords[existingIdx].note = note;
+      } else {
+        attendanceRecords.unshift({
+          id: 'att_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          studentName: trimmedName,
+          date: dateStr,
+          targets: Array.isArray(targets) ? targets : [],
+          note: note || ''
+        });
+      }
+      saveAttendanceRecords();
+    }
+
     function completeTodayTraining(id) {
       const st = students.find(s => s.id === id);
       if (!st) return;
+      const todayStr = getLocalTodayStr(0);
       const oldPeriod = st.nextPeriod || '晚上';
+      const trainedTargets = normalizeTargetsList(st.nextTargets);
+
+      // 自動把今天寫入該學員的訓練出席紀錄中！
+      upsertAttendanceRecord(st.name, todayStr, trainedTargets, '完成預約訓練打卡');
+
+      // 如果學員尚未設定開始重訓日，自動幫他設為今天
+      if (!st.startDate) {
+        st.startDate = todayStr;
+      }
+
       st.nextDate = '';
       saveStudents();
       renderAll();
-      showToast(`已完成 ${st.name} 今日訓練！`);
+      showToast(`已將 ${st.name} 今日訓練寫入出席行事曆！`);
       openQuickScheduleModal(st.id, getLocalTodayStr(7), oldPeriod, `為「${st.name}」安排下次上課`);
     }
 
@@ -2227,6 +2693,256 @@ function getOrCreateInbodySheet(ss) {
       selectedDateStr = dateStr;
       renderCalendar();
       renderSelectedDateDetails();
+    }
+
+    // ==================== 7.3 學員專屬訓練出席行事曆與頻率看板邏輯 ====================
+    function openAttendanceModal(studentId) {
+      const st = students.find(s => s.id === studentId);
+      if (!st) return;
+      activeAttendanceStudentId = studentId;
+
+      const now = new Date();
+      personalCalYear = now.getFullYear();
+      personalCalMonth = now.getMonth();
+      personalSelectedDateStr = getLocalTodayStr(0);
+
+      document.getElementById('attendance-student-id').value = st.id;
+      document.getElementById('attendance-modal-title').textContent = `${st.name} — 訓練出席行事曆`;
+
+      renderAttendanceModalContent();
+      document.getElementById('attendance-modal').classList.remove('hidden');
+    }
+
+    function closeAttendanceModal() {
+      document.getElementById('attendance-modal').classList.add('hidden');
+      activeAttendanceStudentId = null;
+      renderStudentCards();
+    }
+
+    function changePersonalCalMonth(delta) {
+      personalCalMonth += delta;
+      if (personalCalMonth < 0) {
+        personalCalMonth = 11;
+        personalCalYear -= 1;
+      } else if (personalCalMonth > 11) {
+        personalCalMonth = 0;
+        personalCalYear += 1;
+      }
+      renderAttendanceModalContent();
+    }
+
+    function selectPersonalCalDate(dateStr) {
+      personalSelectedDateStr = dateStr;
+      renderAttendanceModalContent();
+    }
+
+    function togglePersonalDayTarget(part) {
+      const idx = personalDaySelectedTargets.indexOf(part);
+      if (idx === -1) {
+        personalDaySelectedTargets.push(part);
+      } else {
+        personalDaySelectedTargets.splice(idx, 1);
+      }
+      renderPersonalDayTargetButtons();
+    }
+
+    function renderPersonalDayTargetButtons() {
+      const container = document.getElementById('personal-day-target-btns');
+      if (!container) return;
+      container.innerHTML = PRESET_BODY_PARTS.map(part => {
+        const isActive = personalDaySelectedTargets.includes(part);
+        const cls = isActive
+          ? 'bg-emerald-600 text-white border-emerald-600 shadow-2xs'
+          : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50';
+        return `
+          <button type="button" onclick="togglePersonalDayTarget('${part}')"
+            class="py-1.5 rounded-lg text-xs font-black border transition ${cls}">
+            ${part}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function savePersonalDayAttendance(e) {
+      e.preventDefault();
+      const st = students.find(s => s.id === activeAttendanceStudentId);
+      if (!st || !personalSelectedDateStr) return;
+
+      const noteVal = document.getElementById('personal-day-note-input').value.trim();
+      upsertAttendanceRecord(st.name, personalSelectedDateStr, [...personalDaySelectedTargets], noteVal);
+
+      if (!st.startDate || personalSelectedDateStr < st.startDate) {
+        st.startDate = personalSelectedDateStr;
+        saveStudents();
+      }
+
+      renderAttendanceModalContent();
+      renderStudentCards();
+      showToast(`已儲存 ${st.name} 於 ${personalSelectedDateStr} 的訓練紀錄！`);
+    }
+
+    function removePersonalDayAttendance() {
+      const st = students.find(s => s.id === activeAttendanceStudentId);
+      if (!st || !personalSelectedDateStr) return;
+      const trimmedName = st.name.trim();
+      attendanceRecords = attendanceRecords.filter(
+        a => !(a.studentName && a.studentName.trim() === trimmedName && a.date === personalSelectedDateStr)
+      );
+      saveAttendanceRecords();
+      renderAttendanceModalContent();
+      renderStudentCards();
+      showToast(`已取消 ${personalSelectedDateStr} 的訓練打卡紀錄`);
+    }
+
+    function renderAttendanceModalContent() {
+      const st = students.find(s => s.id === activeAttendanceStudentId);
+      if (!st) return;
+
+      const stRecords = getStudentAttendanceList(st.name);
+      const recordMap = {};
+      stRecords.forEach(r => {
+        recordMap[r.date] = r;
+      });
+
+      const todayStr = getLocalTodayStr(0);
+      const currentMonthPrefix = `${personalCalYear}-${String(personalCalMonth + 1).padStart(2, '0')}`;
+      const viewedMonthCount = stRecords.filter(r => r.date && r.date.startsWith(currentMonthPrefix)).length;
+
+      // 計算重訓資歷與平均每週訓練頻率
+      const startDateEff = st.startDate || (stRecords.length > 0 ? stRecords[stRecords.length - 1].date : '');
+      const totalDaysSinceStart = startDateEff ? Math.max(1, calcDaysElapsed(startDateEff)) : 0;
+      const totalWeeks = totalDaysSinceStart > 0 ? Math.max(1, totalDaysSinceStart / 7) : 1;
+      const avgPerWeek = stRecords.length > 0 ? (stRecords.length / totalWeeks).toFixed(1) : '0.0';
+
+      document.getElementById('attendance-modal-subtitle').textContent = startDateEff
+        ? `開始重訓日：${startDateEff}（${formatTrainingTenure(startDateEff)}）`
+        : '尚未設定開始重訓日，可在「編輯學員」設定';
+
+      // 渲染頂部 4 張數據卡片
+      document.getElementById('attendance-stats-grid').innerHTML = `
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-2.5 sm:p-3 text-center">
+          <span class="text-[11px] font-extrabold text-slate-500">重訓資歷</span>
+          <div class="text-sm sm:text-base font-black text-slate-900 mt-1 leading-tight">
+            ${startDateEff ? formatTrainingTenure(startDateEff).replace('已重訓 ', '') : '未設定'}
+          </div>
+          <span class="text-[10px] font-bold text-slate-400 block mt-0.5">${startDateEff ? `共 ${totalDaysSinceStart} 天` : '點擊編輯設定'}</span>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-2.5 sm:p-3 text-center">
+          <span class="text-[11px] font-extrabold text-emerald-800">${personalCalMonth + 1}月訓練次數</span>
+          <div class="text-lg sm:text-xl font-black text-emerald-950 mt-0.5">${viewedMonthCount}<span class="text-xs font-bold ml-0.5">次</span></div>
+          <span class="text-[10px] font-bold text-emerald-700 block">檢視月份統計</span>
+        </div>
+        <div class="bg-blue-50 border border-blue-200 rounded-2xl p-2.5 sm:p-3 text-center">
+          <span class="text-[11px] font-extrabold text-blue-800">平均訓練頻率</span>
+          <div class="text-lg sm:text-xl font-black text-blue-950 mt-0.5">${avgPerWeek}<span class="text-xs font-bold ml-0.5">次/週</span></div>
+          <span class="text-[10px] font-bold text-blue-700 block">依資歷自動估算</span>
+        </div>
+        <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-2.5 sm:p-3 text-center">
+          <span class="text-[11px] font-extrabold text-indigo-800">累計總堂數</span>
+          <div class="text-lg sm:text-xl font-black text-indigo-950 mt-0.5">${stRecords.length}<span class="text-xs font-bold ml-0.5">堂</span></div>
+          <span class="text-[10px] font-bold text-indigo-700 block">歷史出席總計</span>
+        </div>
+      `;
+
+      // 渲染個人月曆
+      document.getElementById('personal-cal-month-label').textContent = `${personalCalYear}年 ${personalCalMonth + 1}月`;
+      const firstDay = new Date(personalCalYear, personalCalMonth, 1).getDay();
+      const daysInMonth = new Date(personalCalYear, personalCalMonth + 1, 0).getDate();
+      const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+
+      let calHtml = '';
+      for (let i = 0; i < totalCells; i++) {
+        const dayNum = i - firstDay + 1;
+        if (dayNum < 1 || dayNum > daysInMonth) {
+          calHtml += `<div class="bg-slate-100/80 min-h-[58px] sm:min-h-[68px]"></div>`;
+          continue;
+        }
+        const dateStr = `${personalCalYear}-${String(personalCalMonth + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+        const attRec = recordMap[dateStr];
+        const isToday = dateStr === todayStr;
+        const isSelected = dateStr === personalSelectedDateStr;
+        const isScheduledNext = st.nextDate === dateStr;
+
+        let bgCls = 'bg-white hover:bg-emerald-50/60';
+        if (attRec) {
+          bgCls = 'bg-emerald-100/90 hover:bg-emerald-200/80';
+        } else if (isScheduledNext) {
+          bgCls = 'bg-blue-50/90 hover:bg-blue-100/80';
+        }
+
+        if (isSelected) {
+          bgCls += ' ring-2 ring-inset ring-slate-900';
+        }
+
+        const tList = attRec ? normalizeTargetsList(attRec.targets) : [];
+        const tagBadge = attRec
+          ? `<div class="mt-0.5 bg-emerald-600 text-white text-[10px] font-black px-1 py-0.5 rounded truncate text-center leading-tight">
+               ✓ ${tList.length > 0 ? escapeHtml(tList.slice(0, 2).join('/')) : '已練'}
+             </div>`
+          : (isScheduledNext
+            ? `<div class="mt-0.5 bg-blue-600 text-white text-[10px] font-black px-1 py-0.5 rounded truncate text-center leading-tight">預約</div>`
+            : '');
+
+        calHtml += `
+          <div onclick="selectPersonalCalDate('${dateStr}')"
+            class="${bgCls} min-h-[60px] sm:min-h-[70px] p-1 cursor-pointer transition flex flex-col justify-between select-none">
+            <div class="flex items-center justify-between">
+              <span class="w-5 h-5 rounded-full flex items-center justify-center text-xs font-black ${isToday ? 'bg-slate-900 text-white' : (attRec ? 'text-emerald-950' : 'text-slate-700')}">
+                ${dayNum}
+              </span>
+              ${attRec ? '<span class="w-2 h-2 rounded-full bg-emerald-600"></span>' : ''}
+            </div>
+            ${tagBadge}
+          </div>
+        `;
+      }
+      document.getElementById('personal-cal-grid').innerHTML = calHtml;
+
+      // 渲染下方「選取日期打卡 / 編輯面板」
+      const selectedRec = recordMap[personalSelectedDateStr];
+      if (selectedRec) {
+        personalDaySelectedTargets = [...normalizeTargetsList(selectedRec.targets)];
+      } else if (st.nextDate === personalSelectedDateStr) {
+        personalDaySelectedTargets = [...normalizeTargetsList(st.nextTargets)];
+      } else {
+        personalDaySelectedTargets = [];
+      }
+
+      const editorEl = document.getElementById('personal-day-editor');
+      editorEl.innerHTML = `
+        <form onsubmit="savePersonalDayAttendance(event)" class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-black text-emerald-900">${formatFullDateWithWeekday(personalSelectedDateStr)}</span>
+              <span class="ml-1.5 text-[11px] font-black px-2 py-0.5 rounded-full ${selectedRec ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700'}">
+                ${selectedRec ? '✓ 已完成訓練打卡' : '尚未打卡'}
+              </span>
+            </div>
+            ${selectedRec ? `
+              <button type="button" onclick="removePersonalDayAttendance()"
+                class="text-xs font-extrabold text-rose-600 hover:underline bg-white px-2.5 py-1 rounded-lg border border-rose-200">
+                取消此日打卡
+              </button>
+            ` : ''}
+          </div>
+
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1.5">當次訓練部位（可複選）</label>
+            <div id="personal-day-target-btns" class="grid grid-cols-4 gap-1.5"></div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="text" id="personal-day-note-input" value="${escapeHtml(selectedRec ? selectedRec.note : '')}"
+              placeholder="輸入當次訓練筆記（例如：深蹲破 PR 85kg、狀況佳...）"
+              class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <button type="submit"
+              class="bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-black text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-2xs transition shrink-0">
+              ${selectedRec ? '更新此日訓練紀錄' : '✓ 打卡此日有來訓練'}
+            </button>
+          </div>
+        </form>
+      `;
+      renderPersonalDayTargetButtons();
     }
 
     // ==================== 7.5 專屬課表抽屜 & InBody 數據看板邏輯 ====================
@@ -2523,7 +3239,6 @@ function getOrCreateInbodySheet(ss) {
       const customParts = customRaw
         ? customRaw.split(/[,，、\/]+/).map(s => s.trim()).filter(Boolean)
         : [];
-      // 合併並去重
       const combined = [...presetArr];
       customParts.forEach(cp => {
         if (!combined.includes(cp)) combined.push(cp);
@@ -2558,27 +3273,38 @@ function getOrCreateInbodySheet(ss) {
       const title = document.getElementById('modal-title');
       const form = document.getElementById('student-form');
 
+      const progCycleInput = document.getElementById('form-program-cycle');
+      const inbodyCycleInput = document.getElementById('form-inbody-cycle');
+      progCycleInput.placeholder = `預設 ${globalSettings.defaultProgramCycleDays} 天`;
+      inbodyCycleInput.placeholder = `預設 ${globalSettings.defaultInbodyCycleDays} 天`;
+
       if (studentId) {
         const st = students.find(s => s.id === studentId);
         if (!st) return;
         title.textContent = `編輯學員：${st.name}`;
         document.getElementById('form-student-id').value = st.id;
         document.getElementById('form-name').value = st.name;
+        document.getElementById('form-start-date').value = st.startDate || '';
         document.getElementById('form-next-date').value = st.nextDate || '';
         selectFormPeriod(st.nextPeriod || '晚上');
         setupTargetSelector('form', st.nextTargets || []);
         document.getElementById('form-program-date').value = st.lastProgramDate || getLocalTodayStr(0);
+        progCycleInput.value = st.programCycleDays || '';
         document.getElementById('form-inbody-date').value = st.lastInbodyDate || getLocalTodayStr(0);
+        inbodyCycleInput.value = st.inbodyCycleDays || '';
         document.getElementById('form-notes').value = st.notes || '';
       } else {
         title.textContent = '新增學員';
         form.reset();
         document.getElementById('form-student-id').value = '';
+        document.getElementById('form-start-date').value = getLocalTodayStr(0);
         document.getElementById('form-next-date').value = selectedDateStr || getLocalTodayStr(1);
         selectFormPeriod('晚上');
         setupTargetSelector('form', []);
         document.getElementById('form-program-date').value = getLocalTodayStr(0);
+        progCycleInput.value = '';
         document.getElementById('form-inbody-date').value = getLocalTodayStr(0);
+        inbodyCycleInput.value = '';
       }
 
       updateFormDateWeekdayHint();
@@ -2592,13 +3318,19 @@ function getOrCreateInbodySheet(ss) {
     function saveStudentForm(e) {
       e.preventDefault();
       const id = document.getElementById('form-student-id').value;
+      const progCycRaw = parseInt(document.getElementById('form-program-cycle').value, 10);
+      const inbodyCycRaw = parseInt(document.getElementById('form-inbody-cycle').value, 10);
+
       const data = {
         name: document.getElementById('form-name').value.trim(),
+        startDate: document.getElementById('form-start-date').value,
         nextDate: document.getElementById('form-next-date').value,
         nextPeriod: document.getElementById('form-next-period').value,
         nextTargets: collectTargetSelectorValues('form'),
         lastProgramDate: document.getElementById('form-program-date').value,
+        programCycleDays: progCycRaw > 0 ? progCycRaw : '',
         lastInbodyDate: document.getElementById('form-inbody-date').value,
+        inbodyCycleDays: inbodyCycRaw > 0 ? inbodyCycRaw : '',
         notes: document.getElementById('form-notes').value.trim()
       };
 
@@ -2731,9 +3463,13 @@ function getOrCreateInbodySheet(ss) {
           students = getDefaultStudents();
           todos = getDefaultTodos();
           inbodyRecords = getDefaultInbodyRecords();
+          attendanceRecords = getDefaultAttendanceRecords();
+          globalSettings = { defaultProgramCycleDays: 28, defaultInbodyCycleDays: 30 };
           saveStudents();
           saveTodos();
           saveInbodyRecords();
+          saveAttendanceRecords();
+          saveGlobalSettings();
           jumpToCalendarToday();
           renderAll();
           showToast('已恢復為預設範例資料');
@@ -2753,6 +3489,8 @@ function getOrCreateInbodySheet(ss) {
         students,
         todos,
         inbodyRecords,
+        attendanceRecords,
+        globalSettings,
         sectionOrder
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -2781,6 +3519,17 @@ function getOrCreateInbodySheet(ss) {
             if (Array.isArray(parsed.inbodyRecords)) {
               inbodyRecords = parsed.inbodyRecords;
               saveInbodyRecords();
+            }
+            if (Array.isArray(parsed.attendanceRecords)) {
+              attendanceRecords = parsed.attendanceRecords;
+              saveAttendanceRecords();
+            }
+            if (parsed.globalSettings && typeof parsed.globalSettings === 'object') {
+              globalSettings = {
+                defaultProgramCycleDays: Number(parsed.globalSettings.defaultProgramCycleDays) || 28,
+                defaultInbodyCycleDays: Number(parsed.globalSettings.defaultInbodyCycleDays) || 30
+              };
+              saveGlobalSettings();
             }
             if (Array.isArray(parsed.sectionOrder) && parsed.sectionOrder.length === DEFAULT_SECTION_ORDER.length) {
               sectionOrder = parsed.sectionOrder;
