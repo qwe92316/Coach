@@ -9,114 +9,912 @@
   <title>教練隨身管理台</title>
   <style>
     :root {
-      --primary: #0f766e;
-      --primary-dark: #115e59;
-      --primary-light: #f0fdfa;
-      --accent: #0284c7;
-      --amber-bg: #fffbeb;
-      --amber-border: #fde68a;
-      --amber-text: #92400e;
-      --danger: #dc2626;
-      --danger-light: #fef2f2;
-      --bg: #f4f7f8;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
+      --primary: #0f766e; --primary-dark: #115e59; --accent: #0284c7;
+      --amber-bg: #fffbeb; --amber-border: #fde68a; --amber-text: #92400e;
+      --danger: #dc2626; --danger-light: #fef2f2;
+      --bg: #f4f7f8; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
       --radius: 14px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      padding-bottom: 48px;
-    }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 48px; }
     .container { max-width: 1120px; margin: 0 auto; padding: 16px; }
-    header {
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 30;
-    }
-    .header-inner {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 12px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
+    header { background: var(--card); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 30; }
+    .header-inner { max-width: 1120px; margin: 0 auto; padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
     .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-icon {
-      width: 42px; height: 42px; border-radius: 12px;
-      background: var(--primary); color: #fff;
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 18px;
-    }
+    .brand-icon { width: 42px; height: 42px; border-radius: 12px; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; }
     .brand h1 { margin: 0; font-size: 18px; font-weight: 800; }
     .brand-date { font-size: 13px; color: var(--primary); font-weight: 600; }
     .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    button {
-      font-family: inherit; cursor: pointer; border: 1px solid var(--border);
-      background: #fff; color: var(--text); border-radius: 10px;
-      padding: 8px 13px; font-size: 13px; font-weight: 600;
-      display: inline-flex; align-items: center; gap: 6px;
-      transition: all 0.15s ease;
-    }
+    button { font-family: inherit; cursor: pointer; border: 1px solid var(--border); background: #fff; color: var(--text); border-radius: 10px; padding: 8px 13px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
     button:active { transform: scale(0.98); }
     .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
     .btn-primary:hover { background: var(--primary-dark); }
     .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
     .btn-danger { background: var(--danger-light); color: var(--danger); border-color: #fecaca; }
     .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
-    .sync-pill {
-      background: #f1f5f9; border: 1px solid var(--border);
-      padding: 8px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
-    }
+    .sync-pill { background: #f1f5f9; border: 1px solid var(--border); padding: 8px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
     .sync-pill.connected { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; display: inline-block; }
     .connected .dot { background: #10b981; }
-
-    /* KPI Grid */
-    .kpi-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px;
-    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
     @media (max-width: 760px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
-    .kpi-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
-    }
+    .kpi-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
     .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
     .kpi-val { font-size: 24px; font-weight: 800; margin-top: 2px; }
-    .kpi-badge {
-      width: 38px; height: 38px; border-radius: 10px;
-      display: flex; align-items: center; justify-content: center; font-size: 18px;
+    .kpi-badge { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+    .section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 18px 0 10px; }
+    .section-title { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .section-bar { width: 4px; height: 18px; border-radius: 4px; background: var(--primary); }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 12px; }
+    .panel-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #f1f5f9; color: #334155; }
+    .tag-green { background: #dcfce7; color: #166534; }
+    .tag-amber { background: #fef3c7; color: #92400e; }
+    .tag-red { background: #fee2e2; color: #991b1b; }
+    .tag-blue { background: #e0f2fe; color: #075985; }
+    .today-item { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 10px; background: #fafafa; }
+    .today-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .reminder-banner { margin-top: 8px; background: var(--amber-bg); border: 1px solid var(--amber-border); color: var(--amber-text); border-radius: 9px; padding: 7px 10px; font-size: 13px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    input[type="text"], input[type="number"], input[type="date"], select, textarea { font-family: inherit; font-size: 14px; color: var(--text); background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; width: 100%; outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15,118,110,0.12); }
+    textarea { resize: vertical; min-height: 76px; line-height: 1.5; }
+    .student-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (max-width: 760px) { .student-grid { grid-template-columns: 1fr; } }
+    .student-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+    .student-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .student-name { font-size: 17px; font-weight: 800; margin: 0; }
+    .student-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .student-summary { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 9px 11px; font-size: 12px; color: #334155; }
+    .card-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: none; align-items: center; justify-content: center; padding: 12px; z-index: 60; overflow-y: auto; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #fff; border-radius: 16px; width: 100%; max-width: 720px; max-height: 92vh; display: flex; flex-direction: column; box-shadow: 0 20px 40px rgba(0,0,0,0.2); overflow: hidden; }
+    .modal-head { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .modal-head h2 { margin: 0; font-size: 17px; font-weight: 800; }
+    .modal-body { padding: 16px 18px; overflow-y: auto; flex: 1; }
+    .modal-foot { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; background: #f8fafc; }
+    .form-group { margin-bottom: 12px; }
+    .form-label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: #1e293b; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    @media (max-width: 600px) { .grid-2, .grid-4 { grid-template-columns: 1fr 1fr; } }
+    .chip-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .chip-btn { justify-content: center; padding: 9px 6px; font-size: 13px; font-weight: 700; border-radius: 10px; background: #fff; border: 1px solid var(--border); }
+    .chip-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .cal-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+    .cal-dow { font-size: 11px; font-weight: 700; color: var(--muted); padding: 4px 0; }
+    .cal-day { aspect-ratio: 1 / 1; border-radius: 10px; border: 1px solid transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; cursor: pointer; background: #f8fafc; }
+    .cal-day.empty { background: transparent; cursor: default; }
+    .cal-day.attended { background: #dcfce7; color: #14532d; border-color: #86efac; font-weight: 800; }
+    .cal-day.selected { outline: 2px solid var(--primary); outline-offset: 1px; }
+    .cal-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--primary); margin-top: 2px; }
+    .timeline-card { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; background: #fff; }
+    .note-block { margin-top: 8px; padding: 8px 10px; border-radius: 8px; font-size: 13px; white-space: pre-wrap; word-break: break-word; line-height: 1.5; }
+    .note-status { background: #f8fafc; border-left: 3px solid #0f766e; }
+    .note-comm { background: #f0f9ff; border-left: 3px solid #0284c7; }
+    .note-next { background: #fffbeb; border-left: 3px solid #f59e0b; color: #78350f; }
+    .ex-row { display: grid; grid-template-columns: 2.2fr 1fr 1.2fr 1.6fr auto; gap: 6px; align-items: center; margin-bottom: 8px; background: #f8fafc; padding: 8px; border-radius: 10px; border: 1px solid var(--border); }
+    @media (max-width: 680px) { .ex-row { grid-template-columns: 1fr 1fr; } .ex-row .ex-name, .ex-row .ex-note { grid-column: 1 / -1; } }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">練</div>
+        <div>
+          <h1>教練隨身管理台</h1>
+          <div class="brand-date" id="todayDateText">載入中...</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="sync-pill" id="cloudStatusBtn" onclick="openCloudModal()">
+          <span class="dot"></span><span id="cloudStatusText">雲端同步（尚未綁定）</span>
+        </button>
+        <button type="button" onclick="openSettingsModal()">⚙️ 週期設定</button>
+        <button type="button" class="btn-primary" onclick="openStudentModal()">+ 新增學員</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpi-grid">
+      <div class="kpi-card"><div><div class="kpi-label">總學員數</div><div class="kpi-val" id="kpiTotal">0 位</div></div><div class="kpi-badge" style="background:#eef2ff;">👥</div></div>
+      <div class="kpi-card"><div><div class="kpi-label">今日上課人數</div><div class="kpi-val" style="color:#0f766e;" id="kpiToday">0 位</div></div><div class="kpi-badge" style="background:#f0fdfa;">🏋️</div></div>
+      <div class="kpi-card"><div><div class="kpi-label">待換課表提醒</div><div class="kpi-val" style="color:#dc2626;" id="kpiPlanDue">0 位</div></div><div class="kpi-badge" style="background:#fef2f2;">📋</div></div>
+      <div class="kpi-card"><div><div class="kpi-label">待量 InBody 提醒</div><div class="kpi-val" style="color:#d97706;" id="kpiInbodyDue">0 位</div></div><div class="kpi-badge" style="background:#fffbeb;">📈</div></div>
+    </section>
+
+    <div class="section-head">
+      <div class="section-title"><span class="section-bar"></span>今日工作台</div>
+      <div style="font-size:12px;color:var(--muted);" id="globalCycleLabel">預設週期：換課表 28 天 / InBody 30 天</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-row">
+        <div style="font-weight:800;font-size:14px;">🔔 週期到期智能提醒</div>
+        <span class="tag tag-red" id="dueCountBadge">0 項</span>
+      </div>
+      <div id="dueListContainer" style="margin-top:8px;font-size:13px;color:var(--muted);">目前所有學員皆在週期內</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-row">
+        <div style="font-weight:800;font-size:14px;">📅 今日排定上課名單</div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span class="tag tag-green" id="todayCountBadge">0 位</span>
+          <button type="button" class="btn-sm" onclick="openTempAddModal()">+ 臨時加課</button>
+        </div>
+      </div>
+      <div id="todayListContainer" style="margin-top:8px;font-size:13px;color:var(--muted);">今日尚無排定上課學員</div>
+    </div>
+
+    <div class="section-head">
+      <div class="section-title"><span class="section-bar"></span>學員管理列表 <span class="tag" id="filteredCountBadge">0 人</span></div>
+      <div class="toolbar">
+        <input type="text" id="searchInput" placeholder="搜尋姓名、部位或備註..." style="width:210px;" oninput="renderAll()" />
+        <select id="filterSelect" style="width:140px;" onchange="renderAll()">
+          <option value="all">全部學員</option>
+          <option value="today">今日上課</option>
+          <option value="planDue">待換課表</option>
+          <option value="inbodyDue">待量 InBody</option>
+        </select>
+      </div>
+    </div>
+    <div class="student-grid" id="studentGrid"></div>
+  </main>
+
+  <div class="modal-backdrop" id="studentModal">
+    <div class="modal" style="max-width:540px;">
+      <div class="modal-head"><h2 id="studentModalTitle">新增學員</h2><button type="button" class="btn-sm" onclick="closeModal('studentModal')">✕</button></div>
+      <div class="modal-body">
+        <input type="hidden" id="editStudentId" />
+        <div class="grid-2">
+          <div class="form-group"><label class="form-label">學員姓名 *</label><input type="text" id="stName" placeholder="例如：王小美" /></div>
+          <div class="form-group"><label class="form-label">固定每週上課日（可複選）</label><div style="display:flex;gap:4px;flex-wrap:wrap;" id="weekdaySelector"></div></div>
+        </div>
+        <div class="form-group"><label class="form-label">基本資料 / 訓練目標 / 傷痛史備註</label><textarea id="stGoal" placeholder="例如：增肌減脂、強化上背與核心"></textarea></div>
+        <div class="grid-2">
+          <div class="form-group"><label class="form-label">專屬換課表週期（天）</label><input type="number" id="stPlanCycle" placeholder="預設 28" /></div>
+          <div class="form-group"><label class="form-label">專屬 InBody 週期（天）</label><input type="number" id="stInbodyCycle" placeholder="預設 30" /></div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group"><label class="form-label">上次換課表日期</label><input type="date" id="stLastPlanDate" /></div>
+          <div class="form-group"><label class="form-label">起始訓練日期（計算資歷）</label><input type="date" id="stStartDate" /></div>
+        </div>
+      </div>
+      <div class="modal-foot"><button type="button" onclick="closeModal('studentModal')">取消</button><button type="button" class="btn-primary" onclick="saveStudent()">儲存學員資料</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="attendanceModal">
+    <div class="modal">
+      <div class="modal-head"><h2 id="attModalTitle">訓練出席與三段式筆記</h2><button type="button" class="btn-sm" onclick="closeModal('attendanceModal')">✕</button></div>
+      <div class="modal-body">
+        <div id="pinnedNextReminderBox" style="display:none;margin-bottom:12px;"></div>
+        <div id="attStatsBar" style="background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:13px;"></div>
+        <div class="panel" style="padding:12px;">
+          <div class="cal-nav">
+            <button type="button" class="btn-sm" onclick="changeCalMonth(-1)">◀ 上個月</button>
+            <strong id="calMonthLabel">2026年11月</strong>
+            <button type="button" class="btn-sm" onclick="changeCalMonth(1)">下個月 ▶</button>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+        <div class="panel" style="background:#f0fdfa;border-color:#99f6e4;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+            <div><strong id="selectedDateLabel" style="font-size:15px;">2026-11-28</strong><span class="tag tag-green" id="dayCheckStatusBadge" style="margin-left:6px;">尚未打卡</span></div>
+            <button type="button" class="btn-danger btn-sm" id="removeAttBtn" onclick="removeAttendanceDay()" style="display:none;">取消此日打卡</button>
+          </div>
+          <div class="form-group"><label class="form-label">當次訓練部位（可複選）</label><div class="chip-grid" id="muscleChips"></div></div>
+          <div class="form-group"><label class="form-label">💪 本次訓練狀況 / 動作與重量</label><textarea id="attStatusInput" placeholder="記錄當天訓練表現、肌肉感受度或重量變化"></textarea></div>
+          <div class="form-group"><label class="form-label">💬 溝通內容 / 教練回應</label><textarea id="attCommInput" placeholder="記錄與學員溝通的重點、給予的動作調整建議"></textarea></div>
+          <div class="form-group"><label class="form-label">🔔 下次上課提醒 / 待確認事項（會自動置頂並顯示於今日名單）</label><textarea id="attNextInput" placeholder="例如：下次上課前先問手臂恢復狀況、確認自主核心練習"></textarea></div>
+          <button type="button" class="btn-primary" style="width:100%;justify-content:center;padding:11px;" onclick="saveAttendanceDay()">✓ 儲存並更新此日訓練紀錄</button>
+        </div>
+        <div style="margin-top:16px;"><div style="font-weight:800;font-size:15px;margin-bottom:8px;">📋 歷史訓練與溝通紀錄總覽</div><div id="attHistoryTimeline"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="planModal">
+    <div class="modal">
+      <div class="modal-head"><h2 id="planModalTitle">專屬課表（分日期條列）</h2><button type="button" class="btn-sm" onclick="closeModal('planModal')">✕</button></div>
+      <div class="modal-body">
+        <div class="panel" style="background:#f8fafc;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px;">
+            <strong style="font-size:14px;">＋ 新增 / 編輯單日課表</strong>
+            <button type="button" class="btn-sm" onclick="copyLastWorkoutToForm()">📋 複製上次課表微調重量</button>
+          </div>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div><label class="form-label">課表日期</label><input type="date" id="wkDateInput" /></div>
+            <div><label class="form-label">課表標題 / 訓練重點</label><input type="text" id="wkTitleInput" placeholder="例如：上肢推拉＋核心穩定" /></div>
+          </div>
+          <label class="form-label">動作項目條列（一列一個動作）</label>
+          <div id="exerciseRowsContainer"></div>
+          <button type="button" class="btn-sm" onclick="addExerciseRow()" style="margin-top:4px;">+ 新增下一個動作</button>
+          <div style="margin-top:12px;"><button type="button" class="btn-primary" onclick="saveWorkoutSession()">💾 儲存此日課表（並更新換課表日）</button></div>
+        </div>
+        <div id="legacyPlanBox" style="display:none;margin-bottom:12px;" class="panel">
+          <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px;">📌 舊版純文字課表備份</div>
+          <div id="legacyPlanText" style="font-size:13px;white-space:pre-wrap;"></div>
+        </div>
+        <div style="font-weight:800;font-size:15px;margin:12px 0 8px;">🗂️ 歷史專屬課表清單</div>
+        <div id="workoutHistoryList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="inbodyModal">
+    <div class="modal">
+      <div class="modal-head"><h2 id="inbodyModalTitle">InBody 身體組成追蹤</h2><button type="button" class="btn-sm" onclick="closeModal('inbodyModal')">✕</button></div>
+      <div class="modal-body">
+        <div class="panel" style="padding:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+            <strong style="font-size:14px;">📊 趨勢折線圖</strong>
+            <div style="display:flex;gap:4px;flex-wrap:wrap;" id="chartMetricBtns"></div>
+          </div>
+          <div id="svgChartContainer" style="width:100%;overflow-x:auto;"></div>
+        </div>
+        <div class="panel" style="background:#f8fafc;">
+          <strong style="font-size:14px;display:block;margin-bottom:8px;">＋ 新增 InBody 測量紀錄</strong>
+          <div class="form-group"><label class="form-label">測量日期</label><input type="date" id="ibDate" /></div>
+          <div class="grid-4">
+            <div class="form-group"><label class="form-label">體重 (kg)</label><input type="number" step="0.1" id="ibWeight" placeholder="58.0" /></div>
+            <div class="form-group"><label class="form-label">骨骼肌重 (kg)</label><input type="number" step="0.1" id="ibMuscle" placeholder="23.5" /></div>
+            <div class="form-group"><label class="form-label">體脂率 (%)</label><input type="number" step="0.1" id="ibPbf" placeholder="26.0" /></div>
+            <div class="form-group"><label class="form-label">體脂肪重 (kg)</label><input type="number" step="0.1" id="ibFat" placeholder="15.1" /></div>
+          </div>
+          <button type="button" class="btn-primary" onclick="saveInbodyRecord()">儲存 InBody 紀錄</button>
+        </div>
+        <div style="font-weight:800;font-size:15px;margin:12px 0 8px;">📑 歷史數據與 4 項自動變化量</div>
+        <div id="inbodyHistoryList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-head"><h2>⚙️ 全域預設提醒週期</h2><button type="button" class="btn-sm" onclick="closeModal('settingsModal')">✕</button></div>
+      <div class="modal-body">
+        <div class="form-group"><label class="form-label">預設換課表提醒週期（天）</label><input type="number" id="setPlanDays" value="28" /></div>
+        <div class="form-group"><label class="form-label">預設量測 InBody 提醒週期（天）</label><input type="number" id="setInbodyDays" value="30" /></div>
+      </div>
+      <div class="modal-foot"><button type="button" onclick="closeModal('settingsModal')">取消</button><button type="button" class="btn-primary" onclick="saveSettings()">儲存設定</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="tempAddModal">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-head"><h2>+ 今日臨時加課</h2><button type="button" class="btn-sm" onclick="closeModal('tempAddModal')">✕</button></div>
+      <div class="modal-body"><div class="form-group"><label class="form-label">選擇要加入今日名單的學員</label><select id="tempStudentSelect"></select></div></div>
+      <div class="modal-foot"><button type="button" onclick="closeModal('tempAddModal')">取消</button><button type="button" class="btn-primary" onclick="confirmTempAdd()">加入今日名單</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="cloudModal">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-head"><h2>☁️ Google 試算表雙向雲端同步</h2><button type="button" class="btn-sm" onclick="closeModal('cloudModal')">✕</button></div>
+      <div class="modal-body">
+        <div class="form-group"><label class="form-label">Google Apps Script 網頁應用程式網址（/exec）</label><input type="text" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" /></div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+          <button type="button" class="btn-primary" onclick="saveAndTestGasUrl()">測試並儲存連線</button>
+          <button type="button" class="btn-accent" onclick="pushToCloud()">⬆️ 立即推送到雲端</button>
+          <button type="button" class="btn-primary" onclick="pullFromCloud()">⬇️ 立即從雲端拉取</button>
+        </div>
+        <div id="syncLogText" style="font-size:12px;color:var(--muted);margin-bottom:12px;">尚未進行同步操作</div>
+        <div style="border-top:1px solid var(--border);padding-top:12px;">
+          <div style="font-size:13px;font-weight:700;margin-bottom:6px;">需要重新部署試算表後端嗎？</div>
+          <button type="button" class="btn-sm" onclick="copyGasCode()">📋 一鍵複製雲端程式碼（Apps Script）</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'coach_pwa_data_v3';
+    const MUSCLES = ['胸', '背', '臀腿', '肩', '二頭', '三頭', '核心', '有氧'];
+    const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
+    let state = { settings: { planDays: 28, inbodyDays: 30, gasUrl: '', lastSync: '' }, students: [], tempToday: { date: '', ids: [] } };
+    let activeStudentId = null, calYear = new Date().getFullYear(), calMonth = new Date().getMonth(), selectedDateStr = getTodayStr(), selectedMuscles = [], activeChartMetric = 'weight';
+
+    function getTodayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function formatChineseDate(dateStr) {
+      const p = dateStr.split('-').map(Number);
+      const d = new Date(p[0], p[1] - 1, p[2]);
+      return `${p[0]}年${p[1]}月${p[2]}日 星期${WEEKDAYS[d.getDay()]}`;
+    }
+    function daysBetween(d1, d2) {
+      if (!d1 || !d2) return null;
+      return Math.floor((new Date(d2 + 'T00:00:00') - new Date(d1 + 'T00:00:00')) / 86400000);
+    }
+    function esc(s) {
+      return s == null ? '' : String(s).replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"').replace(/'/g,''');
+    }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg; t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2600);
+    }
+    function parseCombinedNote(noteStr) {
+      const text = String(noteStr || '').trim();
+      if (!text) return { status: '', comm: '', nextReminder: '' };
+      const mS = text.match(/💪\s*訓練狀況[：:]\s*([\s\S]*?)(?=\n💬\s*溝通回應[：:]|\n🔔\s*下次提醒[：:]|$)/);
+      const mC = text.match(/💬\s*溝通回應[：:]\s*([\s\S]*?)(?=\n🔔\s*下次提醒[：:]|$)/);
+      const mN = text.match(/🔔\s*下次提醒[：:]\s*([\s\S]*)$/);
+      if (mS || mC || mN) return { status: mS ? mS[1].trim() : '', comm: mC ? mC[1].trim() : '', nextReminder: mN ? mN[1].trim() : '' };
+      return { status: text, comm: '', nextReminder: '' };
+    }
+    function buildCombinedNote(status, comm, nextReminder) {
+      const p = [];
+      if (status && status.trim()) p.push(`💪 訓練狀況：${status.trim()}`);
+      if (comm && comm.trim()) p.push(`💬 溝通回應：${comm.trim()}`);
+      if (nextReminder && nextReminder.trim()) p.push(`🔔 下次提醒：${nextReminder.trim()}`);
+      return p.join('\n');
+    }
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('coach_pwa_data_v2') || localStorage.getItem('coach_pwa_data_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.settings = Object.assign({ planDays: 28, inbodyDays: 30, gasUrl: '', lastSync: '' }, parsed.settings || {});
+          state.students = Array.isArray(parsed.students) ? parsed.students : [];
+          state.tempToday = parsed.tempToday || { date: getTodayStr(), ids: [] };
+        }
+      } catch (e) {}
+      if (state.tempToday.date !== getTodayStr()) state.tempToday = { date: getTodayStr(), ids: [] };
+      state.students.forEach(s => {
+        if (!Array.isArray(s.weekdays)) s.weekdays = [];
+        if (!Array.isArray(s.attendance)) s.attendance = [];
+        if (!Array.isArray(s.inbody)) s.inbody = [];
+        if (!Array.isArray(s.workouts)) s.workouts = [];
+        s.attendance.forEach(a => {
+          if (!Array.isArray(a.muscles)) a.muscles = a.parts ? String(a.parts).split(/[,、\s]+/).filter(Boolean) : [];
+          if (a.status === undefined && a.comm === undefined && a.nextReminder === undefined && a.note) {
+            const p = parseCombinedNote(a.note);
+            a.status = p.status; a.comm = p.comm; a.nextReminder = p.nextReminder;
+          }
+        });
+      });
+    }
+    function saveState(autoPush = false) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      if (autoPush && state.settings.gasUrl) pushToCloud(true);
+    }
+    function getLatestNextReminder(s) {
+      if (!s.attendance || !s.attendance.length) return null;
+      const sorted = [...s.attendance].sort((a, b) => b.date.localeCompare(a.date));
+      for (const r of sorted) {
+        if (r.nextReminder && r.nextReminder.trim()) return { date: r.date, text: r.nextReminder.trim() };
+      }
+      return null;
+    }
+    function getStudentDueStatus(s) {
+      const today = getTodayStr();
+      const planCycle = Number(s.planCycle) || Number(state.settings.planDays) || 28;
+      const inbodyCycle = Number(s.inbodyCycle) || Number(state.settings.inbodyDays) || 30;
+      let lastPlan = s.lastPlanDate || '';
+      if (s.workouts && s.workouts.length) {
+        const latestW = [...s.workouts].sort((a, b) => b.date.localeCompare(a.date))[0].date;
+        if (!lastPlan || latestW > lastPlan) lastPlan = latestW;
+      }
+      const planDiff = lastPlan ? daysBetween(lastPlan, today) : null;
+      const lastIb = s.inbody && s.inbody.length ? [...s.inbody].sort((a, b) => b.date.localeCompare(a.date))[0].date : '';
+      const ibDiff = lastIb ? daysBetween(lastIb, today) : null;
+      return {
+        planDue: planDiff !== null && planDiff >= planCycle, planDiff, planCycle,
+        inbodyDue: ibDiff !== null && ibDiff >= inbodyCycle, ibDiff, inbodyCycle
+      };
+    }
+    function renderAll() {
+      const todayStr = getTodayStr(), todayDow = new Date().getDay();
+      document.getElementById('todayDateText').textContent = formatChineseDate(todayStr);
+      const cBtn = document.getElementById('cloudStatusBtn'), cTxt = document.getElementById('cloudStatusText');
+      if (state.settings.gasUrl) { cBtn.classList.add('connected'); cTxt.textContent = '雲端同步（已綁定雲端）'; }
+      else { cBtn.classList.remove('connected'); cTxt.textContent = '雲端同步（尚未綁定）'; }
+      document.getElementById('globalCycleLabel').textContent = `預設週期：換課表 ${state.settings.planDays} 天 / InBody ${state.settings.inbodyDays} 天`;
+
+      const todayStudents = state.students.filter(s => (s.weekdays && s.weekdays.includes(todayDow)) || (state.tempToday.date === todayStr && state.tempToday.ids.includes(s.id)));
+      const dueItems = []; let planDueCount = 0, inbodyDueCount = 0;
+      state.students.forEach(s => {
+        const st = getStudentDueStatus(s);
+        if (st.planDue) { planDueCount++; dueItems.push({ name: s.name, id: s.id, type: '換課表', detail: `距上次已 ${st.planDiff} 天（週期 ${st.planCycle} 天）` }); }
+        if (st.inbodyDue) { inbodyDueCount++; dueItems.push({ name: s.name, id: s.id, type: '量 InBody', detail: `距上次已 ${st.ibDiff} 天（週期 ${st.inbodyCycle} 天）` }); }
+      });
+
+      document.getElementById('kpiTotal').textContent = `${state.students.length} 位`;
+      document.getElementById('kpiToday').textContent = `${todayStudents.length} 位`;
+      document.getElementById('kpiPlanDue').textContent = `${planDueCount} 位`;
+      document.getElementById('kpiInbodyDue').textContent = `${inbodyDueCount} 位`;
+
+      document.getElementById('dueCountBadge').textContent = `${dueItems.length} 項`;
+      document.getElementById('dueListContainer').innerHTML = !dueItems.length
+        ? '<div style="color:var(--muted);">目前所有學員皆在週期內</div>'
+        : dueItems.map(item => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed var(--border);"><div><strong>${esc(item.name)}</strong><span class="tag ${item.type === '換課表' ? 'tag-red' : 'tag-amber'}" style="margin-left:6px;">待${esc(item.type)}</span><span style="font-size:12px;color:var(--muted);margin-left:6px;">${esc(item.detail)}</span></div><button type="button" class="btn-sm" onclick="${item.type === '換課表' ? `openPlanModal('${item.id}')` : `openInbodyModal('${item.id}')`}">立即處理</button></div>`).join('');
+
+      document.getElementById('todayCountBadge').textContent = `${todayStudents.length} 位`;
+      document.getElementById('todayListContainer').innerHTML = !todayStudents.length
+        ? '<div style="color:var(--muted);">今日尚無排定上課學員</div>'
+        : todayStudents.map(s => {
+            const checkedToday = (s.attendance || []).some(a => a.date === todayStr);
+            const nextRem = getLatestNextReminder(s);
+            return `<div class="today-item"><div class="today-top"><div><strong style="font-size:15px;">${esc(s.name)}</strong><span class="tag ${checkedToday ? 'tag-green' : ''}" style="margin-left:6px;">${checkedToday ? '✓ 今日已打卡' : '待上課打卡'}</span></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn-sm ${checkedToday ? '' : 'btn-primary'}" onclick="openAttendanceModal('${s.id}','${todayStr}')">${checkedToday ? '編輯今日筆記' : '✓ 上課打卡'}</button><button type="button" class="btn-sm" onclick="openPlanModal('${s.id}')">📋 課表</button></div></div>${nextRem ? `<div class="reminder-banner"><strong>🔔 上次提醒（${esc(nextRem.date)}）：</strong>${esc(nextRem.text)}</div>` : ''}</div>`;
+          }).join('');
+
+      const kw = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const filterType = document.getElementById('filterSelect').value;
+      const filtered = state.students.filter(s => {
+        const due = getStudentDueStatus(s);
+        if (filterType === 'today' && !todayStudents.some(t => t.id === s.id)) return false;
+        if (filterType === 'planDue' && !due.planDue) return false;
+        if (filterType === 'inbodyDue' && !due.inbodyDue) return false;
+        if (kw) {
+          const hay = [s.name, s.goal, s.plan, ...(s.attendance || []).map(a => `${(a.muscles || []).join(' ')} ${a.status || ''} ${a.comm || ''} ${a.nextReminder || ''}`), ...(s.workouts || []).map(w => `${w.title} ${(w.exercises || []).map(e => e.name).join(' ')}`)].join(' ').toLowerCase();
+          if (!hay.includes(kw)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('filteredCountBadge').textContent = `${filtered.length} 人`;
+      const grid = document.getElementById('studentGrid');
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--muted);padding:28px;">尚無符合條件的學員，請點擊右上角「+ 新增學員」或從雲端同步拉取資料。</div>';
+        return;
+      }
+      grid.innerHTML = filtered.map(s => {
+        const due = getStudentDueStatus(s);
+        const wdLabel = s.weekdays && s.weekdays.length ? '每週' + s.weekdays.map(d => WEEKDAYS[d]).join('、') : '彈性預約';
+        const latestIb = s.inbody && s.inbody.length ? [...s.inbody].sort((a, b) => b.date.localeCompare(a.date))[0] : null;
+        const latestWk = s.workouts && s.workouts.length ? [...s.workouts].sort((a, b) => b.date.localeCompare(a.date))[0] : null;
+        const nextRem = getLatestNextReminder(s);
+        return `<div class="student-card"><div><div class="student-header"><div><h3 class="student-name">${esc(s.name)}</h3><div class="student-meta">${esc(wdLabel)} ｜ 累計出席 ${(s.attendance || []).length} 次</div></div><div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;">${due.planDue ? '<span class="tag tag-red">待換課表</span>' : ''}${due.inbodyDue ? '<span class="tag tag-amber">待量InBody</span>' : ''}</div></div>${s.goal ? `<div style="font-size:13px;color:#475569;margin-top:6px;">🎯 ${esc(s.goal)}</div>` : ''}${nextRem ? `<div class="reminder-banner" style="margin-top:8px;"><strong>🔔 下次提醒：</strong>${esc(nextRem.text)}</div>` : ''}<div class="student-summary" style="margin-top:8px;"><div>📋 最新課表：${latestWk ? `<strong>${esc(latestWk.date)}</strong> ${esc(latestWk.title || '')}（${(latestWk.exercises || []).length} 個動作）` : '尚未建立條列課表'}</div><div style="margin-top:3px;">📈 最新 InBody：${latestIb ? `<strong>${esc(latestIb.date)}</strong> 體重 ${latestIb.weight}kg / 肌肉 ${latestIb.muscle}kg / 體脂 ${latestIb.pbf}%` : '尚無測量紀錄'}</div></div></div><div class="card-actions"><button type="button" class="btn-sm btn-primary" onclick="openPlanModal('${s.id}')">📋 專屬課表</button><button type="button" class="btn-sm" onclick="openAttendanceModal('${s.id}')">🗓️ 訓練出席</button><button type="button" class="btn-sm" onclick="openInbodyModal('${s.id}')">📈 InBody</button><button type="button" class="btn-sm" onclick="openStudentModal('${s.id}')">✏️</button><button type="button" class="btn-sm btn-danger" onclick="deleteStudent('${s.id}')">🗑️</button></div></div>`;
+      }).join('');
     }
 
-    /* Section */
-    .section-head {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 8px; margin: 18px 0 10px;
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function openStudentModal(id = null) {
+      activeStudentId = id;
+      const s = id ? state.students.find(x => x.id === id) : null;
+      document.getElementById('studentModalTitle').textContent = s ? `編輯學員：${s.name}` : '新增學員';
+      document.getElementById('editStudentId').value = s ? s.id : '';
+      document.getElementById('stName').value = s ? s.name : '';
+      document.getElementById('stGoal').value = s ? (s.goal || '') : '';
+      document.getElementById('stPlanCycle').value = s && s.planCycle ? s.planCycle : '';
+      document.getElementById('stInbodyCycle').value = s && s.inbodyCycle ? s.inbodyCycle : '';
+      document.getElementById('stLastPlanDate').value = s ? (s.lastPlanDate || getTodayStr()) : getTodayStr();
+      document.getElementById('stStartDate').value = s ? (s.startDate || getTodayStr()) : getTodayStr();
+      const chosen = s && s.weekdays ? s.weekdays : [];
+      document.getElementById('weekdaySelector').innerHTML = WEEKDAYS.map((l, idx) => `<button type="button" class="btn-sm wd-opt ${chosen.includes(idx) ? 'btn-primary' : ''}" data-day="${idx}" onclick="this.classList.toggle('btn-primary')">${l}</button>`).join('');
+      openModal('studentModal');
     }
-    .section-title {
-      font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px;
+
+    function saveStudent() {
+      const name = document.getElementById('stName').value.trim();
+      if (!name) { showToast('請輸入學員姓名'); return; }
+      const id = document.getElementById('editStudentId').value;
+      const weekdays = Array.from(document.querySelectorAll('.wd-opt.btn-primary')).map(b => Number(b.dataset.day));
+      const payload = {
+        name, weekdays,
+        goal: document.getElementById('stGoal').value.trim(),
+        planCycle: document.getElementById('stPlanCycle').value ? Number(document.getElementById('stPlanCycle').value) : '',
+        inbodyCycle: document.getElementById('stInbodyCycle').value ? Number(document.getElementById('stInbodyCycle').value) : '',
+        lastPlanDate: document.getElementById('stLastPlanDate').value || getTodayStr(),
+        startDate: document.getElementById('stStartDate').value || getTodayStr()
+      };
+      if (id) {
+        const idx = state.students.findIndex(x => x.id === id);
+        if (idx !== -1) state.students[idx] = Object.assign(state.students[idx], payload);
+      } else {
+        state.students.push(Object.assign({ id: 'st_' + Date.now(), plan: '', workouts: [], attendance: [], inbody: [] }, payload));
+      }
+      saveState(true); closeModal('studentModal'); renderAll(); showToast('已儲存學員資料');
     }
-    .section-bar { width: 4px; height: 18px; border-radius: 4px; background: var(--primary); }
-    .panel {
-      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 14px 16px; margin-bottom: 12px;
+
+    function deleteStudent(id) {
+      const s = state.students.find(x => x.id === id);
+      if (!s || !confirm(`確定要刪除學員「${s.name}」的所有紀錄嗎？`)) return;
+      state.students = state.students.filter(x => x.id !== id);
+      saveState(true); renderAll(); showToast('已刪除學員');
     }
-    .panel-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+
+    function openTempAddModal() {
+      if (!state.students.length) { showToast('請先新增學員'); return; }
+      document.getElementById('tempStudentSelect').innerHTML = state.students.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('');
+      openModal('tempAddModal');
     }
-    .tag {
-      display: inline-block; padding: 2px 8px; border-radius: 999px;
-      font-size: 11px; font-weight: 700; background: #f1f5f9; color: #334155;
+    function confirmTempAdd() {
+      const id = document.getElementById('tempStudentSelect').value;
+      if (!id) return;
+      if (state.tempToday.date !== getTodayStr()) state.tempToday = { date: getTodayStr(), ids: [] };
+      if (!state.tempToday.ids.includes(id)) state.tempToday.ids.push(id);
+      saveState(false); closeModal('tempAddModal'); renderAll(); showToast('已加入今日上課名單');
     }
-    .tag-green { background: #dcfce7; color: #166534; }
+
+    function openAttendanceModal(studentId, targetDate = null) {
+      activeStudentId = studentId;
+      const s = state.students.find(x => x.id === studentId);
+      if (!s) return;
+      document.getElementById('attModalTitle').textContent = `${s.name} — 訓練出席與三段式筆記`;
+      const dStr = targetDate || getTodayStr();
+      const p = dStr.split('-').map(Number);
+      calYear = p[0]; calMonth = p[1] - 1; selectedDateStr = dStr;
+      renderAttendanceModalContent(); openModal('attendanceModal');
+    }
+    function changeCalMonth(delta) {
+      calMonth += delta;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendarOnly();
+    }
+    function selectAttendanceDate(dateStr) { selectedDateStr = dateStr; renderAttendanceModalContent(); }
+    function renderCalendarOnly() {
+      const s = state.students.find(x => x.id === activeStudentId);
+      if (!s) return;
+      document.getElementById('calMonthLabel').textContent = `${calYear}年${calMonth + 1}月`;
+      const firstDow = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const attMap = {}; (s.attendance || []).forEach(a => { attMap[a.date] = a; });
+      let html = WEEKDAYS.map(w => `<div class="cal-dow">${w}</div>`).join('');
+      for (let i = 0; i < firstDow; i++) html += '<div class="cal-day empty"></div>';
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        html += `<div class="cal-day ${attMap[dStr] ? 'attended' : ''} ${dStr === selectedDateStr ? 'selected' : ''}" onclick="selectAttendanceDate('${dStr}')"><span>${day}</span>${attMap[dStr] ? '<span class="cal-dot"></span>' : ''}</div>`;
+      }
+      document.getElementById('calGrid').innerHTML = html;
+    }
+    function renderAttendanceModalContent() {
+      const s = state.students.find(x => x.id === activeStudentId);
+      if (!s) return;
+      const nextRem = getLatestNextReminder(s), pinBox = document.getElementById('pinnedNextReminderBox');
+      if (nextRem) {
+        pinBox.style.display = 'block';
+        pinBox.innerHTML = `<div class="reminder-banner" style="margin-top:0;"><strong>🔔 上次留下的「下次提醒」（${esc(nextRem.date)}）：</strong><br>${esc(nextRem.text)}</div>`;
+      } else pinBox.style.display = 'none';
+
+      const totalAtt = (s.attendance || []).length;
+      const startStr = s.startDate || (totalAtt ? [...s.attendance].sort((a, b) => a.date.localeCompare(b.date))[0].date : getTodayStr());
+      const tenureDays = Math.max(1, daysBetween(startStr, getTodayStr()) + 1);
+      const monthCount = (s.attendance || []).filter(a => a.date.startsWith(`${calYear}-${String(calMonth + 1).padStart(2, '0')}`)).length;
+      document.getElementById('attStatsBar').innerHTML = `<strong>訓練資歷：</strong>自 ${esc(startStr)} 起（共 ${tenureDays} 天） ｜ <strong>本月出席：</strong>${monthCount} 次 ｜ <strong>累計出席：</strong>${totalAtt} 次（平均每週 ${(totalAtt / Math.max(1, tenureDays / 7)).toFixed(1)} 練）`;
+
+      renderCalendarOnly();
+      document.getElementById('selectedDateLabel').textContent = formatChineseDate(selectedDateStr);
+      const existing = (s.attendance || []).find(a => a.date === selectedDateStr);
+      const badge = document.getElementById('dayCheckStatusBadge'), remBtn = document.getElementById('removeAttBtn');
+      if (existing) {
+        badge.textContent = '✓ 已完成訓練打卡'; badge.className = 'tag tag-green'; remBtn.style.display = 'inline-flex';
+        selectedMuscles = [...(existing.muscles || [])];
+        document.getElementById('attStatusInput').value = existing.status || '';
+        document.getElementById('attCommInput').value = existing.comm || '';
+        document.getElementById('attNextInput').value = existing.nextReminder || '';
+      } else {
+        badge.textContent = '尚未打卡（儲存即自動打卡）'; badge.className = 'tag'; remBtn.style.display = 'none';
+        selectedMuscles = [];
+        document.getElementById('attStatusInput').value = '';
+        document.getElementById('attCommInput').value = '';
+        document.getElementById('attNextInput').value = '';
+      }
+      renderMuscleChips();
+
+      const sorted = [...(s.attendance || [])].sort((a, b) => b.date.localeCompare(a.date));
+      document.getElementById('attHistoryTimeline').innerHTML = !sorted.length
+        ? '<div style="font-size:13px;color:var(--muted);">尚無歷史訓練紀錄</div>'
+        : sorted.map(rec => `<div class="timeline-card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;"><div><strong>${esc(formatChineseDate(rec.date))}</strong>${(rec.muscles || []).map(m => `<span class="tag tag-green" style="margin-left:4px;">${esc(m)}</span>`).join('')}</div><button type="button" class="btn-sm" onclick="selectAttendanceDate('${rec.date}')">編輯此日</button></div>${rec.status ? `<div class="note-block note-status"><strong>💪 訓練狀況：</strong>\n${esc(rec.status)}</div>` : ''}${rec.comm ? `<div class="note-block note-comm"><strong>💬 溝通回應：</strong>\n${esc(rec.comm)}</div>` : ''}${rec.nextReminder ? `<div class="note-block note-next"><strong>🔔 下次提醒：</strong>\n${esc(rec.nextReminder)}</div>` : ''}</div>`).join('');
+    }
+    function renderMuscleChips() {
+      document.getElementById('muscleChips').innerHTML = MUSCLES.map(m => `<button type="button" class="chip-btn ${selectedMuscles.includes(m) ? 'active' : ''}" onclick="toggleMuscleChip('${m}')">${m}</button>`).join('');
+    }
+    function toggleMuscleChip(m) {
+      selectedMuscles = selectedMuscles.includes(m) ? selectedMuscles.filter(x => x !== m) : [...selectedMuscles, m];
+      renderMuscleChips();
+    }
+    function saveAttendanceDay() {
+      const s = state.students.find(x => x.id === activeStudentId);
+      if (!s) return;
+      const status = document.getElementById('attStatusInput').value.trim();
+      const comm = document.getElementById('attCommInput').value.trim();
+      const nextReminder = document.getElementById('attNextInput').value.trim();
+      const rec = { date: selectedDateStr, muscles: [...selectedMuscles], status, comm, nextReminder, note: buildCombinedNote(status, comm, nextReminder) };
+      const idx = s.attendance.findIndex(a => a.date === selectedDateStr);
+      if (idx !== -1) s.attendance[idx] = rec; else s.attendance.push(rec);
+      saveState(true); renderAttendanceModalContent(); renderAll(); showToast('已儲存此日訓練與三段式筆記');
+    }
+    function removeAttendanceDay() {
+      const s = state.students.find(x => x.id === activeStudentId);
+      if (!s) return;
+      s.attendance = s.attendance.filter(a => a.date !== selectedDateStr);
+      saveState(true); renderAttendanceModalContent(); renderAll(); showToast('已取消此日打卡');
+    }
+
+    function openPlanModal(studentId) {
+      activeStudentId = studentId;
+      const s = state.students.find(x => x.id === studentId);
+      if (!s) return;
+      document.getElementById('planModalTitle').textContent = `${s.name} — 專屬課表（分日期條列）`;
+      document.getElementById('wkDateInput').value = getTodayStr();
+      document.getElementById('wkTitleInput').value = '';
+      document.getElementById('exerciseRowsContainer').innerHTML = '';
+      addExerciseRow(); addExerciseRow();
+      const legacyBox = document.getElementById('legacyPlanBox');
+      if (s.plan && !s.plan.startsWith('__STRUCTURED__')) {
+        legacyBox.style.display = 'block'; document.getElementById('legacyPlanText').textContent = s.plan;
+      } else legacyBox.style.display = 'none';
+      renderWorkoutHistoryList(); openModal('planModal');
+    }
+    function addExerciseRow(ex = { name: '', weight: '', sets: '', note: '' }) {
+      const row = document.createElement('div'); row.className = 'ex-row';
+      row.innerHTML = `<input type="text" class="ex-name" placeholder="動作名稱（例：啞鈴臥推）" value="${esc(ex.name)}" /><input type="text" class="ex-weight" placeholder="重量（12kg）" value="${esc(ex.weight)}" /><input type="text" class="ex-sets" placeholder="組數×次數（4×10）" value="${esc(ex.sets)}" /><input type="text" class="ex-note" placeholder="動作提醒/RPE" value="${esc(ex.note)}" /><button type="button" class="btn-sm btn-danger" onclick="this.parentElement.remove()">✕</button>`;
+      document.getElementById('exerciseRowsContainer').appendChild(row);
+    }
+    function copyLastWorkoutToForm() {
+      const s = state.students.find(x => x.id === activeStudentId);
+      if (!s || !s.workouts || !s.workouts.length) { showToast('尚無上次課表可複製'); return; }
+      const latest = [...s.workouts].sort((a, b) => b.date.localeCompare(a.date))[0];
+      document.getElementById('wkDateInput').value = getTodayStr();
+      document.getElementById('wkTitleInput').value = latest.title || '';
+      document.getElementById('exerciseRowsContainer').innerHTML = '';
+      (latest.exercises || []).forEach(ex => addExerciseRow(ex));
+      showToast('已帶入上次課表，可直接微調重量');
+    }
+    function saveWorkoutSession() {
+      const s = state.students.find(x => x.id === activeStudentId);
+      if (!s) return;
+      const date = document.getElementById('wkDateInput').value || getTodayStr();
+      const title = document.getElementById('wkTitleInput').value.trim() || '專屬訓練課表';
+      const exercises = Array.from(document.querySelectorAll('#exerciseRowsContainer .ex-row')).map(r => ({
+        name: r.querySelector('.ex-name').value.trim(), weight: r.querySelector('.ex-weight').value.trim(),
+        sets: r.querySelector('.ex-sets').value.trim(), note: r.querySelector('.ex-note').value.trim()
+      })).filter(e => e.name || e.weight || e.sets || e.note);
+      if (!exercises.length) { showToast('請至少填寫一個動作項目'); return; }
+      s.workouts.push({ id: 'wk_' + Date.now(), date, title, exercises });
+      s.lastPlanDate = date;
+      saveState(true); renderWorkoutHistoryList(); renderAll(); showToast('已儲存條列式課表');
+    }
+    function deleteWorkoutSession(wkId) {
+      const s = state.students.find(x => x.id === activeStudentId);
+      if (!s) return;
+      s.workouts = s.workouts.filter(w => w.id !== wkId);
+      saveState(true); renderWorkoutHistoryList(); renderAll(); showToast('已刪除該日課表');
+    }
+    function copyWorkoutForLine(wkId) {
+      const s = state.students.find(x => x.id === activeStudentId);
+      const wk = s && s.workouts.find(w => w.id === wkId);
+      if (!wk) return;
+      const lines = [`📋 ${s.name} 專屬訓練課表（${wk.date}）`, `🎯 主題：${wk.title}`, `--------------------`];
+      wk.exercises.forEach((ex, i) => {
+        const d = [ex.weight, ex.sets].filter(Boolean).join(' ｜ ');
+        lines.push(`${i + 1}. ${ex.name}${d ? `（${d}）` : ''}${ex.note ? `\n   💡 ${ex.note}` : ''}`);
+      });
+      navigator.clipboard.writeText(lines.join('\n')).then(() => showToast('已複製 LINE 排版課表'));
+    }
+    function renderWorkoutHistoryList() {
+      const s = state.students.find(x => x.id === activeStudentId);
+      const box = document.getElementById('workoutHistoryList');
+      if (!s || !s.workouts || !s.workouts.length) { box.innerHTML = '<div style="font-size:13px;color:var(--muted);">尚無分日期條列課表，請由上方新增。</div>'; return; }
+      const sorted = [...s.workouts].sort((a, b) => b.date.localeCompare(a.date));
+      box.innerHTML = sorted.map(wk => `<div class="timeline-card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;"><div><span class="tag tag-blue">${esc(wk.date)}</span><strong style="margin-left:6px;font-size:15px;">${esc(wk.title)}</strong></div><div style="display:flex;gap:6px;"><button type="button" class="btn-sm btn-primary" onclick="copyWorkoutForLine('${wk.id}')">💬 複製傳 LINE</button><button type="button" class="btn-sm btn-danger" onclick="deleteWorkoutSession('${wk.id}')">刪除</button></div></div><div style="display:flex;flex-direction:column;gap:5px;">${wk.exercises.map((ex, i) => `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px;font-size:13px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;"><div><strong>${i + 1}. ${esc(ex.name)}</strong> ${ex.note ? `<span style="color:var(--muted);font-size:12px;">（${esc(ex.note)}）</span>` : ''}</div><div style="font-weight:700;color:var(--primary);">${esc(ex.weight)} ${ex.sets ? `× ${esc(ex.sets)}` : ''}</div></div>`).join('')}</div></div>`).join('');
+    }
+
+    function openInbodyModal(studentId) {
+      activeStudentId = studentId;
+      const s = state.students.find(x => x.id === studentId);
+      if (!s) return;
+      document.getElementById('inbodyModalTitle').textContent = `${s.name} — InBody 追蹤與趨勢圖`;
+      document.getElementById('ibDate').value = getTodayStr();
+      ['ibWeight', 'ibMuscle', 'ibPbf', 'ibFat'].forEach(id => document.getElementById(id).value = '');
+      renderInbodyModalContent(); openModal('inbodyModal');
+    }
+    function setChartMetric(m) { activeChartMetric = m; renderInbodyModalContent(); }
+    function renderInbodyModalContent() {
+      const s = state.students.find(x => x.id === activeStudentId);
+      if (!s) return;
+      const metrics = [
+        { key: 'weight', label: '體重 (kg)', color: '#0f766e' },
+        { key: 'muscle', label: '肌肉量 (kg)', color: '#0284c7' },
+        { key: 'pbf', label: '體脂率 (%)', color: '#d97706' },
+        { key: 'fat', label: '脂肪量 (kg)', color: '#dc2626' }
+      ];
+      document.getElementById('chartMetricBtns').innerHTML = metrics.map(m => `<button type="button" class="btn-sm ${activeChartMetric === m.key ? 'btn-primary' : ''}" onclick="setChartMetric('${m.key}')">${m.label}</button>`).join('');
+      const asc = [...(s.inbody || [])].sort((a, b) => a.date.localeCompare(b.date));
+      renderSvgChart(asc, metrics.find(m => m.key === activeChartMetric));
+
+      const histBox = document.getElementById('inbodyHistoryList');
+      if (!asc.length) { histBox.innerHTML = '<div style="font-size:13px;color:var(--muted);">尚無 InBody 測量紀錄</div>'; return; }
+      const first = asc[0], desc = [...asc].reverse();
+      const fmtD = (c, b, u, inv = false) => {
+        if (b == null || isNaN(c) || isNaN(b)) return '-';
+        const d = Number((c - b).toFixed(1));
+        if (d === 0) return `0.0${u}`;
+        const good = inv ? d < 0 : d > 0;
+        return `<span style="color:${good ? '#16a34a' : '#dc2626'};font-weight:700;">${d > 0 ? '+' : ''}${d}${u}</span>`;
+      };
+      histBox.innerHTML = desc.map((rec, idx) => {
+        const prev = desc[idx + 1] || null;
+        return `<div class="timeline-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong>📅 ${esc(rec.date)}</strong><button type="button" class="btn-sm btn-danger" onclick="deleteInbodyRecord('${rec.date}')">刪除</button></div><div class="grid-4" style="font-size:12px;"><div style="background:#f8fafc;padding:8px;border-radius:8px;"><div style="color:var(--muted);">體重</div><div style="font-size:16px;font-weight:800;">${rec.weight} kg</div><div>單次：${prev ? fmtD(rec.weight, prev.weight, 'kg', true) : '首次'}</div><div>累積：${fmtD(rec.weight, first.weight, 'kg', true)}</div></div><div style="background:#f8fafc;padding:8px;border-radius:8px;"><div style="color:var(--muted);">肌肉量</div><div style="font-size:16px;font-weight:800;">${rec.muscle} kg</div><div>單次：${prev ? fmtD(rec.muscle, prev.muscle, 'kg', false) : '首次'}</div><div>累積：${fmtD(rec.muscle, first.muscle, 'kg', false)}</div></div><div style="background:#f8fafc;padding:8px;border-radius:8px;"><div style="color:var(--muted);">體脂率</div><div style="font-size:16px;font-weight:800;">${rec.pbf} %</div><div>單次：${prev ? fmtD(rec.pbf, prev.pbf, '%', true) : '首次'}</div><div>累積：${fmtD(rec.pbf, first.pbf, '%', true)}</div></div><div style="background:#f8fafc;padding:8px;border-radius:8px;"><div style="color:var(--muted);">脂肪量</div><div style="font-size:16px;font-weight:800;">${rec.fat} kg</div><div>單次：${prev ? fmtD(rec.fat, prev.fat, 'kg', true) : '首次'}</div><div>累積：${fmtD(rec.fat, first.fat, 'kg', true)}</div></div></div></div>`;
+      }).join('');
+    }
+    function renderSvgChart(records, mObj) {
+      const box = document.getElementById('svgChartContainer');
+      const valid = records.filter(r => !isNaN(Number(r[mObj.key])));
+      if (!valid.length) { box.innerHTML = '<div style="text-align:center;padding:24px;color:var(--muted);font-size:13px;">新增 InBody 數據後即自動繪製趨勢折線圖</div>'; return; }
+      const w = 620, h = 210, padL = 44, padR = 24, padT = 26, padB = 34;
+      const vals = valid.map(r => Number(r[mObj.key]));
+      let minV = Math.min(...vals), maxV = Math.max(...vals);
+      if (minV === maxV) { minV -= 1; maxV += 1; }
+      const margin = (maxV - minV) * 0.15; minV -= margin; maxV += margin;
+      const getX = i => valid.length === 1 ? w / 2 : padL + (i / (valid.length - 1)) * (w - padL - padR);
+      const getY = v => padT + ((maxV - v) / (maxV - minV)) * (h - padT - padB);
+      const pts = valid.map((r, i) => ({ x: getX(i), y: getY(Number(r[mObj.key])), val: Number(r[mObj.key]), date: r.date.slice(5) }));
+      const poly = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+      box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" style="width:100%;max-width:100%;height:auto;display:block;"><line x1="${padL}" y1="${padT}" x2="${w - padR}" y2="${padT}" stroke="#e2e8f0" stroke-dasharray="4" /><line x1="${padL}" y1="${h - padB}" x2="${w - padR}" y2="${h - padB}" stroke="#cbd5e1" /><text x="6" y="${padT + 4}" font-size="11" fill="#64748b">${maxV.toFixed(1)}</text><text x="6" y="${h - padB}" font-size="11" fill="#64748b">${minV.toFixed(1)}</text>${pts.length > 1 ? `<polyline fill="none" stroke="${mObj.color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${poly}" />` : ''}${pts.map(p => `<circle cx="${p.x}" cy="${p.y}" r="5" fill="#fff" stroke="${mObj.color}" stroke-width="3" /><text x="${p.x}" y="${p.y - 10}" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">${p.val}</text><text x="${p.x}" y="${h - 10}" text-anchor="middle" font-size="11" fill="#64748b">${p.date}</text>`).join('')}</svg>`;
+    }
+    function saveInbodyRecord() {
+      const s = state.students.find(x => x.id === activeStudentId);
+      if (!s) return;
+      const date = document.getElementById('ibDate').value || getTodayStr();
+      const weight = parseFloat(document.getElementById('ibWeight').value);
+      const muscle = parseFloat(document.getElementById('ibMuscle').value);
+      const pbf = parseFloat(document.getElementById('ibPbf').value);
+      let fat = parseFloat(document.getElementById('ibFat').value);
+      if (isNaN(weight) || isNaN(muscle) || isNaN(pbf)) { showToast('請至少輸入體重、肌肉量與體脂率'); return; }
+      if (isNaN(fat)) fat = Number(((weight * pbf) / 100).toFixed(1));
+      const rec = { date, weight, muscle, pbf, fat };
+      const idx = s.inbody.findIndex(r => r.date === date);
+      if (idx !== -1) s.inbody[idx] = rec; else s.inbody.push(rec);
+      saveState(true); renderInbodyModalContent(); renderAll(); showToast('已儲存 InBody 紀錄');
+    }
+    function deleteInbodyRecord(dateStr) {
+      const s = state.students.find(x => x.id === activeStudentId);
+      if (!s) return;
+      s.inbody = s.inbody.filter(r => r.date !== dateStr);
+      saveState(true); renderInbodyModalContent(); renderAll(); showToast('已刪除該筆 InBody 紀錄');
+    }
+
+    function openSettingsModal() {
+      document.getElementById('setPlanDays').value = state.settings.planDays || 28;
+      document.getElementById('setInbodyDays').value = state.settings.inbodyDays || 30;
+      openModal('settingsModal');
+    }
+    function saveSettings() {
+      state.settings.planDays = Number(document.getElementById('setPlanDays').value) || 28;
+      state.settings.inbodyDays = Number(document.getElementById('setInbodyDays').value) || 30;
+      saveState(false); closeModal('settingsModal'); renderAll(); showToast('已更新全域提醒週期');
+    }
+
+    function openCloudModal() {
+      document.getElementById('gasUrlInput').value = state.settings.gasUrl || '';
+      document.getElementById('syncLogText').textContent = state.settings.lastSync ? `上次同步時間：${state.settings.lastSync}` : '貼上 Google Apps Script 部署網址後即可雙向同步';
+      openModal('cloudModal');
+    }
+    function saveAndTestGasUrl() {
+      const url = document.getElementById('gasUrlInput').value.trim();
+      if (!url || !url.startsWith('https://script.google.com/')) { showToast('請輸入正確的 script.google.com 網址'); return; }
+      state.settings.gasUrl = url; saveState(false); renderAll();
+      document.getElementById('syncLogText').textContent = '已儲存雲端網址，正在測試連線...';
+      pullFromCloud();
+    }
+    function serializeForCloud() {
+      return state.students.map(s => {
+        const clone = JSON.parse(JSON.stringify(s));
+        clone.plan = '__STRUCTURED__' + JSON.stringify({ legacy: s.plan && !s.plan.startsWith('__STRUCTURED__') ? s.plan : '', workouts: s.workouts || [] });
+        clone.attendance = (s.attendance || []).map(a => ({ date: a.date, parts: (a.muscles || []).join('、'), note: buildCombinedNote(a.status, a.comm, a.nextReminder) }));
+        return clone;
+      });
+    }
+    function deserializeFromCloud(list) {
+      if (!Array.isArray(list)) return [];
+      return list.map(s => {
+        let workouts = Array.isArray(s.workouts) ? s.workouts : [], legacyPlan = s.plan || '';
+        if (typeof s.plan === 'string' && s.plan.startsWith('__STRUCTURED__')) {
+          try { const p = JSON.parse(s.plan.replace('__STRUCTURED__', '')); workouts = p.workouts || []; legacyPlan = p.legacy || ''; } catch (e) {}
+        }
+        const attendance = (s.attendance || []).map(a => {
+          const p = parseCombinedNote(a.note || '');
+          return {
+            date: a.date,
+            muscles: Array.isArray(a.muscles) ? a.muscles : (a.parts ? String(a.parts).split(/[,、\s]+/).filter(Boolean) : []),
+            status: a.status !== undefined ? a.status : p.status,
+            comm: a.comm !== undefined ? a.comm : p.comm,
+            nextReminder: a.nextReminder !== undefined ? a.nextReminder : p.nextReminder,
+            note: a.note || ''
+          };
+        });
+        return Object.assign({}, s, { plan: legacyPlan, workouts, attendance });
+      });
+    }
+    async function pushToCloud(silent = false) {
+      const url = state.settings.gasUrl;
+      if (!url) { if (!silent) showToast('請先綁定雲端網址'); return; }
+      try {
+        if (!silent) document.getElementById('syncLogText').textContent = '正在推送資料至 Google 試算表...';
+        await fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'syncAll', students: serializeForCloud() }) });
+        const nowStr = new Date().toLocaleString('zh-TW'); state.settings.lastSync = nowStr; saveState(false);
+        if (!silent) { document.getElementById('syncLogText').textContent = `✅ 推送完成（${nowStr}）`; showToast('已推送最新資料到 Google 試算表'); }
+      } catch (e) { if (!silent) { document.getElementById('syncLogText').textContent = '❌ 推送失敗'; showToast('雲端推送失敗'); } }
+    }
+    async function pullFromCloud() {
+      const url = state.settings.gasUrl;
+      if (!url) { showToast('請先綁定雲端網址'); return; }
+      try {
+        document.getElementById('syncLogText').textContent = '正在從 Google 試算表拉取資料...';
+        const res = await fetch(url + (url.includes('?') ? '&' : '?') + 'action=getAll&t=' + Date.now());
+        const data = await res.json();
+        if (data && Array.isArray(data.students)) {
+          state.students = deserializeFromCloud(data.students);
+          const nowStr = new Date().toLocaleString('zh-TW'); state.settings.lastSync = nowStr; saveState(false); renderAll();
+          document.getElementById('syncLogText').textContent = `✅ 拉取成功，共載入 ${state.students.length} 位學員（${nowStr}）`;
+          showToast('已從雲端同步最新資料');
+        } else document.getElementById('syncLogText').textContent = '⚠️ 試算表目前無資料或格式未初始化';
+      } catch (e) { document.getElementById('syncLogText').textContent = '❌ 拉取失敗，請確認 Apps Script 已部署為「所有人」'; showToast('雲端拉取失敗'); }
+    }
+    function copyGasCode() {
+      const gas = `function doGet(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const stSheet = getOrCreateSheet(ss, '學員資料', ['ID','姓名','每週上課日','目標備註','換課表週期','InBody週期','上次換課表日','起始日期','課表JSON']);
+  const ibSheet = getOrCreateSheet(ss, 'InBody紀錄', ['學員ID','學員姓名','測量日期','體重','肌肉量','體脂率','脂肪量','單次體重變化','累積體重變化','單次肌肉變化','累積肌肉變化']);
+  const atSheet = getOrCreateSheet(ss, '訓練出席紀錄', ['學員ID','學員姓名','訓練日期','訓練部位','訓練與溝通筆記']);
+  const stRows = stSheet.getDataRange().getValues().slice(1);
+  const ibRows = ibSheet.getDataRange().getValues().slice(1);
+  const atRows = atSheet.getDataRange().getValues().slice(1);
+  const students = stRows.filter(r => r[0]).map(r => {
+    const id = String(r[0]);
+    return {
+      id: id, name: String(r[1] || ''), weekdays: r[2] ? String(r[2]).split(',').map(Number) : [],
+      goal: String(r[3] || ''), planCycle: r[4] || '', inbodyCycle: r[5] || '',
+      lastPlanDate: formatDateCell(r[6]), startDate: formatDateCell(r[7]), plan: String(r[8] || ''),
+      inbody: ibRows.filter(x => String(x[0]) === id).map(x => ({ date: formatDateCell(x[2]), weight: Number(x[3]), muscle: Number(x[4]), pbf: Number(x[5]), fat: Number(x[6]) })),
+      attendance: atRows.filter(x => String(x[0]) === id).map(x => ({ date: formatDateCell(x[2]), parts: String(x[3] || ''), note: String(x[4] || '') }))
+    };
+  });
+  return ContentService.createTextOutput(JSON.stringify({ status: 'ok', students: students })).setMimeType(ContentService.MimeType.JSON);
+}
+function doPost(e) {
+  const payload = JSON.parse(e.postData.contents);
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const stSheet = getOrCreateSheet(ss, '學員資料', ['ID','姓名','每週上課日','目標備註','換課表週期','InBody週期','上次換課表日','起始日期','課表JSON']);
+  const ibSheet = getOrCreateSheet(ss, 'InBody紀錄', ['學員ID','學員姓名','測量日期','體重','肌肉量','體脂率','脂肪量','單次體重變化','累積體重變化','單次肌肉變化','累積肌肉變化']);
+  const atSheet = getOrCreateSheet(ss, '訓練出席紀錄', ['學員ID','學員姓名','訓練日期','訓練部位','訓練與溝通筆記']);
+  const students = payload.students || [];
+  clearDataRows(stSheet); clearDataRows(ibSheet); clearDataRows(atSheet);
+  const stData = [], ibData = [], atData = [];
+  students.forEach(s => {
+    stData.push([s.id, s.name, (s.weekdays || []).join(','), s.goal || '', s.planCycle || '', s.inbodyCycle || '', s.lastPlanDate || '', s.startDate || '', s.plan || '']);
+    const ibSorted = (s.inbody || []).slice().sort((a, b) => a.date.localeCompare(b.date));
+    ibSorted.forEach((r, idx) => {
+      const prev = idx > 0 ? ibSorted[idx - 1] : null, first = ibSorted[0];
+      ibData.push([s.id, s.name, r.date, r.weight, r.muscle, r.pbf, r.fat, prev ? Number((r.weight - prev.weight).toFixed(1)) : 0, Number((r.weight - first.weight).toFixed(1)), prev ? Number((r.muscle - prev.muscle).toFixed(1)) : 0, Number((r.muscle - first.muscle).toFixed(1))]);
+    });
+    (s.attendance || []).forEach(a => { atData.push([s.id, s.name, a.date, a.parts || '', a.note || '']); });
+  });
+  if (stData.length) stSheet.getRange(2, 1, stData.length, stData[0].length).setValues(stData);
+  if (ibData.length) ibSheet.getRange(2, 1, ibData.length, ibData[0].length).setValues(ibData);
+  if (atData.length) atSheet.getRange(2, 1, atData.length, atData[0].length).setValues(atData);
+  return ContentService.createTextOutput(JSON.stringify({ status: 'ok' })).setMimeType(ContentService.MimeType.JSON);
+}
+function getOrCreateSheet(ss, name, headers) {
+  let sh = ss.getSheetByName(name);
+  if (!sh) { sh = ss.insertSheet(name); sh.appendRow(headers); sh.setFrozenRows(1); }
+  return sh;
+}
+function clearDataRows(sh) { const l = sh.getLastRow(); if (l > 1) sh.getRange(2, 1, l - 1, sh.getLastColumn()).clearContent(); }
+function formatDateCell(v) { if (!v) return ''; if (v instanceof Date) return Utilities.formatDate(v, 'Asia/Taipei', 'yyyy-MM-dd'); return String(v).slice(0, 10); }`;
+      navigator.clipboard.writeText(gas).then(() => showToast('已複製 Google Apps Script 程式碼'));
+    }
+
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>
