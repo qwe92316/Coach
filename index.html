@@ -12,7 +12,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="健身教練專屬學員排課、課表週期與 InBody 雲端管理儀表板">
+  <meta name="description" content="健身教練專屬學員排課、訓練部位追蹤、課表週期與 InBody 雲端管理儀表板">
 
   <!-- 動態掛載 App 圖示與 Manifest (支援加入主畫面全螢幕開啟) -->
   <link id="pwa-favicon" rel="icon" type="image/svg+xml">
@@ -21,7 +21,6 @@
 
   <script>
     (function initPWAMetadata() {
-      // 產生專屬高解析度教練儀表板 SVG 圖示
       const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
         <defs>
           <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -45,7 +44,7 @@
       const manifestObj = {
         name: '教練隨身管理台',
         short_name: '教練管理台',
-        description: '健身教練學員排課與週期追蹤系統',
+        description: '健身教練學員排課與訓練部位追蹤系統',
         start_url: window.location.href.split('#')[0],
         display: 'standalone',
         orientation: 'portrait',
@@ -82,26 +81,23 @@
     }
   </script>
   <style>
-    /* 強制高對比亮色模式與原生手機安全區域適配 */
     :root {
       color-scheme: light;
     }
     html, body {
-      background-color: #f8fafc !important; /* slate-50 */
-      color: #0f172a !important; /* slate-900 */
+      background-color: #f8fafc !important;
+      color: #0f172a !important;
       -webkit-tap-highlight-color: transparent;
       padding-bottom: env(safe-area-inset-bottom, 24px);
     }
     header.app-header {
       padding-top: env(safe-area-inset-top, 0px);
     }
-    /* 優化行動裝置日期輸入框外觀 */
     input[type="date"] {
       appearance: none;
       -webkit-appearance: none;
       min-height: 44px;
     }
-    /* 排版模式外框視覺提示 */
     .dashboard-section {
       transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
@@ -115,7 +111,7 @@
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen pb-20 selection:bg-blue-100 selection:text-blue-900">
 
-  <!-- ==================== 頂部導覽列 (原生 App 頂欄設計) ==================== -->
+  <!-- ==================== 頂部導覽列 ==================== -->
   <header class="app-header sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
     <div class="max-w-6xl mx-auto px-3.5 sm:px-4 py-2.5 flex items-center justify-between gap-2">
       <!-- 左側：App 識別與今日日期 -->
@@ -133,7 +129,6 @@
 
       <!-- 右側：雲端同步、調整版面、新增學員、設定選單 -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <!-- Google 雲端同步狀態按鈕 -->
         <button type="button" id="cloud-status-btn" onclick="openCloudModal()"
           class="bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 border border-slate-300 font-extrabold text-xs px-2.5 py-2.5 rounded-xl transition flex items-center gap-1.5"
           title="設定 Google 試算表雲端同步">
@@ -144,7 +139,6 @@
           </svg>
         </button>
 
-        <!-- 調整版面切換按鈕 -->
         <button type="button" id="layout-toggle-btn" onclick="toggleLayoutEditMode()"
           class="bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-800 border border-slate-300 font-extrabold text-xs sm:text-sm px-2.5 sm:px-3 py-2.5 rounded-xl transition flex items-center gap-1">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -153,7 +147,6 @@
           <span id="layout-toggle-text">版面</span>
         </button>
 
-        <!-- 新增學員按鈕 -->
         <button type="button" onclick="openStudentModal()"
           class="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-extrabold text-xs sm:text-sm px-3 sm:px-3.5 py-2.5 rounded-xl shadow-sm transition flex items-center gap-1">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -162,7 +155,6 @@
           <span>新增</span>
         </button>
 
-        <!-- 更多設定選單 -->
         <div class="relative">
           <button type="button" onclick="toggleSettingsMenu(event)" aria-label="更多功能選單"
             class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
@@ -224,12 +216,11 @@
     </div>
   </header>
 
-  <!-- ==================== 主內容區塊容器 (支援自由調整順序) ==================== -->
+  <!-- ==================== 主內容區塊容器 ==================== -->
   <main id="dashboard-sections-container" class="max-w-6xl mx-auto px-3.5 sm:px-4 pt-5 space-y-6">
 
     <!-- ==================== 區塊一：今日工作台 ==================== -->
     <section id="sec-today" data-section-id="sec-today" aria-label="今日工作台" class="dashboard-section">
-      <!-- 排版控制列 -->
       <div class="layout-control-bar hidden mb-3 bg-blue-100 border border-blue-300 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
           <span class="section-order-badge w-6 h-6 rounded-lg bg-blue-600 text-white font-black text-xs flex items-center justify-center">1</span>
@@ -269,7 +260,7 @@
           </div>
         </div>
 
-        <!-- 2. 到期提醒區 (換課表 >= 28天 / InBody >= 30天) -->
+        <!-- 2. 到期提醒區 -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col">
           <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
             <div class="flex items-center gap-2">
@@ -314,7 +305,6 @@
 
     <!-- ==================== 區塊二：互動式上課月曆行事曆 ==================== -->
     <section id="sec-calendar" data-section-id="sec-calendar" aria-label="互動式上課行事曆" class="dashboard-section">
-      <!-- 排版控制列 -->
       <div class="layout-control-bar hidden mb-3 bg-blue-100 border border-blue-300 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
           <span class="section-order-badge w-6 h-6 rounded-lg bg-blue-600 text-white font-black text-xs flex items-center justify-center">2</span>
@@ -337,7 +327,6 @@
             <h2 class="text-base sm:text-lg font-black text-slate-900">上課行事曆</h2>
           </div>
 
-          <!-- 月份切換控制器 -->
           <div class="flex items-center gap-1.5 sm:gap-2">
             <button type="button" onclick="changeCalendarMonth(-1)" aria-label="上個月"
               class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 transition">
@@ -355,7 +344,6 @@
           </div>
         </div>
 
-        <!-- 圖例說明 -->
         <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 py-2.5 text-xs font-bold text-slate-600">
           <span class="flex items-center gap-1.5"><span class="px-1.5 py-0.5 rounded bg-sky-600 text-white text-[10px]">早</span> 早上</span>
           <span class="flex items-center gap-1.5"><span class="px-1.5 py-0.5 rounded bg-amber-500 text-white text-[10px]">中</span> 中午</span>
@@ -364,7 +352,6 @@
           <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> 預計量InBody日(+30天)</span>
         </div>
 
-        <!-- 星期表頭 -->
         <div class="grid grid-cols-7 bg-slate-100 rounded-t-xl border border-slate-200 text-center py-2 text-xs sm:text-sm font-black text-slate-700">
           <div class="text-rose-600">日</div>
           <div>一</div>
@@ -375,12 +362,10 @@
           <div class="text-blue-600">六</div>
         </div>
 
-        <!-- 月曆日期格子區 -->
         <div id="calendar-grid" class="grid grid-cols-7 border-l border-b border-slate-200 rounded-b-xl overflow-hidden bg-slate-200 gap-px">
           <!-- JS 動態生成 -->
         </div>
 
-        <!-- 選取日期的詳細排程展開區 -->
         <div class="mt-4 bg-slate-50 rounded-2xl border border-slate-200 p-4">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
@@ -403,7 +388,6 @@
 
     <!-- ==================== 區塊三：所有學員總覽卡片 ==================== -->
     <section id="sec-students" data-section-id="sec-students" aria-label="所有學員總覽" class="dashboard-section">
-      <!-- 排版控制列 -->
       <div class="layout-control-bar hidden mb-3 bg-blue-100 border border-blue-300 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
           <span class="section-order-badge w-6 h-6 rounded-lg bg-blue-600 text-white font-black text-xs flex items-center justify-center">3</span>
@@ -426,12 +410,11 @@
           <span id="total-students-badge" class="bg-slate-200 text-slate-800 text-xs font-extrabold px-2.5 py-0.5 rounded-full">0 人</span>
         </div>
 
-        <!-- 搜尋框 -->
-        <div class="relative w-full sm:w-72">
+        <div class="relative w-full sm:w-80">
           <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
           </svg>
-          <input type="text" id="student-search-input" oninput="renderStudentCards()" placeholder="搜尋學員姓名或備註關鍵字..."
+          <input type="text" id="student-search-input" oninput="renderStudentCards()" placeholder="搜尋姓名、訓練部位或備註..."
             class="w-full bg-white border border-slate-300 rounded-xl pl-10 pr-4 py-2.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
         </div>
       </div>
@@ -459,7 +442,6 @@
       </div>
 
       <div class="p-5 space-y-5 overflow-y-auto">
-        <!-- 連線網址輸入區 -->
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <label class="text-sm font-black text-slate-900">1. 貼上 Google Apps Script 網頁應用程式網址</label>
@@ -488,10 +470,9 @@
           </div>
         </div>
 
-        <!-- 4 步驟設定教學 + 一鍵複製 GAS 程式碼 -->
         <div class="space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h4 class="text-sm font-black text-slate-900">2. 第一次設定？只需 4 步驟（約 2 分鐘）</h4>
+            <h4 class="text-sm font-black text-slate-900">2. 設定或更新 Google Apps Script（約 2 分鐘）</h4>
             <button type="button" onclick="copyGasScriptToClipboard()"
               class="bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-extrabold text-xs px-3.5 py-2 rounded-xl shadow-2xs transition flex items-center gap-1.5">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
@@ -500,11 +481,10 @@
           </div>
 
           <ol class="text-xs sm:text-sm text-slate-700 space-y-1.5 bg-blue-50/60 border border-blue-100 rounded-xl p-3.5 list-decimal list-inside font-medium leading-relaxed">
-            <li>在你的 Google 雲端硬碟新增一個空白的 <strong>Google 試算表</strong>。</li>
+            <li>打開你的 <strong>Google 試算表</strong>（或在網址列輸入 <code>sheets.new</code> 新增）。</li>
             <li>點選上方選單 <strong>「擴充功能」→「Apps Script」</strong>。</li>
             <li>刪除編輯器內原本的程式碼，貼上右上方複製的程式碼並按 <strong>「儲存」</strong>。</li>
-            <li>點右上角 <strong>「部署」→「新增部署作業」</strong>，類型選「網頁應用程式」，誰可以存取選 <strong>「所有人」</strong>，部署後複製網址貼回上方即可！</li>
-            <li class="text-blue-900 font-bold"><strong>匯入既有 InBody 試算表：</strong>連線後試算表會自動產生 <code>InBody紀錄</code> 分頁（欄位：學員姓名、測量日期、體重(kg)、骨骼肌重(kg)、體脂率(%)、備註），只要把你原本的 InBody 紀錄貼進該分頁，按「立即從雲端拉取」就會全部顯示在 App 裡！</li>
+            <li>點右上角 <strong>「部署」→「新增部署作業」</strong>（若已部署過，點「管理部署作業」→ 鉛筆圖示 → 版本改選「新版本」），類型選「網頁應用程式」，誰可以存取選 <strong>「所有人」</strong>，部署後複製網址貼回上方即可！</li>
           </ol>
 
           <pre id="gas-script-box" class="bg-slate-900 text-emerald-300 text-[11px] leading-relaxed p-3.5 rounded-xl overflow-x-auto max-h-48 font-mono select-all"></pre>
@@ -513,7 +493,7 @@
     </div>
   </div>
 
-  <!-- ==================== 彈窗 1.5：學員專屬課表視窗 (查看 / 編輯 / 一鍵複製傳 LINE) ==================== -->
+  <!-- ==================== 彈窗 1.5：學員專屬課表視窗 ==================== -->
   <div id="workout-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-xl overflow-hidden flex flex-col max-h-[90vh]">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
@@ -521,7 +501,7 @@
           <span class="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center font-black text-sm shrink-0">表</span>
           <div class="min-w-0">
             <h3 id="workout-modal-title" class="text-base sm:text-lg font-black truncate">學員專屬課表</h3>
-            <p id="workout-modal-subtitle" class="text-xs text-slate-300 font-medium truncate">編輯內容自動存檔，可一鍵複製傳送給學員</p>
+            <p class="text-xs text-slate-300 font-medium truncate">編輯內容自動存檔，可一鍵複製傳送給學員</p>
           </div>
         </div>
         <button type="button" onclick="closeWorkoutModal()" class="p-1.5 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white shrink-0">
@@ -541,7 +521,7 @@
         </div>
 
         <textarea id="workout-plan-textarea" rows="11" oninput="handleWorkoutPlanInput(this.value)"
-          placeholder="在這裡輸入或貼上該學員的專屬訓練課表...&#10;例如：&#10;【Day 1 下肢推＋核心】&#10;1. 槓鈴深蹲 4組 x 8下 (60kg) 休90秒&#10;2. 羅馬尼亞硬舉 3組 x 10下 (50kg) 休90秒&#10;3. 保加利亞分腿蹲 3組 x 10下/邊 休60秒&#10;4. 死蟲式核心 3組 x 12下"
+          placeholder="在這裡輸入或貼上該學員的專屬訓練課表...&#10;例如：&#10;【Day 1 臀腿＋核心】&#10;1. 槓鈴深蹲 4組 x 8下 (60kg) 休90秒&#10;2. 羅馬尼亞硬舉 3組 x 10下 (50kg) 休90秒&#10;3. 保加利亞分腿蹲 3組 x 10下/邊 休60秒&#10;4. 死蟲式核心 3組 x 12下"
           class="w-full bg-slate-50 focus:bg-white border border-slate-300 focus:border-blue-500 rounded-2xl p-4 text-sm sm:text-base font-medium text-slate-900 leading-relaxed focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
@@ -559,7 +539,7 @@
     </div>
   </div>
 
-  <!-- ==================== 彈窗 1.6：學員 InBody 歷史數據看板 (同步 Google 試算表) ==================== -->
+  <!-- ==================== 彈窗 1.6：學員 InBody 歷史數據看板 ==================== -->
   <div id="inbody-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[92vh]">
       <div class="px-5 py-4 bg-amber-600 text-white flex items-center justify-between shrink-0">
@@ -578,12 +558,10 @@
       <div class="p-5 space-y-5 overflow-y-auto flex-1">
         <input type="hidden" id="inbody-student-id">
 
-        <!-- 最新一次數據摘要卡片 (含與前次比較增減幅) -->
         <div id="inbody-summary-cards" class="grid grid-cols-3 gap-2.5 sm:gap-3">
           <!-- JS 動態生成 -->
         </div>
 
-        <!-- 手動新增一筆 InBody 紀錄表單 -->
         <form onsubmit="addInbodyRecordFromModal(event)" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between">
             <h4 class="text-sm font-black text-slate-900">+ 新增本次量測紀錄（自動更新量測日並同步試算表）</h4>
@@ -620,7 +598,6 @@
           </div>
         </form>
 
-        <!-- 歷史測量紀錄列表 -->
         <div>
           <div class="flex items-center justify-between mb-2">
             <h4 class="text-sm font-black text-slate-900">歷史量測紀錄</h4>
@@ -660,7 +637,7 @@
     </div>
   </div>
 
-  <!-- ==================== 彈窗 3：新增 / 編輯學員資料 ==================== -->
+  <!-- ==================== 彈窗 3：新增 / 編輯學員資料 (含下次訓練部位快捷複選) ==================== -->
   <div id="student-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden">
       <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
@@ -670,7 +647,7 @@
         </button>
       </div>
 
-      <form id="student-form" onsubmit="saveStudentForm(event)" class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
+      <form id="student-form" onsubmit="saveStudentForm(event)" class="p-5 space-y-4 max-h-[84vh] overflow-y-auto">
         <input type="hidden" id="form-student-id">
 
         <div>
@@ -702,6 +679,21 @@
               <button type="button" data-period="中午" onclick="selectFormPeriod('中午')" class="period-btn py-2.5 rounded-xl text-sm font-extrabold border transition">中午</button>
               <button type="button" data-period="晚上" onclick="selectFormPeriod('晚上')" class="period-btn py-2.5 rounded-xl text-sm font-extrabold border transition">晚上</button>
             </div>
+          </div>
+
+          <!-- 下次訓練部位選擇器 (可複選、支援打字、可不選) -->
+          <div class="pt-1 border-t border-blue-200/70">
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="block text-sm font-extrabold text-slate-800">下次訓練部位 <span class="text-xs font-medium text-slate-500">(可複選/可不選)</span></label>
+              <button type="button" id="form-targets-clear-btn" onclick="clearTargetSelector('form')" class="hidden text-xs font-extrabold text-rose-600 hover:underline">
+                清除全部
+              </button>
+            </div>
+            <div id="form-target-buttons" class="grid grid-cols-4 gap-1.5 mb-2">
+              <!-- JS 動態生成 8 個快捷部位按鈕 -->
+            </div>
+            <input type="text" id="form-target-custom-input" placeholder="可自行打字補充（例如：伸展放鬆、上肢推...）"
+              class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
           </div>
         </div>
 
@@ -736,20 +728,20 @@
     </div>
   </div>
 
-  <!-- ==================== 彈窗 4：快速排課視窗 ==================== -->
+  <!-- ==================== 彈窗 4：快速排課與設定下次訓練部位視窗 ==================== -->
   <div id="schedule-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden">
       <div class="px-5 py-4 bg-blue-600 text-white flex items-center justify-between">
-        <h3 id="schedule-modal-title" class="text-lg font-black">安排上課時間</h3>
+        <h3 id="schedule-modal-title" class="text-lg font-black">安排上課時間與部位</h3>
         <button type="button" onclick="closeScheduleModal()" class="p-1.5 rounded-lg text-white/80 hover:bg-blue-700 hover:text-white">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
 
-      <form onsubmit="saveQuickSchedule(event)" class="p-5 space-y-4">
+      <form onsubmit="saveQuickSchedule(event)" class="p-5 space-y-4 max-h-[85vh] overflow-y-auto">
         <div>
           <label class="block text-sm font-extrabold text-slate-800 mb-1">選擇學員 *</label>
-          <select id="sched-student-select" required
+          <select id="sched-student-select" required onchange="onScheduleStudentChange()"
             class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
           </select>
         </div>
@@ -767,13 +759,28 @@
           <label class="block text-sm font-extrabold text-slate-800 mb-1.5">選擇時段 *</label>
           <input type="hidden" id="sched-period" value="晚上">
           <div class="grid grid-cols-3 gap-2" id="sched-period-buttons">
-            <button type="button" data-period="早上" onclick="selectSchedPeriod('早上')" class="sched-period-btn py-3 rounded-xl text-base font-extrabold border transition">早上</button>
-            <button type="button" data-period="中午" onclick="selectSchedPeriod('中午')" class="sched-period-btn py-3 rounded-xl text-base font-extrabold border transition">中午</button>
-            <button type="button" data-period="晚上" onclick="selectSchedPeriod('晚上')" class="sched-period-btn py-3 rounded-xl text-base font-extrabold border transition">晚上</button>
+            <button type="button" data-period="早上" onclick="selectSchedPeriod('早上')" class="sched-period-btn py-2.5 rounded-xl text-base font-extrabold border transition">早上</button>
+            <button type="button" data-period="中午" onclick="selectSchedPeriod('中午')" class="sched-period-btn py-2.5 rounded-xl text-base font-extrabold border transition">中午</button>
+            <button type="button" data-period="晚上" onclick="selectSchedPeriod('晚上')" class="sched-period-btn py-2.5 rounded-xl text-base font-extrabold border transition">晚上</button>
           </div>
         </div>
 
-        <div class="pt-2 flex gap-2.5">
+        <!-- 下次訓練部位選擇器 (可複選、支援打字、可不選) -->
+        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="block text-sm font-extrabold text-slate-800">下次訓練部位 <span class="text-xs font-medium text-slate-500">(可複選/可不選)</span></label>
+            <button type="button" id="sched-targets-clear-btn" onclick="clearTargetSelector('sched')" class="hidden text-xs font-extrabold text-rose-600 hover:underline">
+              清除全部
+            </button>
+          </div>
+          <div id="sched-target-buttons" class="grid grid-cols-4 gap-1.5">
+            <!-- JS 動態生成 8 個快捷部位按鈕 -->
+          </div>
+          <input type="text" id="sched-target-custom-input" placeholder="可自行打字補充（例如：藥球爆發力、伸展...）"
+            class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+
+        <div class="pt-1 flex gap-2.5">
           <button type="button" onclick="closeScheduleModal()" class="flex-1 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm transition">
             暫不安排
           </button>
@@ -811,7 +818,9 @@
 
   <!-- ==================== JavaScript 核心邏輯 ==================== -->
   <script>
-    // ==================== 1. 日期與時段工具函式 ====================
+    // ==================== 1. 日期、時段與訓練部位常數工具 ====================
+    const PRESET_BODY_PARTS = ['胸', '背', '臀腿', '肩', '二頭', '三頭', '核心', '有氧'];
+
     function getLocalTodayStr(offsetDays = 0) {
       const d = new Date();
       d.setHours(12, 0, 0, 0);
@@ -907,6 +916,36 @@
         .replace(/'/g, '&#039;');
     }
 
+    // 解析學員的 nextTargets（相容陣列或逗號/斜線分隔字串）
+    function normalizeTargetsList(rawTargets) {
+      if (!rawTargets) return [];
+      if (Array.isArray(rawTargets)) {
+        return rawTargets.map(t => String(t).trim()).filter(Boolean);
+      }
+      return String(rawTargets)
+        .split(/[,，、\/]+/)
+        .map(t => t.trim())
+        .filter(Boolean);
+    }
+
+    // 渲染訓練部位標籤組
+    function renderTargetBadgesHtml(rawTargets, clickableStudentId = null) {
+      const list = normalizeTargetsList(rawTargets);
+      if (list.length === 0) {
+        if (clickableStudentId) {
+          return `<button type="button" onclick="openQuickScheduleModal('${clickableStudentId}')" class="text-[11px] font-bold text-blue-600/80 hover:text-blue-800 bg-white/80 border border-dashed border-blue-300 px-2 py-0.5 rounded-md transition">+ 設定訓練部位</button>`;
+        }
+        return '';
+      }
+      const chips = list.map(tag =>
+        `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-black bg-teal-600 text-white shadow-2xs">${escapeHtml(tag)}</span>`
+      ).join('');
+      if (clickableStudentId) {
+        return `<div onclick="openQuickScheduleModal('${clickableStudentId}')" title="點擊調整預約時間或訓練部位" class="flex flex-wrap items-center gap-1 cursor-pointer">${chips}</div>`;
+      }
+      return `<div class="flex flex-wrap items-center gap-1">${chips}</div>`;
+    }
+
     // ==================== 2. 狀態與 LocalStorage + Google 雲端同步引擎 ====================
     const STORAGE_KEY_STUDENTS = 'coach_dashboard_students_v4';
     const STORAGE_KEY_TODOS = 'coach_dashboard_todos_v4';
@@ -916,15 +955,15 @@
     const STORAGE_KEY_LAST_SYNC = 'coach_dashboard_last_sync_v1';
     const DEFAULT_SECTION_ORDER = ['sec-today', 'sec-calendar', 'sec-students'];
 
-    // 內建完整可執行的 Google Apps Script 後端程式碼 (支援學員總表 + InBody紀錄分頁雙向同步)
-    const GAS_TEMPLATE_CODE = `// 健身教練學員管理儀表板 - Google 試算表雙向同步後端 (含 InBody 紀錄分頁)
+    // Google Apps Script 後端程式碼（支援下次訓練部位欄位同步）
+    const GAS_TEMPLATE_CODE = `// 健身教練學員管理儀表板 - Google 試算表雙向同步後端 (含下次訓練部位 & InBody)
 function doGet(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var dbSheet = getOrCreateSheet(ss, '教練管理系統資料庫');
   var rawJson = dbSheet.getRange('A2').getValue();
   var payload = rawJson ? JSON.parse(rawJson) : { empty: true, students: [], todos: [] };
 
-  // 從「InBody紀錄」分頁讀取所有數據（方便教練直接在試算表貼上或修改歷史紀錄）
+  // 從「InBody紀錄」分頁讀取所有數據
   var inbodySheet = getOrCreateInbodySheet(ss);
   var lastRow = inbodySheet.getLastRow();
   var inbodyRecords = [];
@@ -974,27 +1013,29 @@ function doPost(e) {
     dbSheet.getRange('A2').setValue(body);
     dbSheet.getRange('B2').setValue(new Date().toLocaleString('zh-TW'));
 
-    // 2. 同步輸出可讀性高的學員總表 (含專屬課表內容)
+    // 2. 同步輸出可讀性高的學員總表 (含下次訓練部位與專屬課表)
     if (Array.isArray(parsed.students)) {
-      var headers = [['學員姓名', '下次上課日', '上課時段', '上次換課表日', '上次量InBody日', '訓練備註', '專屬課表內容']];
-      dbSheet.getRange(4, 1, 1, 7).setValues(headers).setFontWeight('bold').setBackground('#e2e8f0');
+      var headers = [['學員姓名', '下次上課日', '上課時段', '下次訓練部位', '上次換課表日', '上次量InBody日', '訓練備註', '專屬課表內容']];
+      dbSheet.getRange(4, 1, 1, 8).setValues(headers).setFontWeight('bold').setBackground('#e2e8f0');
       var lastRow = dbSheet.getLastRow();
       if (lastRow >= 5) {
-        dbSheet.getRange(5, 1, lastRow - 4, 7).clearContent();
+        dbSheet.getRange(5, 1, lastRow - 4, 8).clearContent();
       }
       if (parsed.students.length > 0) {
         var rows = parsed.students.map(function(s) {
+          var targetsStr = Array.isArray(s.nextTargets) ? s.nextTargets.join('、') : (s.nextTargets || '');
           return [
             s.name || '',
             s.nextDate || '',
             s.nextPeriod || '',
+            targetsStr,
             s.lastProgramDate || '',
             s.lastInbodyDate || '',
             s.notes || '',
             s.workoutPlan || ''
           ];
         });
-        dbSheet.getRange(5, 1, rows.length, 7).setValues(rows);
+        dbSheet.getRange(5, 1, rows.length, 8).setValues(rows);
       }
     }
 
@@ -1056,6 +1097,10 @@ function getOrCreateInbodySheet(ss) {
     let activeWorkoutStudentId = null;
     let activeInbodyStudentId = null;
 
+    // 兩個彈窗各自目前選取的訓練部位陣列
+    let formSelectedTargets = [];
+    let schedSelectedTargets = [];
+
     const nowInit = new Date();
     let calYear = nowInit.getFullYear();
     let calMonth = nowInit.getMonth();
@@ -1069,40 +1114,44 @@ function getOrCreateInbodySheet(ss) {
           name: '林冠宇',
           nextDate: getLocalTodayStr(0),
           nextPeriod: '早上',
+          nextTargets: ['胸', '三頭'],
           lastProgramDate: getLocalTodayStr(-31),
           lastInbodyDate: getLocalTodayStr(-15),
           notes: '目標增肌減脂。深蹲目前 80kg 4x8，右肩前側偶爾緊繃，熱身需加強肩袖激活。',
-          workoutPlan: '【週一／四 上肢推拉＋核心】\n1. 槓鈴臥推 4組 x 8下 (65kg) 休90秒\n2. 滑輪下拉 4組 x 10下 (50kg) 休75秒\n3. 啞鈴肩推 3組 x 10下 (16kg) 休60秒\n4. 坐姿划船 3組 x 12下 (45kg) 休60秒\n5. 懸垂抬腿 3組 x 12下'
+          workoutPlan: '【週一／四 胸＋三頭推訓練】\n1. 槓鈴臥推 4組 x 8下 (65kg) 休90秒\n2. 上斜啞鈴臥推 4組 x 10下 (22kg) 休75秒\n3. 雙槓撐體 3組 x 10下 休60秒\n4. 繩索三頭下壓 3組 x 12下 休60秒'
         },
         {
           id: 'st_2',
           name: '吳家豪',
           nextDate: getLocalTodayStr(0),
           nextPeriod: '中午',
+          nextTargets: ['背', '核心'],
           lastProgramDate: getLocalTodayStr(-18),
           lastInbodyDate: getLocalTodayStr(-22),
           notes: '久坐上班族，下背容易痠痛，每次訓練前先做 10 分鐘核心穩定與胸椎活動度。',
-          workoutPlan: '【功能性肌力＋下背穩定課表】\n1. 鳥狗式＋死蟲式 3組 x 10下/邊\n2. 高腳杯深蹲 4組 x 10下 (20kg) 休75秒\n3. 啞鈴單臂划船 3組 x 12下 (14kg) 休60秒\n4. 臀橋推舉 3組 x 15下 (30kg) 休60秒'
+          workoutPlan: '【背部肌力＋下背穩定課表】\n1. 鳥狗式＋死蟲式 3組 x 10下/邊\n2. 滑輪下拉 4組 x 10下 (45kg) 休75秒\n3. 啞鈴單臂划船 3組 x 12下 (14kg) 休60秒\n4. 臀橋推舉 3組 x 15下 (30kg) 休60秒'
         },
         {
           id: 'st_3',
           name: '陳小美',
           nextDate: getLocalTodayStr(0),
           nextPeriod: '晚上',
+          nextTargets: ['臀腿', '核心'],
           lastProgramDate: getLocalTodayStr(-12),
           lastInbodyDate: getLocalTodayStr(-34),
-          notes: '體態雕塑、臀腿線條。硬舉 55kg 姿勢穩定，今天安排上肢推拉訓練，記得提醒量 InBody。',
-          workoutPlan: '【臀腿線條雕塑課表】\n1. 傳統硬舉 4組 x 8下 (55kg) 休90秒\n2. 槓鈴臀推 4組 x 12下 (60kg) 休75秒\n3. 保加利亞分腿蹲 3組 x 10下/邊 (8kg) 休60秒\n4. 繩索臉拉 3組 x 15下 休45秒'
+          notes: '體態雕塑、臀腿線條。硬舉 55kg 姿勢穩定，記得提醒量 InBody。',
+          workoutPlan: '【臀腿線條雕塑課表】\n1. 傳統硬舉 4組 x 8下 (55kg) 休90秒\n2. 槓鈴臀推 4組 x 12下 (60kg) 休75秒\n3. 保加利亞分腿蹲 3組 x 10下/邊 (8kg) 休60秒\n4. 棒式核心穩定 3組 x 45秒'
         },
         {
           id: 'st_4',
           name: '張淑芬',
           nextDate: getLocalTodayStr(1),
           nextPeriod: '早上',
+          nextTargets: ['臀腿', '有氧'],
           lastProgramDate: getLocalTodayStr(-28),
           lastInbodyDate: getLocalTodayStr(-20),
           notes: '改善膝蓋無力、增強下肢肌力。上下階梯訓練表現進步很多，避免高衝擊跳躍。',
-          workoutPlan: '【下肢肌力與平衡訓練】\n1. 箱上坐站起立 3組 x 12下\n2. 登階訓練 3組 x 10下/腳\n3. 彈力帶側向行走 3組 x 12步\n4. 牆壁伏地挺身 3組 x 12下'
+          workoutPlan: '【下肢肌力與心肺訓練】\n1. 箱上坐站起立 3組 x 12下\n2. 登階訓練 3組 x 10下/腳\n3. 彈力帶側向行走 3組 x 12步\n4. 腳踏車低衝擊有氧 15分鐘'
         }
       ];
     }
@@ -1295,7 +1344,6 @@ function getOrCreateInbodySheet(ss) {
       };
 
       try {
-        // 使用 text/plain 避免觸發 Google Apps Script 的 CORS OPTIONS 預檢失敗
         const res = await fetch(cloudWebAppUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1306,7 +1354,7 @@ function getOrCreateInbodySheet(ss) {
           const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
           localStorage.setItem(STORAGE_KEY_LAST_SYNC, nowStr);
           updateCloudStatusUI('synced', '已同步雲端');
-          if (!isSilent) showToast('已成功將最新資料與 InBody 紀錄同步到 Google 試算表！');
+          if (!isSilent) showToast('已成功將最新資料同步到 Google 試算表！');
         } else {
           throw new Error(data.message || '回傳格式錯誤');
         }
@@ -1326,7 +1374,6 @@ function getOrCreateInbodySheet(ss) {
         const data = await res.json();
 
         if (data && data.empty) {
-          // 雲端試算表剛建立尚未有任何資料，主動把目前本機資料推上去初始化
           await pushToCloud(true);
           if (!isSilent) showToast('雲端試算表為空，已自動上傳目前資料完成初始化！');
           return;
@@ -1341,7 +1388,6 @@ function getOrCreateInbodySheet(ss) {
           }
           if (Array.isArray(data.inbodyRecords)) {
             inbodyRecords = data.inbodyRecords;
-            // 自動根據該學員最新一筆 InBody 日期同步更新卡片的「上次量 InBody 日期」
             students.forEach(st => {
               const stRecords = getStudentInbodyHistory(st.name);
               if (stRecords.length > 0 && stRecords[0].date) {
@@ -1368,7 +1414,7 @@ function getOrCreateInbodySheet(ss) {
             renderInbodyModalContent(activeInbodyStudentId);
           }
           updateCloudStatusUI('synced', '已同步雲端');
-          if (!isSilent) showToast('已從 Google 試算表載入最新資料與 InBody 紀錄！');
+          if (!isSilent) showToast('已從 Google 試算表載入最新資料！');
         } else {
           throw new Error('雲端資料結構不符');
         }
@@ -1586,15 +1632,17 @@ function getOrCreateInbodySheet(ss) {
       container.innerHTML = todayList.map(s => {
         const periodLabel = s.nextPeriod || '待定';
         const badgeStyle = getPeriodBadgeStyle(periodLabel);
+        const targetsHtml = renderTargetBadgesHtml(s.nextTargets, s.id);
         return `
           <div class="bg-blue-50/70 border border-blue-200/80 rounded-xl p-3 flex flex-col gap-2">
             <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 min-w-0">
+              <div class="flex items-center gap-2 min-w-0 flex-wrap">
                 <span class="${badgeStyle} text-xs font-black px-2.5 py-0.5 rounded-md shrink-0">${escapeHtml(periodLabel)}</span>
                 <span class="font-black text-slate-900 text-base truncate">${escapeHtml(s.name)}</span>
               </div>
               <button type="button" onclick="openStudentModal('${s.id}')" class="text-xs font-bold text-blue-700 hover:underline shrink-0">編輯</button>
             </div>
+            ${targetsHtml ? `<div>${targetsHtml}</div>` : ''}
             <p class="text-xs font-medium text-slate-600 line-clamp-2 leading-relaxed">${escapeHtml(s.notes || '無特別備註')}</p>
             <button type="button" onclick="completeTodayTraining('${s.id}')"
               class="w-full bg-white hover:bg-blue-600 text-blue-700 hover:text-white active:bg-blue-700 border border-blue-300 font-extrabold py-2.5 rounded-lg text-xs sm:text-sm transition flex items-center justify-center gap-1.5 shadow-2xs">
@@ -1775,9 +1823,11 @@ function getOrCreateInbodySheet(ss) {
         const pillsHtml = visibleClasses.map(c => {
           const shortP = getPeriodShortChar(c.nextPeriod);
           const pStyle = getPeriodBadgeStyle(c.nextPeriod);
+          const tList = normalizeTargetsList(c.nextTargets);
+          const targetSuffix = tList.length > 0 ? `·${tList[0]}` : '';
           return `
             <div class="${pStyle} text-[10px] sm:text-xs font-extrabold px-1.5 py-0.5 rounded truncate leading-tight">
-              <span class="opacity-95">${shortP}</span> ${escapeHtml(c.name)}
+              <span class="opacity-95">${shortP}</span> ${escapeHtml(c.name)}${escapeHtml(targetSuffix)}
             </div>
           `;
         }).join('');
@@ -1834,17 +1884,19 @@ function getOrCreateInbodySheet(ss) {
       dayClasses.forEach(s => {
         const periodLabel = s.nextPeriod || '待定';
         const badgeStyle = getPeriodBadgeStyle(periodLabel);
+        const targetsHtml = renderTargetBadgesHtml(s.nextTargets);
         html += `
-          <div onclick="openStudentModal('${s.id}')"
-            class="bg-white hover:border-blue-400 border border-slate-200 rounded-xl p-3 cursor-pointer transition shadow-2xs flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <span class="${badgeStyle} text-xs font-black px-2 py-0.5 rounded-md">${escapeHtml(periodLabel)}</span>
+          <div onclick="openQuickScheduleModal('${s.id}')"
+            class="bg-white hover:border-blue-400 border border-slate-200 rounded-xl p-3 cursor-pointer transition shadow-2xs flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="${badgeStyle} text-xs font-black px-2 py-0.5 rounded-md shrink-0">${escapeHtml(periodLabel)}</span>
                 <span class="font-black text-slate-900 text-sm truncate">${escapeHtml(s.name)}</span>
               </div>
-              <p class="text-xs font-medium text-slate-500 mt-1 truncate">${escapeHtml(s.notes || '點擊編輯備註或調整時間')}</p>
+              <span class="text-xs font-bold text-blue-600 shrink-0">調整</span>
             </div>
-            <span class="text-xs font-bold text-blue-600 shrink-0">修改</span>
+            ${targetsHtml ? `<div>${targetsHtml}</div>` : ''}
+            <p class="text-xs font-medium text-slate-500 truncate">${escapeHtml(s.notes || '點擊調整時間或訓練部位')}</p>
           </div>
         `;
       });
@@ -1890,7 +1942,10 @@ function getOrCreateInbodySheet(ss) {
       const keyword = (searchInput ? searchInput.value : '').trim().toLowerCase();
       const filtered = students.filter(s => {
         if (!keyword) return true;
-        return s.name.toLowerCase().includes(keyword) || (s.notes && s.notes.toLowerCase().includes(keyword));
+        const targetsStr = normalizeTargetsList(s.nextTargets).join(' ').toLowerCase();
+        return s.name.toLowerCase().includes(keyword)
+          || targetsStr.includes(keyword)
+          || (s.notes && s.notes.toLowerCase().includes(keyword));
       });
 
       badge.textContent = `${filtered.length} 人`;
@@ -1916,10 +1971,10 @@ function getOrCreateInbodySheet(ss) {
         const hasPlan = Boolean(s.workoutPlan && s.workoutPlan.trim());
         const stInbodyList = getStudentInbodyHistory(s.name);
         const latestIb = stInbodyList.length > 0 ? stInbodyList[0] : null;
+        const targetsHtml = renderTargetBadgesHtml(s.nextTargets, s.id);
 
         return `
           <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between gap-3.5">
-            <!-- 卡片頂部：姓名與編輯/刪除按鈕 -->
             <div>
               <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
                 <div class="flex items-center gap-2.5 min-w-0">
@@ -1969,7 +2024,7 @@ function getOrCreateInbodySheet(ss) {
                 </button>
               </div>
 
-              <!-- 下次上課日期 + 早/中/晚三大按鈕 -->
+              <!-- 下次上課日期 + 訓練部位標籤 + 早/中/晚三大按鈕 -->
               <div class="mt-3 bg-blue-50/60 rounded-xl p-3 border border-blue-100 space-y-2.5">
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-xs font-black text-blue-950">下次上課日期</span>
@@ -1979,6 +2034,14 @@ function getOrCreateInbodySheet(ss) {
                     </span>
                     ${s.nextDate ? `<span class="${getPeriodBadgeStyle(s.nextPeriod)} text-[11px] font-black px-2 py-0.5 rounded-md">${escapeHtml(s.nextPeriod || '待定')}</span>` : ''}
                   </div>
+                </div>
+
+                <!-- 訓練部位顯示列（點擊可直接調整部位） -->
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex-1 min-w-0">${targetsHtml}</div>
+                  <button type="button" onclick="openQuickScheduleModal('${s.id}')" class="text-[11px] font-extrabold text-blue-700 hover:underline shrink-0">
+                    改部位
+                  </button>
                 </div>
 
                 <input type="date" value="${s.nextDate || ''}" onchange="updateNextSchedule('${s.id}', 'nextDate', this.value)"
@@ -2005,7 +2068,6 @@ function getOrCreateInbodySheet(ss) {
 
               <!-- 換課表 & InBody 週期追蹤 -->
               <div class="mt-3 grid grid-cols-2 gap-2.5">
-                <!-- 上次換課表 -->
                 <div class="rounded-xl p-2.5 border ${isProgDue ? 'bg-rose-50 border-rose-200' : 'bg-slate-50 border-slate-200'} flex flex-col justify-between gap-2">
                   <div>
                     <div class="flex items-center justify-between gap-1">
@@ -2023,7 +2085,6 @@ function getOrCreateInbodySheet(ss) {
                   </button>
                 </div>
 
-                <!-- 上次量 InBody -->
                 <div class="rounded-xl p-2.5 border ${isInbodyDue ? 'bg-amber-50 border-amber-200' : 'bg-slate-50 border-slate-200'} flex flex-col justify-between gap-2">
                   <div>
                     <div class="flex items-center justify-between gap-1">
@@ -2043,7 +2104,6 @@ function getOrCreateInbodySheet(ss) {
               </div>
             </div>
 
-            <!-- 訓練與身體狀況備註欄（即時輸入自動存檔並同步雲端） -->
             <div>
               <label class="block text-[11px] font-extrabold text-slate-500 mb-1">訓練與身體狀況備註（自動存檔）</label>
               <textarea rows="2" oninput="updateStudentNotes('${s.id}', this.value)" placeholder="輸入重量紀錄、舊傷提醒..."
@@ -2359,7 +2419,6 @@ function getOrCreateInbodySheet(ss) {
         note: noteVal
       });
 
-      // 自動更新該學員卡片的「上次量 InBody 日期」
       if (!st.lastInbodyDate || dateVal >= st.lastInbodyDate) {
         st.lastInbodyDate = dateVal;
       }
@@ -2387,7 +2446,91 @@ function getOrCreateInbodySheet(ss) {
       showToast('已刪除該筆 InBody 紀錄');
     }
 
-    // ==================== 8. 彈窗與設定選單控制 ====================
+    // ==================== 8. 訓練部位複選器 & 彈窗控制 ====================
+    function setupTargetSelector(prefix, rawTargets) {
+      const allTargets = normalizeTargetsList(rawTargets);
+      const presetChosen = allTargets.filter(t => PRESET_BODY_PARTS.includes(t));
+      const customChosen = allTargets.filter(t => !PRESET_BODY_PARTS.includes(t));
+
+      if (prefix === 'form') {
+        formSelectedTargets = [...presetChosen];
+      } else {
+        schedSelectedTargets = [...presetChosen];
+      }
+
+      const customInput = document.getElementById(`${prefix}-target-custom-input`);
+      if (customInput) {
+        customInput.value = customChosen.join('、');
+      }
+
+      renderTargetSelectorButtons(prefix);
+    }
+
+    function renderTargetSelectorButtons(prefix) {
+      const container = document.getElementById(`${prefix}-target-buttons`);
+      const clearBtn = document.getElementById(`${prefix}-targets-clear-btn`);
+      const selectedArr = prefix === 'form' ? formSelectedTargets : schedSelectedTargets;
+      if (!container) return;
+
+      if (clearBtn) {
+        if (selectedArr.length > 0) {
+          clearBtn.classList.remove('hidden');
+        } else {
+          clearBtn.classList.add('hidden');
+        }
+      }
+
+      container.innerHTML = PRESET_BODY_PARTS.map(part => {
+        const isActive = selectedArr.includes(part);
+        const btnClass = isActive
+          ? 'bg-teal-600 text-white border-teal-600 shadow-2xs'
+          : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50';
+        return `
+          <button type="button" onclick="toggleTargetChip('${prefix}', '${part}')"
+            class="py-2 rounded-xl text-xs sm:text-sm font-black border transition select-none ${btnClass}">
+            ${part}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleTargetChip(prefix, part) {
+      const arr = prefix === 'form' ? formSelectedTargets : schedSelectedTargets;
+      const idx = arr.indexOf(part);
+      if (idx === -1) {
+        arr.push(part);
+      } else {
+        arr.splice(idx, 1);
+      }
+      renderTargetSelectorButtons(prefix);
+    }
+
+    function clearTargetSelector(prefix) {
+      if (prefix === 'form') {
+        formSelectedTargets = [];
+      } else {
+        schedSelectedTargets = [];
+      }
+      const customInput = document.getElementById(`${prefix}-target-custom-input`);
+      if (customInput) customInput.value = '';
+      renderTargetSelectorButtons(prefix);
+    }
+
+    function collectTargetSelectorValues(prefix) {
+      const presetArr = prefix === 'form' ? [...formSelectedTargets] : [...schedSelectedTargets];
+      const customInput = document.getElementById(`${prefix}-target-custom-input`);
+      const customRaw = customInput ? customInput.value.trim() : '';
+      const customParts = customRaw
+        ? customRaw.split(/[,，、\/]+/).map(s => s.trim()).filter(Boolean)
+        : [];
+      // 合併並去重
+      const combined = [...presetArr];
+      customParts.forEach(cp => {
+        if (!combined.includes(cp)) combined.push(cp);
+      });
+      return combined;
+    }
+
     function selectFormPeriod(period) {
       document.getElementById('form-next-period').value = period;
       document.querySelectorAll('#form-period-buttons .period-btn').forEach(btn => {
@@ -2423,6 +2566,7 @@ function getOrCreateInbodySheet(ss) {
         document.getElementById('form-name').value = st.name;
         document.getElementById('form-next-date').value = st.nextDate || '';
         selectFormPeriod(st.nextPeriod || '晚上');
+        setupTargetSelector('form', st.nextTargets || []);
         document.getElementById('form-program-date').value = st.lastProgramDate || getLocalTodayStr(0);
         document.getElementById('form-inbody-date').value = st.lastInbodyDate || getLocalTodayStr(0);
         document.getElementById('form-notes').value = st.notes || '';
@@ -2432,6 +2576,7 @@ function getOrCreateInbodySheet(ss) {
         document.getElementById('form-student-id').value = '';
         document.getElementById('form-next-date').value = selectedDateStr || getLocalTodayStr(1);
         selectFormPeriod('晚上');
+        setupTargetSelector('form', []);
         document.getElementById('form-program-date').value = getLocalTodayStr(0);
         document.getElementById('form-inbody-date').value = getLocalTodayStr(0);
       }
@@ -2451,6 +2596,7 @@ function getOrCreateInbodySheet(ss) {
         name: document.getElementById('form-name').value.trim(),
         nextDate: document.getElementById('form-next-date').value,
         nextPeriod: document.getElementById('form-next-period').value,
+        nextTargets: collectTargetSelectorValues('form'),
         lastProgramDate: document.getElementById('form-program-date').value,
         lastInbodyDate: document.getElementById('form-inbody-date').value,
         notes: document.getElementById('form-notes').value.trim()
@@ -2476,7 +2622,7 @@ function getOrCreateInbodySheet(ss) {
       document.getElementById('sched-period').value = period;
       document.querySelectorAll('#sched-period-buttons .sched-period-btn').forEach(btn => {
         const isSelected = btn.dataset.period === period;
-        btn.className = 'sched-period-btn py-3 rounded-xl text-base font-extrabold border transition ' + (
+        btn.className = 'sched-period-btn py-2.5 rounded-xl text-base font-extrabold border transition ' + (
           isSelected
             ? (period === '早上' ? 'bg-sky-600 text-white border-sky-600 shadow-xs' : period === '中午' ? 'bg-amber-500 text-white border-amber-500 shadow-xs' : 'bg-indigo-600 text-white border-indigo-600 shadow-xs')
             : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
@@ -2489,7 +2635,15 @@ function getOrCreateInbodySheet(ss) {
       document.getElementById('sched-date-hint').textContent = val ? formatFullDateWithWeekday(val) : '';
     }
 
-    function openQuickScheduleModal(preselectStudentId = null, defaultDate = null, defaultPeriod = '晚上', customTitle = '安排上課時間') {
+    function onScheduleStudentChange() {
+      const stId = document.getElementById('sched-student-select').value;
+      const st = students.find(s => s.id === stId);
+      if (st) {
+        setupTargetSelector('sched', st.nextTargets || []);
+      }
+    }
+
+    function openQuickScheduleModal(preselectStudentId = null, defaultDate = null, defaultPeriod = null, customTitle = '安排上課時間與部位') {
       if (students.length === 0) {
         openStudentModal();
         showToast('請先新增至少一位學員');
@@ -2501,9 +2655,12 @@ function getOrCreateInbodySheet(ss) {
         `<option value="${s.id}" ${s.id === preselectStudentId ? 'selected' : ''}>${escapeHtml(s.name)}</option>`
       ).join('');
 
+      const activeSt = students.find(s => s.id === (preselectStudentId || selectEl.value)) || students[0];
+
       document.getElementById('schedule-modal-title').textContent = customTitle;
-      document.getElementById('sched-date').value = defaultDate || selectedDateStr || getLocalTodayStr(0);
-      selectSchedPeriod(defaultPeriod);
+      document.getElementById('sched-date').value = defaultDate || activeSt.nextDate || selectedDateStr || getLocalTodayStr(0);
+      selectSchedPeriod(defaultPeriod || activeSt.nextPeriod || '晚上');
+      setupTargetSelector('sched', activeSt.nextTargets || []);
       updateSchedDateWeekdayHint();
       document.getElementById('schedule-modal').classList.remove('hidden');
     }
@@ -2517,12 +2674,14 @@ function getOrCreateInbodySheet(ss) {
       const stId = document.getElementById('sched-student-select').value;
       const dateVal = document.getElementById('sched-date').value;
       const periodVal = document.getElementById('sched-period').value;
+      const targetsVal = collectTargetSelectorValues('sched');
 
       const st = students.find(s => s.id === stId);
       if (!st) return;
 
       st.nextDate = dateVal;
       st.nextPeriod = periodVal;
+      st.nextTargets = targetsVal;
       saveStudents();
 
       selectedDateStr = dateVal;
@@ -2532,7 +2691,8 @@ function getOrCreateInbodySheet(ss) {
 
       closeScheduleModal();
       renderAll();
-      showToast(`已為 ${st.name} 排入 ${formatShortDate(dateVal)} ${periodVal}`);
+      const targetMsg = targetsVal.length > 0 ? `（${targetsVal.join('、')}）` : '';
+      showToast(`已為 ${st.name} 排入 ${formatShortDate(dateVal)} ${periodVal}${targetMsg}`);
     }
 
     function openConfirmModal(title, desc, onOk) {
@@ -2681,7 +2841,6 @@ function getOrCreateInbodySheet(ss) {
 
         if (cloudWebAppUrl) {
           updateCloudStatusUI('synced', '已連線雲端');
-          // 每次開啟 App 自動從 Google 試算表拉取最新資料確保手機電腦同步
           pullFromCloud(true);
         } else {
           updateCloudStatusUI('local');
