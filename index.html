@@ -306,11 +306,7 @@
           <button type="button" class="btn-accent" onclick="pushToCloud()">⬆️ 立即推送到雲端</button>
           <button type="button" class="btn-primary" onclick="pullFromCloud()">⬇️ 立即從雲端拉取</button>
         </div>
-        <div id="syncLogText" style="font-size:12px;color:var(--muted);margin-bottom:12px;">尚未進行同步操作</div>
-        <div style="border-top:1px solid var(--border);padding-top:12px;">
-          <div style="font-size:13px;font-weight:700;margin-bottom:6px;">需要重新部署試算表後端嗎？</div>
-          <button type="button" class="btn-sm" onclick="copyGasCode()">📋 一鍵複製雲端程式碼（Apps Script）</button>
-        </div>
+        <div id="syncLogText" style="font-size:12px;color:var(--muted);">貼上 Google Apps Script 網址即可雙向同步</div>
       </div>
     </div>
   </div>
@@ -318,6 +314,11 @@
   <div class="toast" id="toast"></div>
 
   <script>
+    window.onerror = function(msg) {
+      var el = document.getElementById('todayDateText');
+      if (el) el.textContent = '錯誤: ' + msg;
+    };
+
     const STORAGE_KEY = 'coach_pwa_data_v3';
     const MUSCLES = ['胸', '背', '臀腿', '肩', '二頭', '三頭', '核心', '有氧'];
     const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
@@ -326,12 +327,12 @@
 
     function getTodayStr() {
       const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     }
     function formatChineseDate(dateStr) {
       const p = dateStr.split('-').map(Number);
       const d = new Date(p[0], p[1] - 1, p[2]);
-      return `${p[0]}年${p[1]}月${p[2]}日 星期${WEEKDAYS[d.getDay()]}`;
+      return p[0] + '年' + p[1] + '月' + p[2] + '日 星期' + WEEKDAYS[d.getDay()];
     }
     function daysBetween(d1, d2) {
       if (!d1 || !d2) return null;
@@ -344,7 +345,7 @@
       const t = document.getElementById('toast');
       if (!t) return;
       t.textContent = msg; t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2600);
+      setTimeout(function() { t.classList.remove('show'); }, 2600);
     }
     function parseCombinedNote(noteStr) {
       const text = String(noteStr || '').trim();
@@ -357,9 +358,9 @@
     }
     function buildCombinedNote(status, comm, nextReminder) {
       const p = [];
-      if (status && status.trim()) p.push(`💪 訓練狀況：${status.trim()}`);
-      if (comm && comm.trim()) p.push(`💬 溝通回應：${comm.trim()}`);
-      if (nextReminder && nextReminder.trim()) p.push(`🔔 下次提醒：${nextReminder.trim()}`);
+      if (status && status.trim()) p.push('💪 訓練狀況：' + status.trim());
+      if (comm && comm.trim()) p.push('💬 溝通回應：' + comm.trim());
+      if (nextReminder && nextReminder.trim()) p.push('🔔 下次提醒：' + nextReminder.trim());
       return p.join('\n');
     }
     function loadState() {
@@ -373,12 +374,12 @@
         }
       } catch (e) {}
       if (state.tempToday.date !== getTodayStr()) state.tempToday = { date: getTodayStr(), ids: [] };
-      state.students.forEach(s => {
+      state.students.forEach(function(s) {
         if (!Array.isArray(s.weekdays)) s.weekdays = [];
         if (!Array.isArray(s.attendance)) s.attendance = [];
         if (!Array.isArray(s.inbody)) s.inbody = [];
         if (!Array.isArray(s.workouts)) s.workouts = [];
-        s.attendance.forEach(a => {
+        s.attendance.forEach(function(a) {
           if (!Array.isArray(a.muscles)) a.muscles = a.parts ? String(a.parts).split(/[,、\s]+/).filter(Boolean) : [];
           if (a.status === undefined && a.comm === undefined && a.nextReminder === undefined && a.note) {
             const p = parseCombinedNote(a.note);
@@ -387,15 +388,15 @@
         });
       });
     }
-    function saveState(autoPush = false) {
+    function saveState(autoPush) {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       if (autoPush && state.settings.gasUrl) pushToCloud(true);
     }
     function getLatestNextReminder(s) {
       if (!s.attendance || !s.attendance.length) return null;
-      const sorted = [...s.attendance].sort((a, b) => b.date.localeCompare(a.date));
-      for (const r of sorted) {
-        if (r.nextReminder && r.nextReminder.trim()) return { date: r.date, text: r.nextReminder.trim() };
+      const sorted = s.attendance.slice().sort(function(a, b) { return b.date.localeCompare(a.date); });
+      for (let i = 0; i < sorted.length; i++) {
+        if (sorted[i].nextReminder && sorted[i].nextReminder.trim()) return { date: sorted[i].date, text: sorted[i].nextReminder.trim() };
       }
       return null;
     }
@@ -405,15 +406,15 @@
       const inbodyCycle = Number(s.inbodyCycle) || Number(state.settings.inbodyDays) || 30;
       let lastPlan = s.lastPlanDate || '';
       if (s.workouts && s.workouts.length) {
-        const latestW = [...s.workouts].sort((a, b) => b.date.localeCompare(a.date))[0].date;
+        const latestW = s.workouts.slice().sort(function(a, b) { return b.date.localeCompare(a.date); })[0].date;
         if (!lastPlan || latestW > lastPlan) lastPlan = latestW;
       }
       const planDiff = lastPlan ? daysBetween(lastPlan, today) : null;
-      const lastIb = s.inbody && s.inbody.length ? [...s.inbody].sort((a, b) => b.date.localeCompare(a.date))[0].date : '';
+      const lastIb = s.inbody && s.inbody.length ? s.inbody.slice().sort(function(a, b) { return b.date.localeCompare(a.date); })[0].date : '';
       const ibDiff = lastIb ? daysBetween(lastIb, today) : null;
       return {
-        planDue: planDiff !== null && planDiff >= planCycle, planDiff, planCycle,
-        inbodyDue: ibDiff !== null && ibDiff >= inbodyCycle, ibDiff, inbodyCycle
+        planDue: planDiff !== null && planDiff >= planCycle, planDiff: planDiff, planCycle: planCycle,
+        inbodyDue: ibDiff !== null && ibDiff >= inbodyCycle, ibDiff: ibDiff, inbodyCycle: inbodyCycle
       };
     }
     function renderAll() {
@@ -422,72 +423,81 @@
       const cBtn = document.getElementById('cloudStatusBtn'), cTxt = document.getElementById('cloudStatusText');
       if (state.settings.gasUrl) { cBtn.classList.add('connected'); cTxt.textContent = '雲端同步（已綁定雲端）'; }
       else { cBtn.classList.remove('connected'); cTxt.textContent = '雲端同步（尚未綁定）'; }
-      document.getElementById('globalCycleLabel').textContent = `預設週期：換課表 ${state.settings.planDays} 天 / InBody ${state.settings.inbodyDays} 天`;
+      document.getElementById('globalCycleLabel').textContent = '預設週期：換課表 ' + state.settings.planDays + ' 天 / InBody ' + state.settings.inbodyDays + ' 天';
 
-      const todayStudents = state.students.filter(s => (s.weekdays && s.weekdays.includes(todayDow)) || (state.tempToday.date === todayStr && state.tempToday.ids.includes(s.id)));
+      const todayStudents = state.students.filter(function(s) {
+        return (s.weekdays && s.weekdays.includes(todayDow)) || (state.tempToday.date === todayStr && state.tempToday.ids.includes(s.id));
+      });
       const dueItems = []; let planDueCount = 0, inbodyDueCount = 0;
-      state.students.forEach(s => {
+      state.students.forEach(function(s) {
         const st = getStudentDueStatus(s);
-        if (st.planDue) { planDueCount++; dueItems.push({ name: s.name, id: s.id, type: '換課表', detail: `距上次已 ${st.planDiff} 天（週期 ${st.planCycle} 天）` }); }
-        if (st.inbodyDue) { inbodyDueCount++; dueItems.push({ name: s.name, id: s.id, type: '量 InBody', detail: `距上次已 ${st.ibDiff} 天（週期 ${st.inbodyCycle} 天）` }); }
+        if (st.planDue) { planDueCount++; dueItems.push({ name: s.name, id: s.id, type: '換課表', detail: '距上次已 ' + st.planDiff + ' 天（週期 ' + st.planCycle + ' 天）' }); }
+        if (st.inbodyDue) { inbodyDueCount++; dueItems.push({ name: s.name, id: s.id, type: '量 InBody', detail: '距上次已 ' + st.ibDiff + ' 天（週期 ' + st.inbodyCycle + ' 天）' }); }
       });
 
-      document.getElementById('kpiTotal').textContent = `${state.students.length} 位`;
-      document.getElementById('kpiToday').textContent = `${todayStudents.length} 位`;
-      document.getElementById('kpiPlanDue').textContent = `${planDueCount} 位`;
-      document.getElementById('kpiInbodyDue').textContent = `${inbodyDueCount} 位`;
+      document.getElementById('kpiTotal').textContent = state.students.length + ' 位';
+      document.getElementById('kpiToday').textContent = todayStudents.length + ' 位';
+      document.getElementById('kpiPlanDue').textContent = planDueCount + ' 位';
+      document.getElementById('kpiInbodyDue').textContent = inbodyDueCount + ' 位';
 
-      document.getElementById('dueCountBadge').textContent = `${dueItems.length} 項`;
+      document.getElementById('dueCountBadge').textContent = dueItems.length + ' 項';
       document.getElementById('dueListContainer').innerHTML = !dueItems.length
         ? '<div style="color:var(--muted);">目前所有學員皆在週期內</div>'
-        : dueItems.map(item => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed var(--border);"><div><strong>${esc(item.name)}</strong><span class="tag ${item.type === '換課表' ? 'tag-red' : 'tag-amber'}" style="margin-left:6px;">待${esc(item.type)}</span><span style="font-size:12px;color:var(--muted);margin-left:6px;">${esc(item.detail)}</span></div><button type="button" class="btn-sm" onclick="${item.type === '換課表' ? `openPlanModal('${item.id}')` : `openInbodyModal('${item.id}')`}">立即處理</button></div>`).join('');
+        : dueItems.map(function(item) {
+            const fn = item.type === '換課表' ? "openPlanModal('" + item.id + "')" : "openInbodyModal('" + item.id + "')";
+            const cls = item.type === '換課表' ? 'tag-red' : 'tag-amber';
+            return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed var(--border);"><div><strong>' + esc(item.name) + '</strong><span class="tag ' + cls + '" style="margin-left:6px;">待' + esc(item.type) + '</span><span style="font-size:12px;color:var(--muted);margin-left:6px;">' + esc(item.detail) + '</span></div><button type="button" class="btn-sm" onclick="' + fn + '">立即處理</button></div>';
+          }).join('');
 
-      document.getElementById('todayCountBadge').textContent = `${todayStudents.length} 位`;
+      document.getElementById('todayCountBadge').textContent = todayStudents.length + ' 位';
       document.getElementById('todayListContainer').innerHTML = !todayStudents.length
         ? '<div style="color:var(--muted);">今日尚無排定上課學員</div>'
-        : todayStudents.map(s => {
-            const checkedToday = (s.attendance || []).some(a => a.date === todayStr);
+        : todayStudents.map(function(s) {
+            const checkedToday = (s.attendance || []).some(function(a) { return a.date === todayStr; });
             const nextRem = getLatestNextReminder(s);
-            return `<div class="today-item"><div class="today-top"><div><strong style="font-size:15px;">${esc(s.name)}</strong><span class="tag ${checkedToday ? 'tag-green' : ''}" style="margin-left:6px;">${checkedToday ? '✓ 今日已打卡' : '待上課打卡'}</span></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn-sm ${checkedToday ? '' : 'btn-primary'}" onclick="openAttendanceModal('${s.id}','${todayStr}')">${checkedToday ? '編輯今日筆記' : '✓ 上課打卡'}</button><button type="button" class="btn-sm" onclick="openPlanModal('${s.id}')">📋 課表</button></div></div>${nextRem ? `<div class="reminder-banner"><strong>🔔 上次提醒（${esc(nextRem.date)}）：</strong>${esc(nextRem.text)}</div>` : ''}</div>`;
+            return '<div class="today-item"><div class="today-top"><div><strong style="font-size:15px;">' + esc(s.name) + '</strong><span class="tag ' + (checkedToday ? 'tag-green' : '') + '" style="margin-left:6px;">' + (checkedToday ? '✓ 今日已打卡' : '待上課打卡') + '</span></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn-sm ' + (checkedToday ? '' : 'btn-primary') + '" onclick="openAttendanceModal(\'' + s.id + '\',\'' + todayStr + '\')">' + (checkedToday ? '編輯今日筆記' : '✓ 上課打卡') + '</button><button type="button" class="btn-sm" onclick="openPlanModal(\'' + s.id + '\')">📋 課表</button></div></div>' + (nextRem ? '<div class="reminder-banner"><strong>🔔 上次提醒（' + esc(nextRem.date) + '）：</strong>' + esc(nextRem.text) + '</div>' : '') + '</div>';
           }).join('');
 
       const kw = (document.getElementById('searchInput').value || '').trim().toLowerCase();
       const filterType = document.getElementById('filterSelect').value;
-      const filtered = state.students.filter(s => {
+      const filtered = state.students.filter(function(s) {
         const due = getStudentDueStatus(s);
-        if (filterType === 'today' && !todayStudents.some(t => t.id === s.id)) return false;
+        if (filterType === 'today' && !todayStudents.some(function(t) { return t.id === s.id; })) return false;
         if (filterType === 'planDue' && !due.planDue) return false;
         if (filterType === 'inbodyDue' && !due.inbodyDue) return false;
         if (kw) {
-          const hay = [s.name, s.goal, s.plan, ...(s.attendance || []).map(a => `${(a.muscles || []).join(' ')} ${a.status || ''} ${a.comm || ''} ${a.nextReminder || ''}`), ...(s.workouts || []).map(w => `${w.title} ${(w.exercises || []).map(e => e.name).join(' ')}`)].join(' ').toLowerCase();
+          const hay = [s.name, s.goal, s.plan].concat(
+            (s.attendance || []).map(function(a) { return (a.muscles || []).join(' ') + ' ' + (a.status || '') + ' ' + (a.comm || '') + ' ' + (a.nextReminder || ''); }),
+            (s.workouts || []).map(function(w) { return w.title + ' ' + (w.exercises || []).map(function(e) { return e.name; }).join(' '); })
+          ).join(' ').toLowerCase();
           if (!hay.includes(kw)) return false;
         }
         return true;
       });
 
-      document.getElementById('filteredCountBadge').textContent = `${filtered.length} 人`;
+      document.getElementById('filteredCountBadge').textContent = filtered.length + ' 人';
       const grid = document.getElementById('studentGrid');
       if (!filtered.length) {
         grid.innerHTML = '<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--muted);padding:28px;">尚無符合條件的學員，請點擊右上角「+ 新增學員」或從雲端同步拉取資料。</div>';
         return;
       }
-      grid.innerHTML = filtered.map(s => {
+      grid.innerHTML = filtered.map(function(s) {
         const due = getStudentDueStatus(s);
-        const wdLabel = s.weekdays && s.weekdays.length ? '每週' + s.weekdays.map(d => WEEKDAYS[d]).join('、') : '彈性預約';
-        const latestIb = s.inbody && s.inbody.length ? [...s.inbody].sort((a, b) => b.date.localeCompare(a.date))[0] : null;
-        const latestWk = s.workouts && s.workouts.length ? [...s.workouts].sort((a, b) => b.date.localeCompare(a.date))[0] : null;
+        const wdLabel = s.weekdays && s.weekdays.length ? '每週' + s.weekdays.map(function(d) { return WEEKDAYS[d]; }).join('、') : '彈性預約';
+        const latestIb = s.inbody && s.inbody.length ? s.inbody.slice().sort(function(a, b) { return b.date.localeCompare(a.date); })[0] : null;
+        const latestWk = s.workouts && s.workouts.length ? s.workouts.slice().sort(function(a, b) { return b.date.localeCompare(a.date); })[0] : null;
         const nextRem = getLatestNextReminder(s);
-        return `<div class="student-card"><div><div class="student-header"><div><h3 class="student-name">${esc(s.name)}</h3><div class="student-meta">${esc(wdLabel)} ｜ 累計出席 ${(s.attendance || []).length} 次</div></div><div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;">${due.planDue ? '<span class="tag tag-red">待換課表</span>' : ''}${due.inbodyDue ? '<span class="tag tag-amber">待量InBody</span>' : ''}</div></div>${s.goal ? `<div style="font-size:13px;color:#475569;margin-top:6px;">🎯 ${esc(s.goal)}</div>` : ''}${nextRem ? `<div class="reminder-banner" style="margin-top:8px;"><strong>🔔 下次提醒：</strong>${esc(nextRem.text)}</div>` : ''}<div class="student-summary" style="margin-top:8px;"><div>📋 最新課表：${latestWk ? `<strong>${esc(latestWk.date)}</strong> ${esc(latestWk.title || '')}（${(latestWk.exercises || []).length} 個動作）` : '尚未建立條列課表'}</div><div style="margin-top:3px;">📈 最新 InBody：${latestIb ? `<strong>${esc(latestIb.date)}</strong> 體重 ${latestIb.weight}kg / 肌肉 ${latestIb.muscle}kg / 體脂 ${latestIb.pbf}%` : '尚無測量紀錄'}</div></div></div><div class="card-actions"><button type="button" class="btn-sm btn-primary" onclick="openPlanModal('${s.id}')">📋 專屬課表</button><button type="button" class="btn-sm" onclick="openAttendanceModal('${s.id}')">🗓️ 訓練出席</button><button type="button" class="btn-sm" onclick="openInbodyModal('${s.id}')">📈 InBody</button><button type="button" class="btn-sm" onclick="openStudentModal('${s.id}')">✏️</button><button type="button" class="btn-sm btn-danger" onclick="deleteStudent('${s.id}')">🗑️</button></div></div>`;
+        return '<div class="student-card"><div><div class="student-header"><div><h3 class="student-name">' + esc(s.name) + '</h3><div class="student-meta">' + esc(wdLabel) + ' ｜ 累計出席 ' + (s.attendance || []).length + ' 次</div></div><div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;">' + (due.planDue ? '<span class="tag tag-red">待換課表</span>' : '') + (due.inbodyDue ? '<span class="tag tag-amber">待量InBody</span>' : '') + '</div></div>' + (s.goal ? '<div style="font-size:13px;color:#475569;margin-top:6px;">🎯 ' + esc(s.goal) + '</div>' : '') + (nextRem ? '<div class="reminder-banner" style="margin-top:8px;"><strong>🔔 下次提醒：</strong>' + esc(nextRem.text) + '</div>' : '') + '<div class="student-summary" style="margin-top:8px;"><div>📋 最新課表：' + (latestWk ? '<strong>' + esc(latestWk.date) + '</strong> ' + esc(latestWk.title || '') + '（' + (latestWk.exercises || []).length + ' 個動作）' : '尚未建立條列課表') + '</div><div style="margin-top:3px;">📈 最新 InBody：' + (latestIb ? '<strong>' + esc(latestIb.date) + '</strong> 體重 ' + latestIb.weight + 'kg / 肌肉 ' + latestIb.muscle + 'kg / 體脂 ' + latestIb.pbf + '%' : '尚無測量紀錄') + '</div></div></div><div class="card-actions"><button type="button" class="btn-sm btn-primary" onclick="openPlanModal(\'' + s.id + '\')">📋 專屬課表</button><button type="button" class="btn-sm" onclick="openAttendanceModal(\'' + s.id + '\')">🗓️ 訓練出席</button><button type="button" class="btn-sm" onclick="openInbodyModal(\'' + s.id + '\')">📈 InBody</button><button type="button" class="btn-sm" onclick="openStudentModal(\'' + s.id + '\')">✏️</button><button type="button" class="btn-sm btn-danger" onclick="deleteStudent(\'' + s.id + '\')">🗑️</button></div></div>';
       }).join('');
     }
 
     function openModal(id) { document.getElementById(id).classList.add('open'); }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-    function openStudentModal(id = null) {
-      activeStudentId = id;
-      const s = id ? state.students.find(x => x.id === id) : null;
-      document.getElementById('studentModalTitle').textContent = s ? `編輯學員：${s.name}` : '新增學員';
+    function openStudentModal(id) {
+      activeStudentId = id || null;
+      const s = id ? state.students.find(function(x) { return x.id === id; }) : null;
+      document.getElementById('studentModalTitle').textContent = s ? '編輯學員：' + s.name : '新增學員';
       document.getElementById('editStudentId').value = s ? s.id : '';
       document.getElementById('stName').value = s ? s.name : '';
       document.getElementById('stGoal').value = s ? (s.goal || '') : '';
@@ -496,7 +506,9 @@
       document.getElementById('stLastPlanDate').value = s ? (s.lastPlanDate || getTodayStr()) : getTodayStr();
       document.getElementById('stStartDate').value = s ? (s.startDate || getTodayStr()) : getTodayStr();
       const chosen = s && s.weekdays ? s.weekdays : [];
-      document.getElementById('weekdaySelector').innerHTML = WEEKDAYS.map((l, idx) => `<button type="button" class="btn-sm wd-opt ${chosen.includes(idx) ? 'btn-primary' : ''}" data-day="${idx}" onclick="this.classList.toggle('btn-primary')">${l}</button>`).join('');
+      document.getElementById('weekdaySelector').innerHTML = WEEKDAYS.map(function(l, idx) {
+        return '<button type="button" class="btn-sm wd-opt ' + (chosen.includes(idx) ? 'btn-primary' : '') + '" data-day="' + idx + '" onclick="this.classList.toggle(\'btn-primary\')">' + l + '</button>';
+      }).join('');
       openModal('studentModal');
     }
 
@@ -504,9 +516,9 @@
       const name = document.getElementById('stName').value.trim();
       if (!name) { showToast('請輸入學員姓名'); return; }
       const id = document.getElementById('editStudentId').value;
-      const weekdays = Array.from(document.querySelectorAll('.wd-opt.btn-primary')).map(b => Number(b.dataset.day));
+      const weekdays = Array.from(document.querySelectorAll('.wd-opt.btn-primary')).map(function(b) { return Number(b.dataset.day); });
       const payload = {
-        name, weekdays,
+        name: name, weekdays: weekdays,
         goal: document.getElementById('stGoal').value.trim(),
         planCycle: document.getElementById('stPlanCycle').value ? Number(document.getElementById('stPlanCycle').value) : '',
         inbodyCycle: document.getElementById('stInbodyCycle').value ? Number(document.getElementById('stInbodyCycle').value) : '',
@@ -514,7 +526,7 @@
         startDate: document.getElementById('stStartDate').value || getTodayStr()
       };
       if (id) {
-        const idx = state.students.findIndex(x => x.id === id);
+        const idx = state.students.findIndex(function(x) { return x.id === id; });
         if (idx !== -1) state.students[idx] = Object.assign(state.students[idx], payload);
       } else {
         state.students.push(Object.assign({ id: 'st_' + Date.now(), plan: '', workouts: [], attendance: [], inbody: [] }, payload));
@@ -523,15 +535,15 @@
     }
 
     function deleteStudent(id) {
-      const s = state.students.find(x => x.id === id);
-      if (!s || !confirm(`確定要刪除學員「${s.name}」的所有紀錄嗎？`)) return;
-      state.students = state.students.filter(x => x.id !== id);
+      const s = state.students.find(function(x) { return x.id === id; });
+      if (!s || !confirm('確定要刪除學員「' + s.name + '」的所有紀錄嗎？')) return;
+      state.students = state.students.filter(function(x) { return x.id !== id; });
       saveState(true); renderAll(); showToast('已刪除學員');
     }
 
     function openTempAddModal() {
       if (!state.students.length) { showToast('請先新增學員'); return; }
-      document.getElementById('tempStudentSelect').innerHTML = state.students.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('');
+      document.getElementById('tempStudentSelect').innerHTML = state.students.map(function(s) { return '<option value="' + s.id + '">' + esc(s.name) + '</option>'; }).join('');
       openModal('tempAddModal');
     }
     function confirmTempAdd() {
@@ -542,11 +554,11 @@
       saveState(false); closeModal('tempAddModal'); renderAll(); showToast('已加入今日上課名單');
     }
 
-    function openAttendanceModal(studentId, targetDate = null) {
+    function openAttendanceModal(studentId, targetDate) {
       activeStudentId = studentId;
-      const s = state.students.find(x => x.id === studentId);
+      const s = state.students.find(function(x) { return x.id === studentId; });
       if (!s) return;
-      document.getElementById('attModalTitle').textContent = `${s.name} — 訓練出席與三段式筆記`;
+      document.getElementById('attModalTitle').textContent = s.name + ' — 訓練出席與三段式筆記';
       const dStr = targetDate || getTodayStr();
       const p = dStr.split('-').map(Number);
       calYear = p[0]; calMonth = p[1] - 1; selectedDateStr = dStr;
@@ -560,42 +572,43 @@
     }
     function selectAttendanceDate(dateStr) { selectedDateStr = dateStr; renderAttendanceModalContent(); }
     function renderCalendarOnly() {
-      const s = state.students.find(x => x.id === activeStudentId);
+      const s = state.students.find(function(x) { return x.id === activeStudentId; });
       if (!s) return;
-      document.getElementById('calMonthLabel').textContent = `${calYear}年${calMonth + 1}月`;
+      document.getElementById('calMonthLabel').textContent = calYear + '年' + (calMonth + 1) + '月';
       const firstDow = new Date(calYear, calMonth, 1).getDay();
       const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
-      const attMap = {}; (s.attendance || []).forEach(a => { attMap[a.date] = a; });
-      let html = WEEKDAYS.map(w => `<div class="cal-dow">${w}</div>`).join('');
+      const attMap = {}; (s.attendance || []).forEach(function(a) { attMap[a.date] = a; });
+      let html = WEEKDAYS.map(function(w) { return '<div class="cal-dow">' + w + '</div>'; }).join('');
       for (let i = 0; i < firstDow; i++) html += '<div class="cal-day empty"></div>';
       for (let day = 1; day <= daysInMonth; day++) {
-        const dStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        html += `<div class="cal-day ${attMap[dStr] ? 'attended' : ''} ${dStr === selectedDateStr ? 'selected' : ''}" onclick="selectAttendanceDate('${dStr}')"><span>${day}</span>${attMap[dStr] ? '<span class="cal-dot"></span>' : ''}</div>`;
+        const dStr = calYear + '-' + String(calMonth + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+        html += '<div class="cal-day ' + (attMap[dStr] ? 'attended' : '') + ' ' + (dStr === selectedDateStr ? 'selected' : '') + '" onclick="selectAttendanceDate(\'' + dStr + '\')"><span>' + day + '</span>' + (attMap[dStr] ? '<span class="cal-dot"></span>' : '') + '</div>';
       }
       document.getElementById('calGrid').innerHTML = html;
     }
     function renderAttendanceModalContent() {
-      const s = state.students.find(x => x.id === activeStudentId);
+      const s = state.students.find(function(x) { return x.id === activeStudentId; });
       if (!s) return;
       const nextRem = getLatestNextReminder(s), pinBox = document.getElementById('pinnedNextReminderBox');
       if (nextRem) {
         pinBox.style.display = 'block';
-        pinBox.innerHTML = `<div class="reminder-banner" style="margin-top:0;"><strong>🔔 上次留下的「下次提醒」（${esc(nextRem.date)}）：</strong><br>${esc(nextRem.text)}</div>`;
+        pinBox.innerHTML = '<div class="reminder-banner" style="margin-top:0;"><strong>🔔 上次留下的「下次提醒」（' + esc(nextRem.date) + '）：</strong><br>' + esc(nextRem.text) + '</div>';
       } else pinBox.style.display = 'none';
 
       const totalAtt = (s.attendance || []).length;
-      const startStr = s.startDate || (totalAtt ? [...s.attendance].sort((a, b) => a.date.localeCompare(b.date))[0].date : getTodayStr());
+      const startStr = s.startDate || (totalAtt ? s.attendance.slice().sort(function(a, b) { return a.date.localeCompare(b.date); })[0].date : getTodayStr());
       const tenureDays = Math.max(1, daysBetween(startStr, getTodayStr()) + 1);
-      const monthCount = (s.attendance || []).filter(a => a.date.startsWith(`${calYear}-${String(calMonth + 1).padStart(2, '0')}`)).length;
-      document.getElementById('attStatsBar').innerHTML = `<strong>訓練資歷：</strong>自 ${esc(startStr)} 起（共 ${tenureDays} 天） ｜ <strong>本月出席：</strong>${monthCount} 次 ｜ <strong>累計出席：</strong>${totalAtt} 次（平均每週 ${(totalAtt / Math.max(1, tenureDays / 7)).toFixed(1)} 練）`;
+      const prefix = calYear + '-' + String(calMonth + 1).padStart(2, '0');
+      const monthCount = (s.attendance || []).filter(function(a) { return a.date.startsWith(prefix); }).length;
+      document.getElementById('attStatsBar').innerHTML = '<strong>訓練資歷：</strong>自 ' + esc(startStr) + ' 起（共 ' + tenureDays + ' 天） ｜ <strong>本月出席：</strong>' + monthCount + ' 次 ｜ <strong>累計出席：</strong>' + totalAtt + ' 次（平均每週 ' + (totalAtt / Math.max(1, tenureDays / 7)).toFixed(1) + ' 練）';
 
       renderCalendarOnly();
       document.getElementById('selectedDateLabel').textContent = formatChineseDate(selectedDateStr);
-      const existing = (s.attendance || []).find(a => a.date === selectedDateStr);
+      const existing = (s.attendance || []).find(function(a) { return a.date === selectedDateStr; });
       const badge = document.getElementById('dayCheckStatusBadge'), remBtn = document.getElementById('removeAttBtn');
       if (existing) {
         badge.textContent = '✓ 已完成訓練打卡'; badge.className = 'tag tag-green'; remBtn.style.display = 'inline-flex';
-        selectedMuscles = [...(existing.muscles || [])];
+        selectedMuscles = (existing.muscles || []).slice();
         document.getElementById('attStatusInput').value = existing.status || '';
         document.getElementById('attCommInput').value = existing.comm || '';
         document.getElementById('attNextInput').value = existing.nextReminder || '';
@@ -608,41 +621,46 @@
       }
       renderMuscleChips();
 
-      const sorted = [...(s.attendance || [])].sort((a, b) => b.date.localeCompare(a.date));
+      const sorted = (s.attendance || []).slice().sort(function(a, b) { return b.date.localeCompare(a.date); });
       document.getElementById('attHistoryTimeline').innerHTML = !sorted.length
         ? '<div style="font-size:13px;color:var(--muted);">尚無歷史訓練紀錄</div>'
-        : sorted.map(rec => `<div class="timeline-card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;"><div><strong>${esc(formatChineseDate(rec.date))}</strong>${(rec.muscles || []).map(m => `<span class="tag tag-green" style="margin-left:4px;">${esc(m)}</span>`).join('')}</div><button type="button" class="btn-sm" onclick="selectAttendanceDate('${rec.date}')">編輯此日</button></div>${rec.status ? `<div class="note-block note-status"><strong>💪 訓練狀況：</strong>\n${esc(rec.status)}</div>` : ''}${rec.comm ? `<div class="note-block note-comm"><strong>💬 溝通回應：</strong>\n${esc(rec.comm)}</div>` : ''}${rec.nextReminder ? `<div class="note-block note-next"><strong>🔔 下次提醒：</strong>\n${esc(rec.nextReminder)}</div>` : ''}</div>`).join('');
+        : sorted.map(function(rec) {
+            const tags = (rec.muscles || []).map(function(m) { return '<span class="tag tag-green" style="margin-left:4px;">' + esc(m) + '</span>'; }).join('');
+            return '<div class="timeline-card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;"><div><strong>' + esc(formatChineseDate(rec.date)) + '</strong>' + tags + '</div><button type="button" class="btn-sm" onclick="selectAttendanceDate(\'' + rec.date + '\')">編輯此日</button></div>' + (rec.status ? '<div class="note-block note-status"><strong>💪 訓練狀況：</strong>\n' + esc(rec.status) + '</div>' : '') + (rec.comm ? '<div class="note-block note-comm"><strong>💬 溝通回應：</strong>\n' + esc(rec.comm) + '</div>' : '') + (rec.nextReminder ? '<div class="note-block note-next"><strong>🔔 下次提醒：</strong>\n' + esc(rec.nextReminder) + '</div>' : '') + '</div>';
+          }).join('');
     }
     function renderMuscleChips() {
-      document.getElementById('muscleChips').innerHTML = MUSCLES.map(m => `<button type="button" class="chip-btn ${selectedMuscles.includes(m) ? 'active' : ''}" onclick="toggleMuscleChip('${m}')">${m}</button>`).join('');
+      document.getElementById('muscleChips').innerHTML = MUSCLES.map(function(m) {
+        return '<button type="button" class="chip-btn ' + (selectedMuscles.includes(m) ? 'active' : '') + '" onclick="toggleMuscleChip(\'' + m + '\')">' + m + '</button>';
+      }).join('');
     }
     function toggleMuscleChip(m) {
-      selectedMuscles = selectedMuscles.includes(m) ? selectedMuscles.filter(x => x !== m) : [...selectedMuscles, m];
+      selectedMuscles = selectedMuscles.includes(m) ? selectedMuscles.filter(function(x) { return x !== m; }) : selectedMuscles.concat([m]);
       renderMuscleChips();
     }
     function saveAttendanceDay() {
-      const s = state.students.find(x => x.id === activeStudentId);
+      const s = state.students.find(function(x) { return x.id === activeStudentId; });
       if (!s) return;
       const status = document.getElementById('attStatusInput').value.trim();
       const comm = document.getElementById('attCommInput').value.trim();
       const nextReminder = document.getElementById('attNextInput').value.trim();
-      const rec = { date: selectedDateStr, muscles: [...selectedMuscles], status, comm, nextReminder, note: buildCombinedNote(status, comm, nextReminder) };
-      const idx = s.attendance.findIndex(a => a.date === selectedDateStr);
+      const rec = { date: selectedDateStr, muscles: selectedMuscles.slice(), status: status, comm: comm, nextReminder: nextReminder, note: buildCombinedNote(status, comm, nextReminder) };
+      const idx = s.attendance.findIndex(function(a) { return a.date === selectedDateStr; });
       if (idx !== -1) s.attendance[idx] = rec; else s.attendance.push(rec);
       saveState(true); renderAttendanceModalContent(); renderAll(); showToast('已儲存此日訓練與三段式筆記');
     }
     function removeAttendanceDay() {
-      const s = state.students.find(x => x.id === activeStudentId);
+      const s = state.students.find(function(x) { return x.id === activeStudentId; });
       if (!s) return;
-      s.attendance = s.attendance.filter(a => a.date !== selectedDateStr);
+      s.attendance = s.attendance.filter(function(a) { return a.date !== selectedDateStr; });
       saveState(true); renderAttendanceModalContent(); renderAll(); showToast('已取消此日打卡');
     }
 
     function openPlanModal(studentId) {
       activeStudentId = studentId;
-      const s = state.students.find(x => x.id === studentId);
+      const s = state.students.find(function(x) { return x.id === studentId; });
       if (!s) return;
-      document.getElementById('planModalTitle').textContent = `${s.name} — 專屬課表（分日期條列）`;
+      document.getElementById('planModalTitle').textContent = s.name + ' — 專屬課表（分日期條列）';
       document.getElementById('wkDateInput').value = getTodayStr();
       document.getElementById('wkTitleInput').value = '';
       document.getElementById('exerciseRowsContainer').innerHTML = '';
@@ -653,72 +671,80 @@
       } else legacyBox.style.display = 'none';
       renderWorkoutHistoryList(); openModal('planModal');
     }
-    function addExerciseRow(ex = { name: '', weight: '', sets: '', note: '' }) {
+    function addExerciseRow(ex) {
+      ex = ex || { name: '', weight: '', sets: '', note: '' };
       const row = document.createElement('div'); row.className = 'ex-row';
-      row.innerHTML = `<input type="text" class="ex-name" placeholder="動作名稱（例：啞鈴臥推）" value="${esc(ex.name)}" /><input type="text" class="ex-weight" placeholder="重量（12kg）" value="${esc(ex.weight)}" /><input type="text" class="ex-sets" placeholder="組數×次數（4×10）" value="${esc(ex.sets)}" /><input type="text" class="ex-note" placeholder="動作提醒/RPE" value="${esc(ex.note)}" /><button type="button" class="btn-sm btn-danger" onclick="this.parentElement.remove()">✕</button>`;
+      row.innerHTML = '<input type="text" class="ex-name" placeholder="動作名稱（例：啞鈴臥推）" value="' + esc(ex.name) + '" /><input type="text" class="ex-weight" placeholder="重量（12kg）" value="' + esc(ex.weight) + '" /><input type="text" class="ex-sets" placeholder="組數×次數（4×10）" value="' + esc(ex.sets) + '" /><input type="text" class="ex-note" placeholder="動作提醒/RPE" value="' + esc(ex.note) + '" /><button type="button" class="btn-sm btn-danger" onclick="this.parentElement.remove()">✕</button>';
       document.getElementById('exerciseRowsContainer').appendChild(row);
     }
     function copyLastWorkoutToForm() {
-      const s = state.students.find(x => x.id === activeStudentId);
+      const s = state.students.find(function(x) { return x.id === activeStudentId; });
       if (!s || !s.workouts || !s.workouts.length) { showToast('尚無上次課表可複製'); return; }
-      const latest = [...s.workouts].sort((a, b) => b.date.localeCompare(a.date))[0];
+      const latest = s.workouts.slice().sort(function(a, b) { return b.date.localeCompare(a.date); })[0];
       document.getElementById('wkDateInput').value = getTodayStr();
       document.getElementById('wkTitleInput').value = latest.title || '';
       document.getElementById('exerciseRowsContainer').innerHTML = '';
-      (latest.exercises || []).forEach(ex => addExerciseRow(ex));
+      (latest.exercises || []).forEach(function(ex) { addExerciseRow(ex); });
       showToast('已帶入上次課表，可直接微調重量');
     }
     function saveWorkoutSession() {
-      const s = state.students.find(x => x.id === activeStudentId);
+      const s = state.students.find(function(x) { return x.id === activeStudentId; });
       if (!s) return;
       const date = document.getElementById('wkDateInput').value || getTodayStr();
       const title = document.getElementById('wkTitleInput').value.trim() || '專屬訓練課表';
-      const exercises = Array.from(document.querySelectorAll('#exerciseRowsContainer .ex-row')).map(r => ({
-        name: r.querySelector('.ex-name').value.trim(), weight: r.querySelector('.ex-weight').value.trim(),
-        sets: r.querySelector('.ex-sets').value.trim(), note: r.querySelector('.ex-note').value.trim()
-      })).filter(e => e.name || e.weight || e.sets || e.note);
+      const exercises = Array.from(document.querySelectorAll('#exerciseRowsContainer .ex-row')).map(function(r) {
+        return {
+          name: r.querySelector('.ex-name').value.trim(), weight: r.querySelector('.ex-weight').value.trim(),
+          sets: r.querySelector('.ex-sets').value.trim(), note: r.querySelector('.ex-note').value.trim()
+        };
+      }).filter(function(e) { return e.name || e.weight || e.sets || e.note; });
       if (!exercises.length) { showToast('請至少填寫一個動作項目'); return; }
-      s.workouts.push({ id: 'wk_' + Date.now(), date, title, exercises });
+      s.workouts.push({ id: 'wk_' + Date.now(), date: date, title: title, exercises: exercises });
       s.lastPlanDate = date;
       saveState(true); renderWorkoutHistoryList(); renderAll(); showToast('已儲存條列式課表');
     }
     function deleteWorkoutSession(wkId) {
-      const s = state.students.find(x => x.id === activeStudentId);
+      const s = state.students.find(function(x) { return x.id === activeStudentId; });
       if (!s) return;
-      s.workouts = s.workouts.filter(w => w.id !== wkId);
+      s.workouts = s.workouts.filter(function(w) { return w.id !== wkId; });
       saveState(true); renderWorkoutHistoryList(); renderAll(); showToast('已刪除該日課表');
     }
     function copyWorkoutForLine(wkId) {
-      const s = state.students.find(x => x.id === activeStudentId);
-      const wk = s && s.workouts.find(w => w.id === wkId);
+      const s = state.students.find(function(x) { return x.id === activeStudentId; });
+      const wk = s && s.workouts.find(function(w) { return w.id === wkId; });
       if (!wk) return;
-      const lines = [`📋 ${s.name} 專屬訓練課表（${wk.date}）`, `🎯 主題：${wk.title}`, `--------------------`];
-      wk.exercises.forEach((ex, i) => {
+      const lines = ['📋 ' + s.name + ' 專屬訓練課表（' + wk.date + '）', '🎯 主題：' + wk.title, '--------------------'];
+      wk.exercises.forEach(function(ex, i) {
         const d = [ex.weight, ex.sets].filter(Boolean).join(' ｜ ');
-        lines.push(`${i + 1}. ${ex.name}${d ? `（${d}）` : ''}${ex.note ? `\n   💡 ${ex.note}` : ''}`);
+        lines.push((i + 1) + '. ' + ex.name + (d ? '（' + d + '）' : '') + (ex.note ? '\n   💡 ' + ex.note : ''));
       });
-      navigator.clipboard.writeText(lines.join('\n')).then(() => showToast('已複製 LINE 排版課表'));
+      navigator.clipboard.writeText(lines.join('\n')).then(function() { showToast('已複製 LINE 排版課表'); });
     }
     function renderWorkoutHistoryList() {
-      const s = state.students.find(x => x.id === activeStudentId);
+      const s = state.students.find(function(x) { return x.id === activeStudentId; });
       const box = document.getElementById('workoutHistoryList');
       if (!s || !s.workouts || !s.workouts.length) { box.innerHTML = '<div style="font-size:13px;color:var(--muted);">尚無分日期條列課表，請由上方新增。</div>'; return; }
-      const sorted = [...s.workouts].sort((a, b) => b.date.localeCompare(a.date));
-      box.innerHTML = sorted.map(wk => `<div class="timeline-card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;"><div><span class="tag tag-blue">${esc(wk.date)}</span><strong style="margin-left:6px;font-size:15px;">${esc(wk.title)}</strong></div><div style="display:flex;gap:6px;"><button type="button" class="btn-sm btn-primary" onclick="copyWorkoutForLine('${wk.id}')">💬 複製傳 LINE</button><button type="button" class="btn-sm btn-danger" onclick="deleteWorkoutSession('${wk.id}')">刪除</button></div></div><div style="display:flex;flex-direction:column;gap:5px;">${wk.exercises.map((ex, i) => `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px;font-size:13px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;"><div><strong>${i + 1}. ${esc(ex.name)}</strong> ${ex.note ? `<span style="color:var(--muted);font-size:12px;">（${esc(ex.note)}）</span>` : ''}</div><div style="font-weight:700;color:var(--primary);">${esc(ex.weight)} ${ex.sets ? `× ${esc(ex.sets)}` : ''}</div></div>`).join('')}</div></div>`).join('');
+      const sorted = s.workouts.slice().sort(function(a, b) { return b.date.localeCompare(a.date); });
+      box.innerHTML = sorted.map(function(wk) {
+        const exHtml = wk.exercises.map(function(ex, i) {
+          return '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px;font-size:13px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;"><div><strong>' + (i + 1) + '. ' + esc(ex.name) + '</strong>' + (ex.note ? ' <span style="color:var(--muted);font-size:12px;">（' + esc(ex.note) + '）</span>' : '') + '</div><div style="font-weight:700;color:var(--primary);">' + esc(ex.weight) + (ex.sets ? ' × ' + esc(ex.sets) : '') + '</div></div>';
+        }).join('');
+        return '<div class="timeline-card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;"><div><span class="tag tag-blue">' + esc(wk.date) + '</span><strong style="margin-left:6px;font-size:15px;">' + esc(wk.title) + '</strong></div><div style="display:flex;gap:6px;"><button type="button" class="btn-sm btn-primary" onclick="copyWorkoutForLine(\'' + wk.id + '\')">💬 複製傳 LINE</button><button type="button" class="btn-sm btn-danger" onclick="deleteWorkoutSession(\'' + wk.id + '\')">刪除</button></div></div><div style="display:flex;flex-direction:column;gap:5px;">' + exHtml + '</div></div>';
+      }).join('');
     }
 
     function openInbodyModal(studentId) {
       activeStudentId = studentId;
-      const s = state.students.find(x => x.id === studentId);
+      const s = state.students.find(function(x) { return x.id === studentId; });
       if (!s) return;
-      document.getElementById('inbodyModalTitle').textContent = `${s.name} — InBody 追蹤與趨勢圖`;
+      document.getElementById('inbodyModalTitle').textContent = s.name + ' — InBody 追蹤與趨勢圖';
       document.getElementById('ibDate').value = getTodayStr();
-      ['ibWeight', 'ibMuscle', 'ibPbf', 'ibFat'].forEach(id => document.getElementById(id).value = '');
+      ['ibWeight', 'ibMuscle', 'ibPbf', 'ibFat'].forEach(function(id) { document.getElementById(id).value = ''; });
       renderInbodyModalContent(); openModal('inbodyModal');
     }
     function setChartMetric(m) { activeChartMetric = m; renderInbodyModalContent(); }
     function renderInbodyModalContent() {
-      const s = state.students.find(x => x.id === activeStudentId);
+      const s = state.students.find(function(x) { return x.id === activeStudentId; });
       if (!s) return;
       const metrics = [
         { key: 'weight', label: '體重 (kg)', color: '#0f766e' },
@@ -726,42 +752,48 @@
         { key: 'pbf', label: '體脂率 (%)', color: '#d97706' },
         { key: 'fat', label: '脂肪量 (kg)', color: '#dc2626' }
       ];
-      document.getElementById('chartMetricBtns').innerHTML = metrics.map(m => `<button type="button" class="btn-sm ${activeChartMetric === m.key ? 'btn-primary' : ''}" onclick="setChartMetric('${m.key}')">${m.label}</button>`).join('');
-      const asc = [...(s.inbody || [])].sort((a, b) => a.date.localeCompare(b.date));
-      renderSvgChart(asc, metrics.find(m => m.key === activeChartMetric));
+      document.getElementById('chartMetricBtns').innerHTML = metrics.map(function(m) {
+        return '<button type="button" class="btn-sm ' + (activeChartMetric === m.key ? 'btn-primary' : '') + '" onclick="setChartMetric(\'' + m.key + '\')">' + m.label + '</button>';
+      }).join('');
+      const asc = (s.inbody || []).slice().sort(function(a, b) { return a.date.localeCompare(b.date); });
+      renderSvgChart(asc, metrics.find(function(m) { return m.key === activeChartMetric; }));
 
       const histBox = document.getElementById('inbodyHistoryList');
       if (!asc.length) { histBox.innerHTML = '<div style="font-size:13px;color:var(--muted);">尚無 InBody 測量紀錄</div>'; return; }
-      const first = asc[0], desc = [...asc].reverse();
-      const fmtD = (c, b, u, inv = false) => {
+      const first = asc[0], desc = asc.slice().reverse();
+      function fmtD(c, b, u, inv) {
         if (b == null || isNaN(c) || isNaN(b)) return '-';
         const d = Number((c - b).toFixed(1));
-        if (d === 0) return `0.0${u}`;
+        if (d === 0) return '0.0' + u;
         const good = inv ? d < 0 : d > 0;
-        return `<span style="color:${good ? '#16a34a' : '#dc2626'};font-weight:700;">${d > 0 ? '+' : ''}${d}${u}</span>`;
-      };
-      histBox.innerHTML = desc.map((rec, idx) => {
+        return '<span style="color:' + (good ? '#16a34a' : '#dc2626') + ';font-weight:700;">' + (d > 0 ? '+' : '') + d + u + '</span>';
+      }
+      histBox.innerHTML = desc.map(function(rec, idx) {
         const prev = desc[idx + 1] || null;
-        return `<div class="timeline-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong>📅 ${esc(rec.date)}</strong><button type="button" class="btn-sm btn-danger" onclick="deleteInbodyRecord('${rec.date}')">刪除</button></div><div class="grid-4" style="font-size:12px;"><div style="background:#f8fafc;padding:8px;border-radius:8px;"><div style="color:var(--muted);">體重</div><div style="font-size:16px;font-weight:800;">${rec.weight} kg</div><div>單次：${prev ? fmtD(rec.weight, prev.weight, 'kg', true) : '首次'}</div><div>累積：${fmtD(rec.weight, first.weight, 'kg', true)}</div></div><div style="background:#f8fafc;padding:8px;border-radius:8px;"><div style="color:var(--muted);">肌肉量</div><div style="font-size:16px;font-weight:800;">${rec.muscle} kg</div><div>單次：${prev ? fmtD(rec.muscle, prev.muscle, 'kg', false) : '首次'}</div><div>累積：${fmtD(rec.muscle, first.muscle, 'kg', false)}</div></div><div style="background:#f8fafc;padding:8px;border-radius:8px;"><div style="color:var(--muted);">體脂率</div><div style="font-size:16px;font-weight:800;">${rec.pbf} %</div><div>單次：${prev ? fmtD(rec.pbf, prev.pbf, '%', true) : '首次'}</div><div>累積：${fmtD(rec.pbf, first.pbf, '%', true)}</div></div><div style="background:#f8fafc;padding:8px;border-radius:8px;"><div style="color:var(--muted);">脂肪量</div><div style="font-size:16px;font-weight:800;">${rec.fat} kg</div><div>單次：${prev ? fmtD(rec.fat, prev.fat, 'kg', true) : '首次'}</div><div>累積：${fmtD(rec.fat, first.fat, 'kg', true)}</div></div></div></div>`;
+        return '<div class="timeline-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong>📅 ' + esc(rec.date) + '</strong><button type="button" class="btn-sm btn-danger" onclick="deleteInbodyRecord(\'' + rec.date + '\')">刪除</button></div><div class="grid-4" style="font-size:12px;"><div style="background:#f8fafc;padding:8px;border-radius:8px;"><div style="color:var(--muted);">體重</div><div style="font-size:16px;font-weight:800;">' + rec.weight + ' kg</div><div>單次：' + (prev ? fmtD(rec.weight, prev.weight, 'kg', true) : '首次') + '</div><div>累積：' + fmtD(rec.weight, first.weight, 'kg', true) + '</div></div><div style="background:#f8fafc;padding:8px;border-radius:8px;"><div style="color:var(--muted);">肌肉量</div><div style="font-size:16px;font-weight:800;">' + rec.muscle + ' kg</div><div>單次：' + (prev ? fmtD(rec.muscle, prev.muscle, 'kg', false) : '首次') + '</div><div>累積：' + fmtD(rec.muscle, first.muscle, 'kg', false) + '</div></div><div style="background:#f8fafc;padding:8px;border-radius:8px;"><div style="color:var(--muted);">體脂率</div><div style="font-size:16px;font-weight:800;">' + rec.pbf + ' %</div><div>單次：' + (prev ? fmtD(rec.pbf, prev.pbf, '%', true) : '首次') + '</div><div>累積：' + fmtD(rec.pbf, first.pbf, '%', true) + '</div></div><div style="background:#f8fafc;padding:8px;border-radius:8px;"><div style="color:var(--muted);">脂肪量</div><div style="font-size:16px;font-weight:800;">' + rec.fat + ' kg</div><div>單次：' + (prev ? fmtD(rec.fat, prev.fat, 'kg', true) : '首次') + '</div><div>累積：' + fmtD(rec.fat, first.fat, 'kg', true) + '</div></div></div></div>';
       }).join('');
     }
     function renderSvgChart(records, mObj) {
       const box = document.getElementById('svgChartContainer');
-      const valid = records.filter(r => !isNaN(Number(r[mObj.key])));
+      const valid = records.filter(function(r) { return !isNaN(Number(r[mObj.key])); });
       if (!valid.length) { box.innerHTML = '<div style="text-align:center;padding:24px;color:var(--muted);font-size:13px;">新增 InBody 數據後即自動繪製趨勢折線圖</div>'; return; }
       const w = 620, h = 210, padL = 44, padR = 24, padT = 26, padB = 34;
-      const vals = valid.map(r => Number(r[mObj.key]));
-      let minV = Math.min(...vals), maxV = Math.max(...vals);
+      const vals = valid.map(function(r) { return Number(r[mObj.key]); });
+      let minV = Math.min.apply(null, vals), maxV = Math.max.apply(null, vals);
       if (minV === maxV) { minV -= 1; maxV += 1; }
       const margin = (maxV - minV) * 0.15; minV -= margin; maxV += margin;
-      const getX = i => valid.length === 1 ? w / 2 : padL + (i / (valid.length - 1)) * (w - padL - padR);
-      const getY = v => padT + ((maxV - v) / (maxV - minV)) * (h - padT - padB);
-      const pts = valid.map((r, i) => ({ x: getX(i), y: getY(Number(r[mObj.key])), val: Number(r[mObj.key]), date: r.date.slice(5) }));
-      const poly = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
-      box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" style="width:100%;max-width:100%;height:auto;display:block;"><line x1="${padL}" y1="${padT}" x2="${w - padR}" y2="${padT}" stroke="#e2e8f0" stroke-dasharray="4" /><line x1="${padL}" y1="${h - padB}" x2="${w - padR}" y2="${h - padB}" stroke="#cbd5e1" /><text x="6" y="${padT + 4}" font-size="11" fill="#64748b">${maxV.toFixed(1)}</text><text x="6" y="${h - padB}" font-size="11" fill="#64748b">${minV.toFixed(1)}</text>${pts.length > 1 ? `<polyline fill="none" stroke="${mObj.color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${poly}" />` : ''}${pts.map(p => `<circle cx="${p.x}" cy="${p.y}" r="5" fill="#fff" stroke="${mObj.color}" stroke-width="3" /><text x="${p.x}" y="${p.y - 10}" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">${p.val}</text><text x="${p.x}" y="${h - 10}" text-anchor="middle" font-size="11" fill="#64748b">${p.date}</text>`).join('')}</svg>`;
+      const getX = function(i) { return valid.length === 1 ? w / 2 : padL + (i / (valid.length - 1)) * (w - padL - padR); };
+      const getY = function(v) { return padT + ((maxV - v) / (maxV - minV)) * (h - padT - padB); };
+      const pts = valid.map(function(r, i) { return { x: getX(i), y: getY(Number(r[mObj.key])), val: Number(r[mObj.key]), date: r.date.slice(5) }; });
+      const poly = pts.map(function(p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ');
+      const lineSvg = pts.length > 1 ? '<polyline fill="none" stroke="' + mObj.color + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="' + poly + '" />' : '';
+      const dotsSvg = pts.map(function(p) {
+        return '<circle cx="' + p.x + '" cy="' + p.y + '" r="5" fill="#fff" stroke="' + mObj.color + '" stroke-width="3" /><text x="' + p.x + '" y="' + (p.y - 10) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">' + p.val + '</text><text x="' + p.x + '" y="' + (h - 10) + '" text-anchor="middle" font-size="11" fill="#64748b">' + p.date + '</text>';
+      }).join('');
+      box.innerHTML = '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;max-width:100%;height:auto;display:block;"><line x1="' + padL + '" y1="' + padT + '" x2="' + (w - padR) + '" y2="' + padT + '" stroke="#e2e8f0" stroke-dasharray="4" /><line x1="' + padL + '" y1="' + (h - padB) + '" x2="' + (w - padR) + '" y2="' + (h - padB) + '" stroke="#cbd5e1" /><text x="6" y="' + (padT + 4) + '" font-size="11" fill="#64748b">' + maxV.toFixed(1) + '</text><text x="6" y="' + (h - padB) + '" font-size="11" fill="#64748b">' + minV.toFixed(1) + '</text>' + lineSvg + dotsSvg + '</svg>';
     }
     function saveInbodyRecord() {
-      const s = state.students.find(x => x.id === activeStudentId);
+      const s = state.students.find(function(x) { return x.id === activeStudentId; });
       if (!s) return;
       const date = document.getElementById('ibDate').value || getTodayStr();
       const weight = parseFloat(document.getElementById('ibWeight').value);
@@ -770,15 +802,15 @@
       let fat = parseFloat(document.getElementById('ibFat').value);
       if (isNaN(weight) || isNaN(muscle) || isNaN(pbf)) { showToast('請至少輸入體重、肌肉量與體脂率'); return; }
       if (isNaN(fat)) fat = Number(((weight * pbf) / 100).toFixed(1));
-      const rec = { date, weight, muscle, pbf, fat };
-      const idx = s.inbody.findIndex(r => r.date === date);
+      const rec = { date: date, weight: weight, muscle: muscle, pbf: pbf, fat: fat };
+      const idx = s.inbody.findIndex(function(r) { return r.date === date; });
       if (idx !== -1) s.inbody[idx] = rec; else s.inbody.push(rec);
       saveState(true); renderInbodyModalContent(); renderAll(); showToast('已儲存 InBody 紀錄');
     }
     function deleteInbodyRecord(dateStr) {
-      const s = state.students.find(x => x.id === activeStudentId);
+      const s = state.students.find(function(x) { return x.id === activeStudentId; });
       if (!s) return;
-      s.inbody = s.inbody.filter(r => r.date !== dateStr);
+      s.inbody = s.inbody.filter(function(r) { return r.date !== dateStr; });
       saveState(true); renderInbodyModalContent(); renderAll(); showToast('已刪除該筆 InBody 紀錄');
     }
 
@@ -795,7 +827,7 @@
 
     function openCloudModal() {
       document.getElementById('gasUrlInput').value = state.settings.gasUrl || '';
-      document.getElementById('syncLogText').textContent = state.settings.lastSync ? `上次同步時間：${state.settings.lastSync}` : '貼上 Google Apps Script 部署網址後即可雙向同步';
+      document.getElementById('syncLogText').textContent = state.settings.lastSync ? '上次同步時間：' + state.settings.lastSync : '貼上 Google Apps Script 部署網址後即可雙向同步';
       openModal('cloudModal');
     }
     function saveAndTestGasUrl() {
@@ -806,21 +838,21 @@
       pullFromCloud();
     }
     function serializeForCloud() {
-      return state.students.map(s => {
+      return state.students.map(function(s) {
         const clone = JSON.parse(JSON.stringify(s));
         clone.plan = '__STRUCTURED__' + JSON.stringify({ legacy: s.plan && !s.plan.startsWith('__STRUCTURED__') ? s.plan : '', workouts: s.workouts || [] });
-        clone.attendance = (s.attendance || []).map(a => ({ date: a.date, parts: (a.muscles || []).join('、'), note: buildCombinedNote(a.status, a.comm, a.nextReminder) }));
+        clone.attendance = (s.attendance || []).map(function(a) { return { date: a.date, parts: (a.muscles || []).join('、'), note: buildCombinedNote(a.status, a.comm, a.nextReminder) }; });
         return clone;
       });
     }
     function deserializeFromCloud(list) {
       if (!Array.isArray(list)) return [];
-      return list.map(s => {
+      return list.map(function(s) {
         let workouts = Array.isArray(s.workouts) ? s.workouts : [], legacyPlan = s.plan || '';
         if (typeof s.plan === 'string' && s.plan.startsWith('__STRUCTURED__')) {
           try { const p = JSON.parse(s.plan.replace('__STRUCTURED__', '')); workouts = p.workouts || []; legacyPlan = p.legacy || ''; } catch (e) {}
         }
-        const attendance = (s.attendance || []).map(a => {
+        const attendance = (s.attendance || []).map(function(a) {
           const p = parseCombinedNote(a.note || '');
           return {
             date: a.date,
@@ -831,17 +863,17 @@
             note: a.note || ''
           };
         });
-        return Object.assign({}, s, { plan: legacyPlan, workouts, attendance });
+        return Object.assign({}, s, { plan: legacyPlan, workouts: workouts, attendance: attendance });
       });
     }
-    async function pushToCloud(silent = false) {
+    async function pushToCloud(silent) {
       const url = state.settings.gasUrl;
       if (!url) { if (!silent) showToast('請先綁定雲端網址'); return; }
       try {
         if (!silent) document.getElementById('syncLogText').textContent = '正在推送資料至 Google 試算表...';
         await fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'syncAll', students: serializeForCloud() }) });
         const nowStr = new Date().toLocaleString('zh-TW'); state.settings.lastSync = nowStr; saveState(false);
-        if (!silent) { document.getElementById('syncLogText').textContent = `✅ 推送完成（${nowStr}）`; showToast('已推送最新資料到 Google 試算表'); }
+        if (!silent) { document.getElementById('syncLogText').textContent = '✅ 推送完成（' + nowStr + '）'; showToast('已推送最新資料到 Google 試算表'); }
       } catch (e) { if (!silent) { document.getElementById('syncLogText').textContent = '❌ 推送失敗'; showToast('雲端推送失敗'); } }
     }
     async function pullFromCloud() {
@@ -854,63 +886,10 @@
         if (data && Array.isArray(data.students)) {
           state.students = deserializeFromCloud(data.students);
           const nowStr = new Date().toLocaleString('zh-TW'); state.settings.lastSync = nowStr; saveState(false); renderAll();
-          document.getElementById('syncLogText').textContent = `✅ 拉取成功，共載入 ${state.students.length} 位學員（${nowStr}）`;
+          document.getElementById('syncLogText').textContent = '✅ 拉取成功，共載入 ' + state.students.length + ' 位學員（' + nowStr + '）';
           showToast('已從雲端同步最新資料');
         } else document.getElementById('syncLogText').textContent = '⚠️ 試算表目前無資料或格式未初始化';
       } catch (e) { document.getElementById('syncLogText').textContent = '❌ 拉取失敗，請確認 Apps Script 已部署為「所有人」'; showToast('雲端拉取失敗'); }
-    }
-    function copyGasCode() {
-      const gas = `function doGet(e) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const stSheet = getOrCreateSheet(ss, '學員資料', ['ID','姓名','每週上課日','目標備註','換課表週期','InBody週期','上次換課表日','起始日期','課表JSON']);
-  const ibSheet = getOrCreateSheet(ss, 'InBody紀錄', ['學員ID','學員姓名','測量日期','體重','肌肉量','體脂率','脂肪量','單次體重變化','累積體重變化','單次肌肉變化','累積肌肉變化']);
-  const atSheet = getOrCreateSheet(ss, '訓練出席紀錄', ['學員ID','學員姓名','訓練日期','訓練部位','訓練與溝通筆記']);
-  const stRows = stSheet.getDataRange().getValues().slice(1);
-  const ibRows = ibSheet.getDataRange().getValues().slice(1);
-  const atRows = atSheet.getDataRange().getValues().slice(1);
-  const students = stRows.filter(r => r[0]).map(r => {
-    const id = String(r[0]);
-    return {
-      id: id, name: String(r[1] || ''), weekdays: r[2] ? String(r[2]).split(',').map(Number) : [],
-      goal: String(r[3] || ''), planCycle: r[4] || '', inbodyCycle: r[5] || '',
-      lastPlanDate: formatDateCell(r[6]), startDate: formatDateCell(r[7]), plan: String(r[8] || ''),
-      inbody: ibRows.filter(x => String(x[0]) === id).map(x => ({ date: formatDateCell(x[2]), weight: Number(x[3]), muscle: Number(x[4]), pbf: Number(x[5]), fat: Number(x[6]) })),
-      attendance: atRows.filter(x => String(x[0]) === id).map(x => ({ date: formatDateCell(x[2]), parts: String(x[3] || ''), note: String(x[4] || '') }))
-    };
-  });
-  return ContentService.createTextOutput(JSON.stringify({ status: 'ok', students: students })).setMimeType(ContentService.MimeType.JSON);
-}
-function doPost(e) {
-  const payload = JSON.parse(e.postData.contents);
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const stSheet = getOrCreateSheet(ss, '學員資料', ['ID','姓名','每週上課日','目標備註','換課表週期','InBody週期','上次換課表日','起始日期','課表JSON']);
-  const ibSheet = getOrCreateSheet(ss, 'InBody紀錄', ['學員ID','學員姓名','測量日期','體重','肌肉量','體脂率','脂肪量','單次體重變化','累積體重變化','單次肌肉變化','累積肌肉變化']);
-  const atSheet = getOrCreateSheet(ss, '訓練出席紀錄', ['學員ID','學員姓名','訓練日期','訓練部位','訓練與溝通筆記']);
-  const students = payload.students || [];
-  clearDataRows(stSheet); clearDataRows(ibSheet); clearDataRows(atSheet);
-  const stData = [], ibData = [], atData = [];
-  students.forEach(s => {
-    stData.push([s.id, s.name, (s.weekdays || []).join(','), s.goal || '', s.planCycle || '', s.inbodyCycle || '', s.lastPlanDate || '', s.startDate || '', s.plan || '']);
-    const ibSorted = (s.inbody || []).slice().sort((a, b) => a.date.localeCompare(b.date));
-    ibSorted.forEach((r, idx) => {
-      const prev = idx > 0 ? ibSorted[idx - 1] : null, first = ibSorted[0];
-      ibData.push([s.id, s.name, r.date, r.weight, r.muscle, r.pbf, r.fat, prev ? Number((r.weight - prev.weight).toFixed(1)) : 0, Number((r.weight - first.weight).toFixed(1)), prev ? Number((r.muscle - prev.muscle).toFixed(1)) : 0, Number((r.muscle - first.muscle).toFixed(1))]);
-    });
-    (s.attendance || []).forEach(a => { atData.push([s.id, s.name, a.date, a.parts || '', a.note || '']); });
-  });
-  if (stData.length) stSheet.getRange(2, 1, stData.length, stData[0].length).setValues(stData);
-  if (ibData.length) ibSheet.getRange(2, 1, ibData.length, ibData[0].length).setValues(ibData);
-  if (atData.length) atSheet.getRange(2, 1, atData.length, atData[0].length).setValues(atData);
-  return ContentService.createTextOutput(JSON.stringify({ status: 'ok' })).setMimeType(ContentService.MimeType.JSON);
-}
-function getOrCreateSheet(ss, name, headers) {
-  let sh = ss.getSheetByName(name);
-  if (!sh) { sh = ss.insertSheet(name); sh.appendRow(headers); sh.setFrozenRows(1); }
-  return sh;
-}
-function clearDataRows(sh) { const l = sh.getLastRow(); if (l > 1) sh.getRange(2, 1, l - 1, sh.getLastColumn()).clearContent(); }
-function formatDateCell(v) { if (!v) return ''; if (v instanceof Date) return Utilities.formatDate(v, 'Asia/Taipei', 'yyyy-MM-dd'); return String(v).slice(0, 10); }`;
-      navigator.clipboard.writeText(gas).then(() => showToast('已複製 Google Apps Script 程式碼'));
     }
 
     loadState();
