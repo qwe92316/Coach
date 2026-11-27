@@ -1,264 +1,122 @@
 <!DOCTYPE html>
-<html lang="zh-TW" class="light">
+<html lang="zh-TW">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="教練隨身管理台" />
   <title>教練隨身管理台</title>
-
-  <!-- ==================== PWA 原生全螢幕 App 設定 ==================== -->
-  <meta name="application-name" content="教練隨身管理台">
-  <meta name="apple-mobile-web-app-title" content="教練隨身管理台">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="健身教練專屬學員排課、分日期條列課表、三段式訓練筆記與 InBody 雲端管理儀表板">
-
-  <link id="pwa-favicon" rel="icon" type="image/svg+xml">
-  <link id="pwa-apple-icon" rel="apple-touch-icon">
-  <link id="pwa-manifest" rel="manifest">
-
-  <script>
-    (function initPWAMetadata() {
-      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-        <defs>
-          <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#059669"/>
-            <stop offset="100%" stop-color="#047857"/>
-          </linearGradient>
-        </defs>
-        <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-        <g stroke="#ffffff" stroke-width="38" stroke-linecap="round" stroke-linejoin="round" fill="none">
-          <path d="M138 156v200M374 156v200M82 196v120M430 196v120M138 256h236"/>
-        </g>
-        <circle cx="408" cy="112" r="34" fill="#fbbf24" stroke="#ffffff" stroke-width="10"/>
-      </svg>`;
-      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
-
-      const fav = document.getElementById('pwa-favicon');
-      const appleIcon = document.getElementById('pwa-apple-icon');
-      if (fav) fav.href = iconUrl;
-      if (appleIcon) appleIcon.href = iconUrl;
-
-      const manifestObj = {
-        name: '教練隨身管理台',
-        short_name: '教練管理台',
-        description: '健身教練學員排課、分日期條列課表與 InBody 趨勢追蹤',
-        start_url: window.location.href.split('#')[0],
-        display: 'standalone',
-        orientation: 'portrait',
-        background_color: '#f8fafc',
-        theme_color: '#ffffff',
-        icons: [
-          { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
-          { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
-        ]
-      };
-      const manifestEl = document.getElementById('pwa-manifest');
-      if (manifestEl) {
-        manifestEl.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
-      }
-    })();
-  </script>
-
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
-          }
-        }
-      }
-    }
-  </script>
   <style>
-    :root { color-scheme: light; }
-    html, body {
-      background-color: #f8fafc !important;
-      color: #0f172a !important;
-      -webkit-tap-highlight-color: transparent;
-      padding-bottom: env(safe-area-inset-bottom, 24px);
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #f0fdfa;
+      --accent: #0284c7;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+      --amber-text: #92400e;
+      --danger: #dc2626;
+      --danger-light: #fef2f2;
+      --bg: #f4f7f8;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 14px;
     }
-    header.app-header {
-      padding-top: env(safe-area-inset-top, 0px);
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 48px;
     }
-    input[type="date"] {
-      appearance: none;
-      -webkit-appearance: none;
-      min-height: 40px;
+    .container { max-width: 1120px; margin: 0 auto; padding: 16px; }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
     }
-    .svg-point-hit {
-      cursor: pointer;
-      transition: r 0.15s ease;
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
-    .svg-point-hit:hover {
-      opacity: 0.88;
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: var(--primary); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 18px;
     }
-  </style>
-</head>
-<body class="bg-slate-50 text-slate-900 min-h-screen pb-20 selection:bg-emerald-100 selection:text-emerald-900">
+    .brand h1 { margin: 0; font-size: 18px; font-weight: 800; }
+    .brand-date { font-size: 13px; color: var(--primary); font-weight: 600; }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button {
+      font-family: inherit; cursor: pointer; border: 1px solid var(--border);
+      background: #fff; color: var(--text); border-radius: 10px;
+      padding: 8px 13px; font-size: 13px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: all 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-danger { background: var(--danger-light); color: var(--danger); border-color: #fecaca; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .sync-pill {
+      background: #f1f5f9; border: 1px solid var(--border);
+      padding: 8px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    }
+    .sync-pill.connected { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; display: inline-block; }
+    .connected .dot { background: #10b981; }
 
-  <!-- ==================== 頂部導覽列 ==================== -->
-  <header class="app-header sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
-    <div class="max-w-6xl mx-auto px-3.5 sm:px-5 py-2.5 flex items-center justify-between gap-2">
-      <!-- 左側品牌與今日日期 -->
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs shrink-0">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5v11M17.5 6.5v11M3.5 8.5v7M20.5 8.5v7M6.5 12h11" />
-          </svg>
-        </div>
-        <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-black text-slate-900 tracking-tight truncate">教練隨身管理台</h1>
-          <p id="header-today-text" class="text-xs font-bold text-emerald-700 truncate">載入日期中...</p>
-        </div>
-      </div>
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px;
+    }
+    @media (max-width: 760px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 24px; font-weight: 800; margin-top: 2px; }
+    .kpi-badge {
+      width: 38px; height: 38px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
+    }
 
-      <!-- 右側快捷功能鈕 -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button type="button" id="cloud-status-btn" onclick="openCloudModal()"
-          class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-extrabold text-xs px-2.5 sm:px-3 py-2.5 rounded-xl transition flex items-center gap-1.5">
-          <span id="cloud-status-dot" class="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0"></span>
-          <span>☁️ <span class="hidden sm:inline">雲端同步</span></span>
-          <span id="cloud-status-text" class="hidden md:inline text-[11px] font-bold text-slate-500">(尚未綁定雲端)</span>
-        </button>
-
-        <button type="button" onclick="openCycleSettingsModal()"
-          class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-extrabold text-xs sm:text-sm px-2.5 sm:px-3 py-2.5 rounded-xl transition flex items-center gap-1">
-          <span>⚙️</span>
-          <span class="hidden sm:inline">週期設定</span>
-        </button>
-
-        <button type="button" onclick="openStudentModal()"
-          class="bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-extrabold text-xs sm:text-sm px-3 sm:px-4 py-2.5 rounded-xl shadow-xs transition flex items-center gap-1">
-          <span>+ 新增學員</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- ==================== 主內容區塊 ==================== -->
-  <main class="max-w-6xl mx-auto px-3.5 sm:px-5 pt-5 space-y-6">
-
-    <!-- ==================== 0. 頂部即時統計看板 ==================== -->
-    <section aria-label="即時統計看板" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5">
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-3.5 flex items-center justify-between">
-        <div>
-          <span class="text-xs font-extrabold text-slate-500 block">總學員數</span>
-          <span id="stat-total-students" class="text-xl sm:text-2xl font-black text-slate-900 mt-0.5 block">0 位</span>
-        </div>
-        <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center font-black text-base">👥</div>
-      </div>
-
-      <div class="bg-white rounded-2xl border border-emerald-200 shadow-2xs p-3.5 flex items-center justify-between">
-        <div>
-          <span class="text-xs font-extrabold text-emerald-800 block">今日上課人數</span>
-          <span id="stat-today-classes" class="text-xl sm:text-2xl font-black text-emerald-700 mt-0.5 block">0 位</span>
-        </div>
-        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-black text-base">🏋️</div>
-      </div>
-
-      <div class="bg-white rounded-2xl border border-rose-200 shadow-2xs p-3.5 flex items-center justify-between">
-        <div>
-          <span class="text-xs font-extrabold text-rose-800 block">待換課表提醒</span>
-          <span id="stat-due-program" class="text-xl sm:text-2xl font-black text-rose-600 mt-0.5 block">0 位</span>
-        </div>
-        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center font-black text-base">📋</div>
-      </div>
-
-      <div class="bg-white rounded-2xl border border-amber-200 shadow-2xs p-3.5 flex items-center justify-between">
-        <div>
-          <span class="text-xs font-extrabold text-amber-800 block">待量 InBody 提醒</span>
-          <span id="stat-due-inbody" class="text-xl sm:text-2xl font-black text-amber-600 mt-0.5 block">0 位</span>
-        </div>
-        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-black text-base">📈</div>
-      </div>
-    </section>
-
-    <!-- ==================== 1. 今日工作台 ==================== -->
-    <section aria-label="今日工作台" class="space-y-3.5">
-      <div class="flex items-center justify-between">
-        <h2 class="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
-          <span class="w-2 h-5 rounded-full bg-emerald-600 inline-block"></span>
-          今日工作台
-        </h2>
-        <span id="cycle-summary-hint" class="text-xs font-bold text-slate-500">提醒週期：換課表 28 天 / InBody 30 天</span>
-      </div>
-
-      <!-- 智能週期到期提醒橫幅 -->
-      <div id="smart-reminder-banner" class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4">
-        <div class="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-100">
-          <div class="flex items-center gap-2">
-            <span class="w-7 h-7 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center font-black text-xs">醒</span>
-            <h3 class="font-black text-slate-900 text-sm sm:text-base">週期到期智能提醒</h3>
-          </div>
-          <span id="due-alert-badge" class="bg-rose-600 text-white text-xs font-extrabold px-2.5 py-0.5 rounded-full">0 項</span>
-        </div>
-        <div id="due-alerts-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-          <!-- JS 動態生成 -->
-        </div>
-      </div>
-
-      <!-- 今日排定上課名單 -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4">
-        <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
-          <div class="flex items-center gap-2">
-            <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-black text-xs">課</span>
-            <h3 class="font-black text-slate-900 text-sm sm:text-base">今日排定上課名單</h3>
-          </div>
-          <div class="flex items-center gap-2">
-            <span id="today-class-badge" class="bg-emerald-600 text-white text-xs font-extrabold px-2.5 py-0.5 rounded-full">0 位</span>
-            <button type="button" onclick="openQuickScheduleModal(null, getLocalTodayStr(0), '晚上', '安排今日上課')"
-              class="text-xs font-extrabold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1.5 rounded-lg transition">
-              + 臨時加課
-            </button>
-          </div>
-        </div>
-        <div id="today-classes-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          <!-- JS 動態生成 -->
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 2. 所有學員總覽 ==================== -->
-    <section aria-label="所有學員總覽" class="space-y-3.5">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="flex items-center gap-2">
-          <span class="w-2 h-5 rounded-full bg-teal-600 inline-block"></span>
-          <h2 class="text-base sm:text-lg font-black text-slate-900">學員管理列表</h2>
-          <span id="total-students-badge" class="bg-slate-200 text-slate-800 text-xs font-extrabold px-2.5 py-0.5 rounded-full">0 人</span>
-        </div>
-
-        <div class="flex items-center gap-2 w-full sm:w-auto">
-          <div class="relative flex-1 sm:w-64">
-            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
-            </svg>
-            <input type="text" id="student-search-input" oninput="renderStudentCards()" placeholder="搜尋姓名、部位或備註..."
-              class="w-full bg-white border border-slate-300 rounded-xl pl-9 pr-3 py-2 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-          </div>
-          <select id="student-filter-select" onchange="renderStudentCards()"
-            class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-extrabold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-            <option value="all">全部學員</option>
-            <option value="today">今日上課</option>
-            <option value="due">週期到期</option>
-          </select>
-        </div>
-      </div>
-
-      <div id="students-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <!-- JS 動態生成學員卡片 -->
-      </div>
-    </section>
-
-    <!-- ==================== 3. 總月曆排程視圖 ==================== -->
-    <section aria-label="總月曆排程視圖" class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5">
-      <div class="flex flex-wrap items-center justify-between gap-3 pb-3.
+    /* Section */
+    .section-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; margin: 18px 0 10px;
+    }
+    .section-title {
+      font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px;
+    }
+    .section-bar { width: 4px; height: 18px; border-radius: 4px; background: var(--primary); }
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px 16px; margin-bottom: 12px;
+    }
+    .panel-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .tag {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; background: #f1f5f9; color: #334155;
+    }
+    .tag-green { background: #dcfce7; color: #166534; }
