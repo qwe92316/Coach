@@ -48,7 +48,7 @@
     .section-title { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
     .section-bar { width: 4px; height: 18px; border-radius: 4px; background: var(--primary); }
     .panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 12px; }
-    .panel-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .panel-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #f1f5f9; color: #334155; }
     .tag-green { background: #dcfce7; color: #166534; }
     .tag-amber { background: #fef3c7; color: #92400e; }
@@ -84,14 +84,30 @@
     .chip-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     .chip-btn { justify-content: center; padding: 9px 6px; font-size: 13px; font-weight: 700; border-radius: 10px; background: #fff; border: 1px solid var(--border); }
     .chip-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .cal-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+    .cal-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; }
     .cal-dow { font-size: 11px; font-weight: 700; color: var(--muted); padding: 4px 0; }
     .cal-day { aspect-ratio: 1 / 1; border-radius: 10px; border: 1px solid transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; cursor: pointer; background: #f8fafc; }
     .cal-day.empty { background: transparent; cursor: default; }
     .cal-day.attended { background: #dcfce7; color: #14532d; border-color: #86efac; font-weight: 800; }
     .cal-day.selected { outline: 2px solid var(--primary); outline-offset: 1px; }
     .cal-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--primary); margin-top: 2px; }
+
+    /* Master Calendar Styles */
+    .mcal-cell { min-height: 68px; border-radius: 10px; border: 1px solid var(--border); padding: 5px 4px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; cursor: pointer; background: #ffffff; transition: all 0.12s ease; }
+    .mcal-cell:hover { border-color: var(--primary); background: #f0fdfa; }
+    .mcal-cell.empty { background: transparent; border-color: transparent; cursor: default; }
+    .mcal-cell.today { border-color: var(--primary); background: #f0fdfa; }
+    .mcal-cell.selected { outline: 2.5px solid var(--primary); outline-offset: 1px; background: #ecfdf5; }
+    .mcal-num { font-size: 13px; font-weight: 700; line-height: 1.2; margin-bottom: 3px; }
+    .mcal-cell.today .mcal-num { background: var(--primary); color: #fff; padding: 1px 6px; border-radius: 999px; }
+    .mcal-badges { display: flex; flex-direction: column; gap: 2px; width: 100%; align-items: center; }
+    .mcal-pill { font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 6px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mcal-pill-att { background: #dcfce7; color: #166534; }
+    .mcal-pill-book { background: #e0f2fe; color: #075985; }
+    .mcal-pill-fix { background: #f1f5f9; color: #475569; }
+    @media (max-width: 600px) { .mcal-cell { min-height: 54px; padding: 4px 2px; } .mcal-pill { font-size: 9px; padding: 1px 3px; } }
+
     .timeline-card { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; background: #fff; }
     .tpl-card { border: 1.5px solid #bae6fd; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; background: #f0f9ff; }
     .note-block { margin-top: 8px; padding: 8px 10px; border-radius: 8px; font-size: 13px; white-space: pre-wrap; word-break: break-word; line-height: 1.5; }
@@ -145,18 +161,41 @@
       <div id="todayListContainer" style="margin-top:8px;font-size:13px;color:var(--muted);">今日尚無排定上課學員</div>
     </div>
 
+    <!-- 新增：教練總行事曆 -->
+    <div class="panel">
+      <div class="panel-row" style="margin-bottom:10px;">
+        <div style="font-weight:800;font-size:14px;">🗓️ 教練總行事曆（點擊日期查看排課與預約）</div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span class="tag tag-green">已打卡</span>
+          <span class="tag tag-blue">指定預約</span>
+          <span class="tag">固定週排</span>
+        </div>
+      </div>
+      <div class="cal-nav">
+        <button type="button" class="btn-sm" data-action="mcalPrev">◀ 上個月</button>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <strong id="mcalMonthLabel" style="font-size:15px;">2026年11月</strong>
+          <button type="button" class="btn-sm" data-action="mcalToday">回今天</button>
+        </div>
+        <button type="button" class="btn-sm" data-action="mcalNext">下個月 ▶</button>
+      </div>
+      <div class="cal-grid" id="masterCalGrid"></div>
+      <div id="masterCalDayDetail" style="margin-top:12px;background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:12px;"></div>
+    </div>
+
     <div class="section-head">
       <div class="section-title"><span class="section-bar"></span>學員管理列表 <span class="tag" id="filteredCountBadge">0 人</span></div>
       <div class="toolbar">
         <input type="text" id="searchInput" placeholder="搜尋姓名、部位或備註..." style="width:210px;" />
         <select id="filterSelect" style="width:140px;">
-          <option value="all">全部學員</option><option value="today">今日上課</option><option value="planDue">待換課表</option><option value="inbodyDue">待量 InBody</option>
+          <option value="all">全部學員</option><option value="today">今日上課</option><option value="booked">已預約下次</option><option value="planDue">待換課表</option><option value="inbodyDue">待量 InBody</option>
         </select>
       </div>
     </div>
     <div class="student-grid" id="studentGrid"></div>
   </main>
 
+  <!-- 新增/編輯學員視窗 -->
   <div class="modal-backdrop" id="studentModal">
     <div class="modal" style="max-width:540px;">
       <div class="modal-head"><h2 id="studentModalTitle">新增學員</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="studentModal">✕</button></div>
@@ -180,6 +219,28 @@
     </div>
   </div>
 
+  <!-- 預約下次上課日期視窗 -->
+  <div class="modal-backdrop" id="bookingModal">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-head"><h2 id="bookingModalTitle">📅 預約下次上課日期</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="bookingModal">✕</button></div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">選擇預約日期（設定後當天會自動出現在今日名單與總行事曆）</label>
+          <div style="display:flex;gap:8px;">
+            <input type="date" id="bookDateInput" />
+            <button type="button" class="btn-primary" style="white-space:nowrap;" data-action="addBookingDate">+ 新增預約</button>
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <div style="font-size:13px;font-weight:700;margin-bottom:6px;">已預約的未來上課日期：</div>
+          <div id="bookedDatesList" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+      </div>
+      <div class="modal-foot"><button type="button" class="btn-primary" data-action="closeModal" data-target="bookingModal">完成</button></div>
+    </div>
+  </div>
+
+  <!-- 訓練出席與三段式筆記視窗 -->
   <div class="modal-backdrop" id="attendanceModal">
     <div class="modal">
       <div class="modal-head"><h2 id="attModalTitle">訓練出席與三段式筆記</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="attendanceModal">✕</button></div>
@@ -192,7 +253,7 @@
         </div>
         <div class="panel" style="background:#f0fdfa;border-color:#99f6e4;">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
-            <div><strong id="selectedDateLabel" style="font-size:15px;">2026-11-28</strong><span class="tag tag-green" id="dayCheckStatusBadge" style="margin-left:6px;">尚未打卡</span></div>
+            <div><strong id="selectedDateLabel" style="font-size:15px;">2026-11-29</strong><span class="tag tag-green" id="dayCheckStatusBadge" style="margin-left:6px;">尚未打卡</span></div>
             <button type="button" class="btn-danger btn-sm" id="removeAttBtn" data-action="removeAtt" style="display:none;">取消此日打卡</button>
           </div>
           <div class="form-group" style="background:#fff;border:1px solid #99f6e4;border-radius:10px;padding:9px 11px;">
@@ -205,7 +266,10 @@
           <div class="form-group"><label class="form-label">當次訓練部位（可複選）</label><div class="chip-grid" id="muscleChips"></div></div>
           <div class="form-group"><label class="form-label">💪 本次訓練狀況 / 執行課表內容</label><textarea id="attStatusInput" style="min-height:105px;" placeholder="可從上方直接帶入固定課表，或手動記錄當天訓練動作、組數與表現"></textarea></div>
           <div class="form-group"><label class="form-label">💬 溝通內容 / 教練回應</label><textarea id="attCommInput" placeholder="記錄與學員溝通的重點、給予的動作調整建議"></textarea></div>
-          <div class="form-group"><label class="form-label">🔔 下次上課提醒 / 待確認事項（會自動置頂並顯示於今日名單）</label><textarea id="attNextInput" placeholder="例如：下次上課前先問手臂恢復狀況、確認自主核心練習"></textarea></div>
+          <div class="grid-2">
+            <div class="form-group"><label class="form-label">🔔 下次上課提醒 / 待確認事項</label><textarea id="attNextInput" placeholder="例如：下次上課前先問手臂恢復狀況"></textarea></div>
+            <div class="form-group"><label class="form-label">📅 順便預約下次上課日期（選填）</label><input type="date" id="attNextBookDate" /><div style="font-size:11px;color:var(--muted);margin-top:4px;">設定後會同步顯示於總行事曆與今日名單</div></div>
+          </div>
           <button type="button" class="btn-primary" style="width:100%;justify-content:center;padding:11px;" data-action="saveAtt">✓ 儲存並更新此日訓練紀錄</button>
         </div>
         <div style="margin-top:16px;"><div style="font-weight:800;font-size:15px;margin-bottom:8px;">📋 歷史訓練與溝通紀錄總覽</div><div id="attHistoryTimeline"></div></div>
@@ -213,6 +277,7 @@
     </div>
   </div>
 
+  <!-- 專屬課表視窗 -->
   <div class="modal-backdrop" id="planModal">
     <div class="modal">
       <div class="modal-head"><h2 id="planModalTitle">專屬課表與固定週期模板</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="planModal">✕</button></div>
@@ -252,6 +317,7 @@
     </div>
   </div>
 
+  <!-- InBody 視窗 -->
   <div class="modal-backdrop" id="inbodyModal">
     <div class="modal">
       <div class="modal-head"><h2 id="inbodyModalTitle">InBody 身體組成追蹤</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="inbodyModal">✕</button></div>
@@ -277,6 +343,7 @@
     </div>
   </div>
 
+  <!-- 全域設定視窗 -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal" style="max-width:440px;">
       <div class="modal-head"><h2>⚙️ 全域預設提醒週期</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="settingsModal">✕</button></div>
@@ -288,6 +355,7 @@
     </div>
   </div>
 
+  <!-- 臨時加課視窗 -->
   <div class="modal-backdrop" id="tempAddModal">
     <div class="modal" style="max-width:420px;">
       <div class="modal-head"><h2>+ 今日臨時加課</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="tempAddModal">✕</button></div>
@@ -296,6 +364,7 @@
     </div>
   </div>
 
+  <!-- 雲端同步視窗 -->
   <div class="modal-backdrop" id="cloudModal">
     <div class="modal" style="max-width:560px;">
       <div class="modal-head"><h2>☁️ Google 試算表雙向雲端同步</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="cloudModal">✕</button></div>
@@ -322,11 +391,15 @@
     var calYear = new Date().getFullYear();
     var calMonth = new Date().getMonth();
     var selectedDateStr = '';
+    var mcalYear = new Date().getFullYear();
+    var mcalMonth = new Date().getMonth();
+    var mcalSelectedDate = '';
     var selectedMuscles = [];
     var activeChartMetric = 'weight';
 
     function getTodayStr() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
     function formatChineseDate(dateStr) { var p = dateStr.split('-').map(Number); var d = new Date(p[0], p[1] - 1, p[2]); return p[0] + '年' + p[1] + '月' + p[2] + '日 星期' + WEEKDAYS[d.getDay()]; }
+    function getDowFromDateStr(dateStr) { var p = dateStr.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]).getDay(); }
     function daysBetween(d1, d2) { if (!d1 || !d2) return null; return Math.floor((new Date(d2 + 'T00:00:00') - new Date(d1 + 'T00:00:00')) / 86400000); }
     function esc(s) {
       if (s === null || s === undefined) return '';
@@ -391,6 +464,7 @@
 
     function loadState() {
       selectedDateStr = getTodayStr();
+      mcalSelectedDate = getTodayStr();
       try {
         var raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('coach_pwa_data_v2') || localStorage.getItem('coach_pwa_data_v1');
         if (raw) {
@@ -403,6 +477,7 @@
       if (state.tempToday.date !== getTodayStr()) state.tempToday = { date: getTodayStr(), ids: [] };
       state.students.forEach(function(s) {
         if (!Array.isArray(s.weekdays)) s.weekdays = [];
+        if (!Array.isArray(s.bookedDates)) s.bookedDates = [];
         if (!Array.isArray(s.attendance)) s.attendance = [];
         if (!Array.isArray(s.inbody)) s.inbody = [];
         migrateTemplatesIfNeeded(s);
@@ -423,6 +498,12 @@
     function saveState(autoPush) {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       if (autoPush && state.settings.gasUrl) pushToCloud(true);
+    }
+
+    function getNextBookedDate(s) {
+      var today = getTodayStr();
+      var future = (s.bookedDates || []).filter(function(d) { return d >= today; }).sort();
+      return future.length ? future[0] : '';
     }
 
     function getLatestNextReminder(s) {
@@ -451,15 +532,105 @@
       return { planDue: planDiff !== null && planDiff >= planCycle, planDiff: planDiff, planCycle: planCycle, inbodyDue: ibDiff !== null && ibDiff >= inbodyCycle, ibDiff: ibDiff, inbodyCycle: inbodyCycle };
     }
 
+    function isStudentScheduledOnDate(s, dateStr) {
+      var dow = getDowFromDateStr(dateStr);
+      var isFixed = (s.weekdays || []).includes(dow);
+      var isBooked = (s.bookedDates || []).includes(dateStr);
+      var isTemp = (dateStr === getTodayStr() && state.tempToday.date === dateStr && state.tempToday.ids.includes(s.id));
+      return isFixed || isBooked || isTemp;
+    }
+
+    function renderMasterCalendar() {
+      var todayStr = getTodayStr();
+      document.getElementById('mcalMonthLabel').textContent = mcalYear + '年' + (mcalMonth + 1) + '月';
+      var firstDow = new Date(mcalYear, mcalMonth, 1).getDay();
+      var daysInMonth = new Date(mcalYear, mcalMonth + 1, 0).getDate();
+
+      var html = WEEKDAYS.map(function(w) { return '<div class="cal-dow">' + w + '</div>'; }).join('');
+      for (var i = 0; i < firstDow; i++) html += '<div class="mcal-cell empty"></div>';
+
+      for (var day = 1; day <= daysInMonth; day++) {
+        var dStr = mcalYear + '-' + String(mcalMonth + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+        var dow = new Date(mcalYear, mcalMonth, day).getDay();
+        var items = [];
+        state.students.forEach(function(s) {
+          var att = (s.attendance || []).some(function(a) { return a.date === dStr; });
+          var book = (s.bookedDates || []).includes(dStr);
+          var fix = (s.weekdays || []).includes(dow);
+          if (att) items.push({ name: s.name, cls: 'mcal-pill-att' });
+          else if (book) items.push({ name: s.name, cls: 'mcal-pill-book' });
+          else if (fix && dStr >= todayStr) items.push({ name: s.name, cls: 'mcal-pill-fix' });
+        });
+
+        var badgesHtml = items.slice(0, 2).map(function(it) {
+          return '<div class="mcal-pill ' + it.cls + '">' + esc(it.name) + '</div>';
+        }).join('');
+        if (items.length > 2) badgesHtml += '<div style="font-size:9px;color:var(--muted);font-weight:700;">+' + (items.length - 2) + '人</div>';
+
+        html += '<div class="mcal-cell ' + (dStr === todayStr ? 'today' : '') + ' ' + (dStr === mcalSelectedDate ? 'selected' : '') + '" data-action="mcalSelect" data-date="' + dStr + '">' +
+          '<div class="mcal-num">' + day + '</div>' +
+          '<div class="mcal-badges">' + badgesHtml + '</div>' +
+        '</div>';
+      }
+      document.getElementById('masterCalGrid').innerHTML = html;
+
+      // Render Selected Day Detail Box
+      var selDow = getDowFromDateStr(mcalSelectedDate);
+      var dayStudents = [];
+      state.students.forEach(function(s) {
+        var att = (s.attendance || []).some(function(a) { return a.date === mcalSelectedDate; });
+        var book = (s.bookedDates || []).includes(mcalSelectedDate);
+        var fix = (s.weekdays || []).includes(selDow);
+        var temp = (mcalSelectedDate === todayStr && state.tempToday.date === todayStr && state.tempToday.ids.includes(s.id));
+        if (att || book || fix || temp) {
+          dayStudents.push({ student: s, att: att, book: book, fix: fix, temp: temp });
+        }
+      });
+
+      var studentOpts = state.students.map(function(s) {
+        return '<option value="' + esc(s.id) + '">' + esc(s.name) + '</option>';
+      }).join('');
+
+      var listHtml = !dayStudents.length
+        ? '<div style="font-size:13px;color:var(--muted);padding:6px 0;">此日尚無排定或出席紀錄，可從右上方直接預約學員到此日。</div>'
+        : dayStudents.map(function(item) {
+            var s = item.student;
+            var nextRem = getLatestNextReminder(s);
+            var statusTags = '';
+            if (item.att) statusTags += '<span class="tag tag-green" style="margin-left:5px;">✓ 已打卡出席</span>';
+            if (item.book) statusTags += '<span class="tag tag-blue" style="margin-left:5px;">📅 指定預約</span>';
+            if (item.fix) statusTags += '<span class="tag" style="margin-left:5px;">固定週排</span>';
+            return '<div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px;margin-top:8px;">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">' +
+                '<div><strong>' + esc(s.name) + '</strong>' + statusTags + '</div>' +
+                '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+                  '<button type="button" class="btn-sm btn-primary" data-action="openAtt" data-id="' + esc(s.id) + '" data-date="' + mcalSelectedDate + '">' + (item.att ? '查看/編輯筆記' : '✓ 打卡/寫筆記') + '</button>' +
+                  '<button type="button" class="btn-sm" data-action="openPlan" data-id="' + esc(s.id) + '">📋 課表</button>' +
+                  (item.book ? '<button type="button" class="btn-sm btn-danger" data-action="removeBooking" data-id="' + esc(s.id) + '" data-date="' + mcalSelectedDate + '">取消預約</button>' : '') +
+                '</div>' +
+              '</div>' +
+              (nextRem ? '<div class="reminder-banner" style="margin-top:6px;"><strong>🔔 上次提醒：</strong>' + esc(nextRem.text) + '</div>' : '') +
+            '</div>';
+          }).join('');
+
+      document.getElementById('masterCalDayDetail').innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
+          '<div><strong style="font-size:14px;color:var(--primary);">📌 ' + esc(formatChineseDate(mcalSelectedDate)) + '</strong> <span class="tag">' + dayStudents.length + ' 位</span></div>' +
+          (state.students.length ? '<div style="display:flex;gap:6px;align-items:center;"><select id="mcalQuickBookSelect" style="width:130px;padding:5px 8px;font-size:12px;">' + studentOpts + '</select><button type="button" class="btn-sm btn-accent" data-action="mcalQuickBook">+ 預約到此日</button></div>' : '') +
+        '</div>' + listHtml;
+    }
+
     function renderAll() {
-      var todayStr = getTodayStr(), todayDow = new Date().getDay();
+      var todayStr = getTodayStr();
       document.getElementById('todayDateText').textContent = formatChineseDate(todayStr);
       var cBtn = document.getElementById('cloudStatusBtn'), cTxt = document.getElementById('cloudStatusText');
       if (state.settings.gasUrl) { cBtn.classList.add('connected'); cTxt.textContent = '雲端同步（已綁定雲端）'; }
       else { cBtn.classList.remove('connected'); cTxt.textContent = '雲端同步（尚未綁定）'; }
       document.getElementById('globalCycleLabel').textContent = '預設週期：換課表 ' + state.settings.planDays + ' 天 / InBody ' + state.settings.inbodyDays + ' 天';
 
-      var todayStudents = state.students.filter(function(s) { return (s.weekdays && s.weekdays.includes(todayDow)) || (state.tempToday.date === todayStr && state.tempToday.ids.includes(s.id)); });
+      var todayStudents = state.students.filter(function(s) {
+        return isStudentScheduledOnDate(s, todayStr) || (s.attendance || []).some(function(a) { return a.date === todayStr; });
+      });
       var dueItems = [], planDueCount = 0, inbodyDueCount = 0;
       state.students.forEach(function(s) {
         var st = getStudentDueStatus(s);
@@ -479,14 +650,20 @@
       document.getElementById('todayCountBadge').textContent = todayStudents.length + ' 位';
       document.getElementById('todayListContainer').innerHTML = !todayStudents.length ? '<div style="color:var(--muted);">今日尚無排定上課學員</div>' : todayStudents.map(function(s) {
         var checkedToday = (s.attendance || []).some(function(a) { return a.date === todayStr; });
+        var isBookedToday = (s.bookedDates || []).includes(todayStr);
         var nextRem = getLatestNextReminder(s);
-        return '<div class="today-item"><div class="today-top"><div><strong style="font-size:15px;">' + esc(s.name) + '</strong><span class="tag ' + (checkedToday ? 'tag-green' : '') + '" style="margin-left:6px;">' + (checkedToday ? '✓ 今日已打卡' : '待上課打卡') + '</span></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn-sm ' + (checkedToday ? '' : 'btn-primary') + '" data-action="openAtt" data-id="' + esc(s.id) + '" data-date="' + todayStr + '">' + (checkedToday ? '編輯今日筆記' : '✓ 上課打卡') + '</button><button type="button" class="btn-sm" data-action="openPlan" data-id="' + esc(s.id) + '">📋 課表（' + (s.templates || []).length + '套）</button></div></div>' + (nextRem ? '<div class="reminder-banner"><strong>🔔 上次提醒（' + esc(nextRem.date) + '）：</strong>' + esc(nextRem.text) + '</div>' : '') + '</div>';
+        var nextBook = getNextBookedDate(s);
+        return '<div class="today-item"><div class="today-top"><div><strong style="font-size:15px;">' + esc(s.name) + '</strong><span class="tag ' + (checkedToday ? 'tag-green' : '') + '" style="margin-left:6px;">' + (checkedToday ? '✓ 今日已打卡' : '待上課打卡') + '</span>' + (isBookedToday ? '<span class="tag tag-blue" style="margin-left:4px;">指定預約</span>' : '') + '</div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn-sm ' + (checkedToday ? '' : 'btn-primary') + '" data-action="openAtt" data-id="' + esc(s.id) + '" data-date="' + todayStr + '">' + (checkedToday ? '編輯今日筆記' : '✓ 上課打卡') + '</button><button type="button" class="btn-sm btn-accent" data-action="openBooking" data-id="' + esc(s.id) + '">📅 ' + (nextBook && nextBook > todayStr ? '下次 ' + nextBook.slice(5) : '預約下次') + '</button><button type="button" class="btn-sm" data-action="openPlan" data-id="' + esc(s.id) + '">📋 課表（' + (s.templates || []).length + '套）</button></div></div>' + (nextRem ? '<div class="reminder-banner"><strong>🔔 上次提醒（' + esc(nextRem.date) + '）：</strong>' + esc(nextRem.text) + '</div>' : '') + '</div>';
       }).join('');
+
+      renderMasterCalendar();
 
       var kw = (document.getElementById('searchInput').value || '').trim().toLowerCase(), filterType = document.getElementById('filterSelect').value;
       var filtered = state.students.filter(function(s) {
         var due = getStudentDueStatus(s);
+        var nextBook = getNextBookedDate(s);
         if (filterType === 'today' && !todayStudents.some(function(t) { return t.id === s.id; })) return false;
+        if (filterType === 'booked' && !nextBook) return false;
         if (filterType === 'planDue' && !due.planDue) return false;
         if (filterType === 'inbodyDue' && !due.inbodyDue) return false;
         if (kw) {
@@ -508,12 +685,59 @@
         var latestIb = s.inbody && s.inbody.length ? s.inbody.slice().sort(function(a, b) { return b.date.localeCompare(a.date); })[0] : null;
         var tplNames = (s.templates || []).map(function(t) { return t.title; }).join(' / ');
         var nextRem = getLatestNextReminder(s);
-        return '<div class="student-card"><div><div class="student-header"><div><h3 class="student-name">' + esc(s.name) + '</h3><div class="student-meta">' + esc(wdLabel) + ' ｜ 累計出席 ' + (s.attendance || []).length + ' 次</div></div><div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;">' + (due.planDue ? '<span class="tag tag-red">待換課表</span>' : '') + (due.inbodyDue ? '<span class="tag tag-amber">待量InBody</span>' : '') + '</div></div>' + (s.goal ? '<div style="font-size:13px;color:#475569;margin-top:6px;">🎯 ' + esc(s.goal) + '</div>' : '') + (nextRem ? '<div class="reminder-banner" style="margin-top:8px;"><strong>🔔 下次提醒：</strong>' + esc(nextRem.text) + '</div>' : '') + '<div class="student-summary" style="margin-top:8px;"><div>📌 固定課表（' + (s.templates || []).length + '套）：' + (tplNames ? '<strong>' + esc(tplNames) + '</strong>' : '尚未設定固定模板') + '</div><div style="margin-top:3px;">📈 最新 InBody：' + (latestIb ? '<strong>' + esc(latestIb.date) + '</strong> 體重 ' + latestIb.weight + 'kg / 肌肉 ' + latestIb.muscle + 'kg / 體脂 ' + latestIb.pbf + '%' : '尚無測量紀錄') + '</div></div></div><div class="card-actions"><button type="button" class="btn-sm btn-primary" data-action="openPlan" data-id="' + esc(s.id) + '">📋 專屬課表</button><button type="button" class="btn-sm" data-action="openAtt" data-id="' + esc(s.id) + '">🗓️ 訓練出席</button><button type="button" class="btn-sm" data-action="openInbody" data-id="' + esc(s.id) + '">📈 InBody</button><button type="button" class="btn-sm" data-action="openStudent" data-id="' + esc(s.id) + '">✏️</button><button type="button" class="btn-sm btn-danger" data-action="deleteStudent" data-id="' + esc(s.id) + '">🗑️</button></div></div>';
+        var nextBook = getNextBookedDate(s);
+        return '<div class="student-card"><div><div class="student-header"><div><h3 class="student-name">' + esc(s.name) + '</h3><div class="student-meta">' + esc(wdLabel) + ' ｜ 累計出席 ' + (s.attendance || []).length + ' 次</div></div><div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;">' + (nextBook ? '<span class="tag tag-blue">📅 下次 ' + esc(nextBook.slice(5)) + '</span>' : '') + (due.planDue ? '<span class="tag tag-red">待換課表</span>' : '') + (due.inbodyDue ? '<span class="tag tag-amber">待量InBody</span>' : '') + '</div></div>' + (s.goal ? '<div style="font-size:13px;color:#475569;margin-top:6px;">🎯 ' + esc(s.goal) + '</div>' : '') + (nextRem ? '<div class="reminder-banner" style="margin-top:8px;"><strong>🔔 下次提醒：</strong>' + esc(nextRem.text) + '</div>' : '') + '<div class="student-summary" style="margin-top:8px;"><div>📌 固定課表（' + (s.templates || []).length + '套）：' + (tplNames ? '<strong>' + esc(tplNames) + '</strong>' : '尚未設定固定模板') + '</div><div style="margin-top:3px;">📈 最新 InBody：' + (latestIb ? '<strong>' + esc(latestIb.date) + '</strong> 體重 ' + latestIb.weight + 'kg / 肌肉 ' + latestIb.muscle + 'kg / 體脂 ' + latestIb.pbf + '%' : '尚無測量紀錄') + '</div></div></div><div class="card-actions"><button type="button" class="btn-sm btn-primary" data-action="openPlan" data-id="' + esc(s.id) + '">📋 專屬課表</button><button type="button" class="btn-sm" data-action="openAtt" data-id="' + esc(s.id) + '">🗓️ 訓練出席</button><button type="button" class="btn-sm btn-accent" data-action="openBooking" data-id="' + esc(s.id) + '">📅 約課</button><button type="button" class="btn-sm" data-action="openInbody" data-id="' + esc(s.id) + '">📈 InBody</button><button type="button" class="btn-sm" data-action="openStudent" data-id="' + esc(s.id) + '">✏️</button><button type="button" class="btn-sm btn-danger" data-action="deleteStudent" data-id="' + esc(s.id) + '">🗑️</button></div></div>';
       }).join('');
     }
 
     function openModal(id) { var el = document.getElementById(id); if (el) el.classList.add('open'); }
     function closeModal(id) { var el = document.getElementById(id); if (el) el.classList.remove('open'); }
+
+    // Booking Functions
+    function openBookingModal(studentId) {
+      activeStudentId = studentId;
+      var s = state.students.find(function(x) { return x.id === studentId; });
+      if (!s) return;
+      document.getElementById('bookingModalTitle').textContent = '📅 預約下次上課：' + s.name;
+      var tmr = new Date(Date.now() + 86400000);
+      var tmrStr = tmr.getFullYear() + '-' + String(tmr.getMonth() + 1).padStart(2, '0') + '-' + String(tmr.getDate()).padStart(2, '0');
+      document.getElementById('bookDateInput').value = tmrStr;
+      renderBookingList();
+      openModal('bookingModal');
+    }
+
+    function renderBookingList() {
+      var s = state.students.find(function(x) { return x.id === activeStudentId; });
+      if (!s) return;
+      var box = document.getElementById('bookedDatesList');
+      var dates = (s.bookedDates || []).slice().sort();
+      if (!dates.length) {
+        box.innerHTML = '<div style="font-size:13px;color:var(--muted);">目前尚無指定預約日期</div>';
+        return;
+      }
+      box.innerHTML = dates.map(function(d) {
+        return '<div style="display:flex;justify-content:space-between;align-items:center;background:#f0f9ff;border:1px solid #bae6fd;padding:8px 10px;border-radius:9px;">' +
+          '<strong style="font-size:13px;color:#0369a1;">' + esc(formatChineseDate(d)) + '</strong>' +
+          '<button type="button" class="btn-sm btn-danger" data-action="removeBookingInModal" data-date="' + d + '">取消</button>' +
+        '</div>';
+      }).join('');
+    }
+
+    function addBookingDateToStudent(studentId, dateStr) {
+      var s = state.students.find(function(x) { return x.id === studentId; });
+      if (!s || !dateStr) return;
+      if (!Array.isArray(s.bookedDates)) s.bookedDates = [];
+      if (!s.bookedDates.includes(dateStr)) {
+        s.bookedDates.push(dateStr);
+        s.bookedDates.sort();
+      }
+    }
+
+    function removeBookingDateFromStudent(studentId, dateStr) {
+      var s = state.students.find(function(x) { return x.id === studentId; });
+      if (!s) return;
+      s.bookedDates = (s.bookedDates || []).filter(function(d) { return d !== dateStr; });
+    }
 
     function openStudentModal(id) {
       activeStudentId = id || null;
@@ -538,7 +762,7 @@
       var weekdays = Array.from(document.querySelectorAll('.wd-opt.btn-primary')).map(function(b) { return Number(b.dataset.day); });
       var payload = { name: name, weekdays: weekdays, goal: document.getElementById('stGoal').value.trim(), planCycle: document.getElementById('stPlanCycle').value ? Number(document.getElementById('stPlanCycle').value) : '', inbodyCycle: document.getElementById('stInbodyCycle').value ? Number(document.getElementById('stInbodyCycle').value) : '', lastPlanDate: document.getElementById('stLastPlanDate').value || getTodayStr(), startDate: document.getElementById('stStartDate').value || getTodayStr() };
       if (id) { var idx = state.students.findIndex(function(x) { return x.id === id; }); if (idx !== -1) state.students[idx] = Object.assign(state.students[idx], payload); }
-      else state.students.push(Object.assign({ id: 'st_' + Date.now(), plan: '', templates: [], workouts: [], attendance: [], inbody: [] }, payload));
+      else state.students.push(Object.assign({ id: 'st_' + Date.now(), plan: '', bookedDates: [], templates: [], workouts: [], attendance: [], inbody: [] }, payload));
       saveState(true); closeModal('studentModal'); renderAll(); showToast('已儲存學員資料');
     }
 
@@ -611,6 +835,7 @@
 
       renderCalendarOnly();
       document.getElementById('selectedDateLabel').textContent = formatChineseDate(selectedDateStr);
+      document.getElementById('attNextBookDate').value = '';
       var existing = (s.attendance || []).find(function(a) { return a.date === selectedDateStr; }), badge = document.getElementById('dayCheckStatusBadge'), remBtn = document.getElementById('removeAttBtn');
       if (existing) {
         badge.textContent = '✓ 已完成訓練打卡'; badge.className = 'tag tag-green'; remBtn.style.display = 'inline-flex';
@@ -663,10 +888,13 @@
       var s = state.students.find(function(x) { return x.id === activeStudentId; });
       if (!s) return;
       var status = document.getElementById('attStatusInput').value.trim(), comm = document.getElementById('attCommInput').value.trim(), nextReminder = document.getElementById('attNextInput').value.trim();
+      var nextBookDate = document.getElementById('attNextBookDate').value;
+      if (nextBookDate) addBookingDateToStudent(s.id, nextBookDate);
       var rec = { date: selectedDateStr, muscles: selectedMuscles.slice(), status: status, comm: comm, nextReminder: nextReminder, note: buildCombinedNote(status, comm, nextReminder) };
       var idx = s.attendance.findIndex(function(a) { return a.date === selectedDateStr; });
       if (idx !== -1) s.attendance[idx] = rec; else s.attendance.push(rec);
-      saveState(true); renderAttendanceModalContent(); renderAll(); showToast('已儲存此日訓練與三段式筆記');
+      saveState(true); renderAttendanceModalContent(); renderAll();
+      showToast(nextBookDate ? '已儲存訓練紀錄並預約下次：' + nextBookDate : '已儲存此日訓練與三段式筆記');
     }
     function removeAttendanceDay() {
       var s = state.students.find(function(x) { return x.id === activeStudentId; });
@@ -909,6 +1137,7 @@
         var clone = JSON.parse(JSON.stringify(s));
         clone.plan = '__STRUCTURED__' + JSON.stringify({
           legacy: s.plan && !s.plan.startsWith('__STRUCTURED__') ? s.plan : '',
+          bookedDates: s.bookedDates || [],
           templates: s.templates || [],
           workouts: s.workouts || []
         });
@@ -922,12 +1151,14 @@
       return list.map(function(s) {
         var templates = Array.isArray(s.templates) ? s.templates : [];
         var workouts = Array.isArray(s.workouts) ? s.workouts : [];
+        var bookedDates = Array.isArray(s.bookedDates) ? s.bookedDates : [];
         var legacyPlan = s.plan || '';
         if (typeof s.plan === 'string' && s.plan.startsWith('__STRUCTURED__')) {
           try {
             var p = JSON.parse(s.plan.replace('__STRUCTURED__', ''));
             templates = p.templates || [];
             workouts = p.workouts || [];
+            if (Array.isArray(p.bookedDates)) bookedDates = p.bookedDates;
             legacyPlan = p.legacy || '';
           } catch (e) {}
         }
@@ -936,7 +1167,7 @@
           var mArr = Array.isArray(a.muscles) ? a.muscles : (a.parts ? String(a.parts).split('、').map(function(x) { return x.trim(); }).filter(Boolean) : []);
           return { date: a.date, muscles: mArr, status: a.status !== undefined ? a.status : p.status, comm: a.comm !== undefined ? a.comm : p.comm, nextReminder: a.nextReminder !== undefined ? a.nextReminder : p.nextReminder, note: a.note || '' };
         });
-        var merged = Object.assign({}, s, { plan: legacyPlan, templates: templates, workouts: workouts, attendance: attendance });
+        var merged = Object.assign({}, s, { plan: legacyPlan, bookedDates: bookedDates, templates: templates, workouts: workouts, attendance: attendance });
         migrateTemplatesIfNeeded(merged);
         return merged;
       });
@@ -972,6 +1203,31 @@
       else if (act === 'deleteStudent') deleteStudent(id);
       else if (act === 'openPlan') openPlanModal(id);
       else if (act === 'openAtt') openAttendanceModal(id, date);
+      else if (act === 'openBooking') openBookingModal(id);
+      else if (act === 'addBookingDate') {
+        var bDate = document.getElementById('bookDateInput').value;
+        if (!bDate) { showToast('請選擇日期'); return; }
+        addBookingDateToStudent(activeStudentId, bDate);
+        saveState(true); renderBookingList(); renderAll(); showToast('已預約 ' + bDate);
+      }
+      else if (act === 'removeBookingInModal') {
+        removeBookingDateFromStudent(activeStudentId, date);
+        saveState(true); renderBookingList(); renderAll(); showToast('已取消預約');
+      }
+      else if (act === 'removeBooking') {
+        removeBookingDateFromStudent(id, date);
+        saveState(true); renderAll(); showToast('已取消此日預約');
+      }
+      else if (act === 'mcalPrev') { mcalMonth--; if (mcalMonth < 0) { mcalMonth = 11; mcalYear--; } renderMasterCalendar(); }
+      else if (act === 'mcalNext') { mcalMonth++; if (mcalMonth > 11) { mcalMonth = 0; mcalYear++; } renderMasterCalendar(); }
+      else if (act === 'mcalToday') { var now = new Date(); mcalYear = now.getFullYear(); mcalMonth = now.getMonth(); mcalSelectedDate = getTodayStr(); renderMasterCalendar(); }
+      else if (act === 'mcalSelect') { mcalSelectedDate = date; renderMasterCalendar(); }
+      else if (act === 'mcalQuickBook') {
+        var qId = document.getElementById('mcalQuickBookSelect').value;
+        if (!qId) return;
+        addBookingDateToStudent(qId, mcalSelectedDate);
+        saveState(true); renderAll(); showToast('已將學員預約至 ' + mcalSelectedDate);
+      }
       else if (act === 'openInbody') openInbodyModal(id);
       else if (act === 'openTempAdd') openTempAddModal();
       else if (act === 'closeModal') closeModal(btn.getAttribute('data-target'));
