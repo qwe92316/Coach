@@ -328,7 +328,15 @@
     function getTodayStr() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
     function formatChineseDate(dateStr) { var p = dateStr.split('-').map(Number); var d = new Date(p[0], p[1] - 1, p[2]); return p[0] + '年' + p[1] + '月' + p[2] + '日 星期' + WEEKDAYS[d.getDay()]; }
     function daysBetween(d1, d2) { if (!d1 || !d2) return null; return Math.floor((new Date(d2 + 'T00:00:00') - new Date(d1 + 'T00:00:00')) / 86400000); }
-    function esc(s) { if (s === null || s === undefined) return ''; return String(s).replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"').replace(/'/g, '''); }
+    function esc(s) {
+      if (s === null || s === undefined) return '';
+      return String(s)
+        .replace(/\u0026/g, '\u0026amp;')
+        .replace(/\u003c/g, '\u0026lt;')
+        .replace(/\u003e/g, '\u0026gt;')
+        .replace(/\u0022/g, '\u0026quot;')
+        .replace(/\u0027/g, '\u0026#39;');
+    }
     function showToast(msg) { var t = document.getElementById('toast'); if (!t) return; t.textContent = msg; t.classList.add('show'); setTimeout(function() { t.classList.remove('show'); }, 2600); }
 
     function parseCombinedNote(noteStr) {
