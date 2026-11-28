@@ -185,4 +185,824 @@
       <div class="modal-head"><h2 id="attModalTitle">訓練出席與三段式筆記</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="attendanceModal">✕</button></div>
       <div class="modal-body">
         <div id="pinnedNextReminderBox" style="display:none;margin-bottom:12px;"></div>
-        <div id="attStatsBar" style="background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom
+        <div id="attStatsBar" style="background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:13px;"></div>
+        <div class="panel" style="padding:12px;">
+          <div class="cal-nav"><button type="button" class="btn-sm" data-action="calPrev">◀ 上個月</button><strong id="calMonthLabel">2026年11月</strong><button type="button" class="btn-sm" data-action="calNext">下個月 ▶</button></div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+        <div class="panel" style="background:#f0fdfa;border-color:#99f6e4;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+            <div><strong id="selectedDateLabel" style="font-size:15px;">2026-11-28</strong><span class="tag tag-green" id="dayCheckStatusBadge" style="margin-left:6px;">尚未打卡</span></div>
+            <button type="button" class="btn-danger btn-sm" id="removeAttBtn" data-action="removeAtt" style="display:none;">取消此日打卡</button>
+          </div>
+          <div class="form-group" style="background:#fff;border:1px solid #99f6e4;border-radius:10px;padding:9px 11px;">
+            <label class="form-label" style="color:var(--primary);">📋 快速帶入該學員固定課表（帶入後可直接修改動作或組數）</label>
+            <div style="display:flex;gap:6px;">
+              <select id="attTemplateSelect"></select>
+              <button type="button" class="btn-accent btn-sm" style="white-space:nowrap;" data-action="applyTplToAtt">⚡ 帶入微調</button>
+            </div>
+          </div>
+          <div class="form-group"><label class="form-label">當次訓練部位（可複選）</label><div class="chip-grid" id="muscleChips"></div></div>
+          <div class="form-group"><label class="form-label">💪 本次訓練狀況 / 執行課表內容</label><textarea id="attStatusInput" style="min-height:105px;" placeholder="可從上方直接帶入固定課表，或手動記錄當天訓練動作、組數與表現"></textarea></div>
+          <div class="form-group"><label class="form-label">💬 溝通內容 / 教練回應</label><textarea id="attCommInput" placeholder="記錄與學員溝通的重點、給予的動作調整建議"></textarea></div>
+          <div class="form-group"><label class="form-label">🔔 下次上課提醒 / 待確認事項（會自動置頂並顯示於今日名單）</label><textarea id="attNextInput" placeholder="例如：下次上課前先問手臂恢復狀況、確認自主核心練習"></textarea></div>
+          <button type="button" class="btn-primary" style="width:100%;justify-content:center;padding:11px;" data-action="saveAtt">✓ 儲存並更新此日訓練紀錄</button>
+        </div>
+        <div style="margin-top:16px;"><div style="font-weight:800;font-size:15px;margin-bottom:8px;">📋 歷史訓練與溝通紀錄總覽</div><div id="attHistoryTimeline"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="planModal">
+    <div class="modal">
+      <div class="modal-head"><h2 id="planModalTitle">專屬課表與固定週期模板</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="planModal">✕</button></div>
+      <div class="modal-body">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+          <div style="font-weight:800;font-size:15px;color:#0369a1;">📌 固定週期課表模板（2～3 套）</div>
+          <button type="button" class="btn-sm btn-accent" data-action="prepareNewTpl">+ 新增固定模板</button>
+        </div>
+        <div id="templateListContainer" style="margin-bottom:16px;"></div>
+
+        <div class="panel" style="background:#f8fafc;border-color:#cbd5e1;" id="workoutEditorPanel">
+          <input type="hidden" id="editingTplId" value="" />
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px;">
+            <strong style="font-size:14px;" id="wkEditorHeading">⚡ 帶入固定課表微調（記錄單次訓練 / 編輯模板）</strong>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <select id="planTplPicker" style="width:auto;padding:5px 9px;font-size:12px;"></select>
+              <button type="button" class="btn-sm" data-action="loadTplIntoForm">帶入此課表</button>
+            </div>
+          </div>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div><label class="form-label">執行日期</label><input type="date" id="wkDateInput" /></div>
+            <div><label class="form-label">課表名稱（可自訂微調標記）</label><input type="text" id="wkTitleInput" placeholder="例如：一、胸肩三頭（今日微調版）" /></div>
+          </div>
+          <label class="form-label">動作項目條列（可直接修改組數、提醒或增減動作）</label>
+          <div id="exerciseRowsContainer"></div>
+          <button type="button" class="btn-sm" data-action="addExRow" style="margin-top:4px;">+ 新增下一個動作</button>
+          <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" class="btn-primary" data-action="saveWk">💾 存為「單次訓練課表紀錄」</button>
+            <button type="button" class="btn-accent" data-action="saveAsTpl">📌 存為「固定週期模板」</button>
+          </div>
+        </div>
+
+        <div id="legacyPlanBox" style="display:none;margin-bottom:12px;" class="panel"><div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px;">📌 舊版純文字課表備份</div><div id="legacyPlanText" style="font-size:13px;white-space:pre-wrap;"></div></div>
+        <div style="font-weight:800;font-size:15px;margin:14px 0 8px;">🗂️ 單次實際執行課表紀錄</div>
+        <div id="workoutHistoryList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="inbodyModal">
+    <div class="modal">
+      <div class="modal-head"><h2 id="inbodyModalTitle">InBody 身體組成追蹤</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="inbodyModal">✕</button></div>
+      <div class="modal-body">
+        <div class="panel" style="padding:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;"><strong style="font-size:14px;">📊 趨勢折線圖</strong><div style="display:flex;gap:4px;flex-wrap:wrap;" id="chartMetricBtns"></div></div>
+          <div id="svgChartContainer" style="width:100%;overflow-x:auto;"></div>
+        </div>
+        <div class="panel" style="background:#f8fafc;">
+          <strong style="font-size:14px;display:block;margin-bottom:8px;">＋ 新增 InBody 測量紀錄</strong>
+          <div class="form-group"><label class="form-label">測量日期</label><input type="date" id="ibDate" /></div>
+          <div class="grid-4">
+            <div class="form-group"><label class="form-label">體重 (kg)</label><input type="number" step="0.1" id="ibWeight" placeholder="58.0" /></div>
+            <div class="form-group"><label class="form-label">骨骼肌重 (kg)</label><input type="number" step="0.1" id="ibMuscle" placeholder="23.5" /></div>
+            <div class="form-group"><label class="form-label">體脂率 (%)</label><input type="number" step="0.1" id="ibPbf" placeholder="26.0" /></div>
+            <div class="form-group"><label class="form-label">體脂肪重 (kg)</label><input type="number" step="0.1" id="ibFat" placeholder="15.1" /></div>
+          </div>
+          <button type="button" class="btn-primary" data-action="saveIb">儲存 InBody 紀錄</button>
+        </div>
+        <div style="font-weight:800;font-size:15px;margin:12px 0 8px;">📑 歷史數據與 4 項自動變化量</div>
+        <div id="inbodyHistoryList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-head"><h2>⚙️ 全域預設提醒週期</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="settingsModal">✕</button></div>
+      <div class="modal-body">
+        <div class="form-group"><label class="form-label">預設換課表提醒週期（天）</label><input type="number" id="setPlanDays" value="28" /></div>
+        <div class="form-group"><label class="form-label">預設量測 InBody 提醒週期（天）</label><input type="number" id="setInbodyDays" value="30" /></div>
+      </div>
+      <div class="modal-foot"><button type="button" data-action="closeModal" data-target="settingsModal">取消</button><button type="button" class="btn-primary" data-action="saveSettings">儲存設定</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="tempAddModal">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-head"><h2>+ 今日臨時加課</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="tempAddModal">✕</button></div>
+      <div class="modal-body"><div class="form-group"><label class="form-label">選擇要加入今日名單的學員</label><select id="tempStudentSelect"></select></div></div>
+      <div class="modal-foot"><button type="button" data-action="closeModal" data-target="tempAddModal">取消</button><button type="button" class="btn-primary" data-action="confirmTempAdd">加入今日名單</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="cloudModal">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-head"><h2>☁️ Google 試算表雙向雲端同步</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="cloudModal">✕</button></div>
+      <div class="modal-body">
+        <div class="form-group"><label class="form-label">Google Apps Script 網頁應用程式網址（/exec）</label><input type="text" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" /></div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+          <button type="button" class="btn-primary" data-action="saveGasUrl">測試並儲存連線</button>
+          <button type="button" class="btn-accent" data-action="pushCloud">⬆️ 立即推送到雲端</button>
+          <button type="button" class="btn-primary" data-action="pullCloud">⬇️ 立即從雲端拉取</button>
+        </div>
+        <div id="syncLogText" style="font-size:12px;color:var(--muted);">貼上 Google Apps Script 網址即可雙向同步</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    var STORAGE_KEY = 'coach_pwa_data_v3';
+    var MUSCLES = ['胸', '背', '臀腿', '肩', '二頭', '三頭', '核心', '有氧'];
+    var WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
+    var state = { settings: { planDays: 28, inbodyDays: 30, gasUrl: '', lastSync: '' }, students: [], tempToday: { date: '', ids: [] } };
+    var activeStudentId = null;
+    var calYear = new Date().getFullYear();
+    var calMonth = new Date().getMonth();
+    var selectedDateStr = '';
+    var selectedMuscles = [];
+    var activeChartMetric = 'weight';
+
+    function getTodayStr() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+    function formatChineseDate(dateStr) { var p = dateStr.split('-').map(Number); var d = new Date(p[0], p[1] - 1, p[2]); return p[0] + '年' + p[1] + '月' + p[2] + '日 星期' + WEEKDAYS[d.getDay()]; }
+    function daysBetween(d1, d2) { if (!d1 || !d2) return null; return Math.floor((new Date(d2 + 'T00:00:00') - new Date(d1 + 'T00:00:00')) / 86400000); }
+    function esc(s) { if (s === null || s === undefined) return ''; return String(s).replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"').replace(/'/g, '''); }
+    function showToast(msg) { var t = document.getElementById('toast'); if (!t) return; t.textContent = msg; t.classList.add('show'); setTimeout(function() { t.classList.remove('show'); }, 2600); }
+
+    function parseCombinedNote(noteStr) {
+      var text = String(noteStr || '').trim();
+      if (!text) return { status: '', comm: '', nextReminder: '' };
+      var tagS = '💪 訓練狀況：';
+      var tagC = '💬 溝通回應：';
+      var tagN = '🔔 下次提醒：';
+      var idxS = text.indexOf(tagS);
+      var idxC = text.indexOf(tagC);
+      var idxN = text.indexOf(tagN);
+      if (idxS === -1 && idxC === -1 && idxN === -1) {
+        return { status: text, comm: '', nextReminder: '' };
+      }
+      var status = '', comm = '', nextReminder = '';
+      if (idxS !== -1) {
+        var endS = idxC !== -1 ? idxC : (idxN !== -1 ? idxN : text.length);
+        status = text.slice(idxS + tagS.length, endS).trim();
+      }
+      if (idxC !== -1) {
+        var endC = idxN !== -1 ? idxN : text.length;
+        comm = text.slice(idxC + tagC.length, endC).trim();
+      }
+      if (idxN !== -1) {
+        nextReminder = text.slice(idxN + tagN.length).trim();
+      }
+      return { status: status, comm: comm, nextReminder: nextReminder };
+    }
+
+    function buildCombinedNote(status, comm, nextReminder) {
+      var p = [];
+      if (status && status.trim()) p.push('💪 訓練狀況：' + status.trim());
+      if (comm && comm.trim()) p.push('💬 溝通回應：' + comm.trim());
+      if (nextReminder && nextReminder.trim()) p.push('🔔 下次提醒：' + nextReminder.trim());
+      return p.join('\n');
+    }
+
+    function migrateTemplatesIfNeeded(s) {
+      if (!Array.isArray(s.templates)) s.templates = [];
+      if (!Array.isArray(s.workouts)) s.workouts = [];
+      if (s.templates.length === 0 && s.workouts.length > 0) {
+        s.templates = s.workouts.map(function(w, idx) {
+          return {
+            id: 'tpl_' + (w.id || Date.now() + '_' + idx),
+            title: w.title || ('課表 ' + (idx + 1)),
+            updatedAt: w.date || getTodayStr(),
+            exercises: JSON.parse(JSON.stringify(w.exercises || []))
+          };
+        });
+      }
+    }
+
+    function loadState() {
+      selectedDateStr = getTodayStr();
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('coach_pwa_data_v2') || localStorage.getItem('coach_pwa_data_v1');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          state.settings = Object.assign({ planDays: 28, inbodyDays: 30, gasUrl: '', lastSync: '' }, parsed.settings || {});
+          state.students = Array.isArray(parsed.students) ? parsed.students : [];
+          state.tempToday = parsed.tempToday || { date: getTodayStr(), ids: [] };
+        }
+      } catch (e) {}
+      if (state.tempToday.date !== getTodayStr()) state.tempToday = { date: getTodayStr(), ids: [] };
+      state.students.forEach(function(s) {
+        if (!Array.isArray(s.weekdays)) s.weekdays = [];
+        if (!Array.isArray(s.attendance)) s.attendance = [];
+        if (!Array.isArray(s.inbody)) s.inbody = [];
+        migrateTemplatesIfNeeded(s);
+        s.attendance.forEach(function(a) {
+          if (!Array.isArray(a.muscles)) {
+            a.muscles = a.parts ? String(a.parts).split('、').map(function(x) { return x.trim(); }).filter(Boolean) : [];
+          }
+          if (a.status === undefined && a.comm === undefined && a.nextReminder === undefined && a.note) {
+            var p = parseCombinedNote(a.note);
+            a.status = p.status;
+            a.comm = p.comm;
+            a.nextReminder = p.nextReminder;
+          }
+        });
+      });
+    }
+
+    function saveState(autoPush) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      if (autoPush && state.settings.gasUrl) pushToCloud(true);
+    }
+
+    function getLatestNextReminder(s) {
+      if (!s.attendance || !s.attendance.length) return null;
+      var sorted = s.attendance.slice().sort(function(a, b) { return b.date.localeCompare(a.date); });
+      for (var i = 0; i < sorted.length; i++) {
+        if (sorted[i].nextReminder && sorted[i].nextReminder.trim()) {
+          return { date: sorted[i].date, text: sorted[i].nextReminder.trim() };
+        }
+      }
+      return null;
+    }
+
+    function getStudentDueStatus(s) {
+      var today = getTodayStr();
+      var planCycle = Number(s.planCycle) || Number(state.settings.planDays) || 28;
+      var inbodyCycle = Number(s.inbodyCycle) || Number(state.settings.inbodyDays) || 30;
+      var lastPlan = s.lastPlanDate || '';
+      if (s.templates && s.templates.length) {
+        var latestT = s.templates.slice().sort(function(a, b) { return (b.updatedAt || '').localeCompare(a.updatedAt || ''); })[0].updatedAt;
+        if (latestT && (!lastPlan || latestT > lastPlan)) lastPlan = latestT;
+      }
+      var planDiff = lastPlan ? daysBetween(lastPlan, today) : null;
+      var lastIb = s.inbody && s.inbody.length ? s.inbody.slice().sort(function(a, b) { return b.date.localeCompare(a.date); })[0].date : '';
+      var ibDiff = lastIb ? daysBetween(lastIb, today) : null;
+      return { planDue: planDiff !== null && planDiff >= planCycle, planDiff: planDiff, planCycle: planCycle, inbodyDue: ibDiff !== null && ibDiff >= inbodyCycle, ibDiff: ibDiff, inbodyCycle: inbodyCycle };
+    }
+
+    function renderAll() {
+      var todayStr = getTodayStr(), todayDow = new Date().getDay();
+      document.getElementById('todayDateText').textContent = formatChineseDate(todayStr);
+      var cBtn = document.getElementById('cloudStatusBtn'), cTxt = document.getElementById('cloudStatusText');
+      if (state.settings.gasUrl) { cBtn.classList.add('connected'); cTxt.textContent = '雲端同步（已綁定雲端）'; }
+      else { cBtn.classList.remove('connected'); cTxt.textContent = '雲端同步（尚未綁定）'; }
+      document.getElementById('globalCycleLabel').textContent = '預設週期：換課表 ' + state.settings.planDays + ' 天 / InBody ' + state.settings.inbodyDays + ' 天';
+
+      var todayStudents = state.students.filter(function(s) { return (s.weekdays && s.weekdays.includes(todayDow)) || (state.tempToday.date === todayStr && state.tempToday.ids.includes(s.id)); });
+      var dueItems = [], planDueCount = 0, inbodyDueCount = 0;
+      state.students.forEach(function(s) {
+        var st = getStudentDueStatus(s);
+        if (st.planDue) { planDueCount++; dueItems.push({ name: s.name, id: s.id, type: '換課表', detail: '距上次已 ' + st.planDiff + ' 天（週期 ' + st.planCycle + ' 天）' }); }
+        if (st.inbodyDue) { inbodyDueCount++; dueItems.push({ name: s.name, id: s.id, type: '量 InBody', detail: '距上次已 ' + st.ibDiff + ' 天（週期 ' + st.inbodyCycle + ' 天）' }); }
+      });
+
+      document.getElementById('kpiTotal').textContent = state.students.length + ' 位';
+      document.getElementById('kpiToday').textContent = todayStudents.length + ' 位';
+      document.getElementById('kpiPlanDue').textContent = planDueCount + ' 位';
+      document.getElementById('kpiInbodyDue').textContent = inbodyDueCount + ' 位';
+      document.getElementById('dueCountBadge').textContent = dueItems.length + ' 項';
+      document.getElementById('dueListContainer').innerHTML = !dueItems.length ? '<div style="color:var(--muted);">目前所有學員皆在週期內</div>' : dueItems.map(function(item) {
+        return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed var(--border);"><div><strong>' + esc(item.name) + '</strong><span class="tag ' + (item.type === '換課表' ? 'tag-red' : 'tag-amber') + '" style="margin-left:6px;">待' + esc(item.type) + '</span><span style="font-size:12px;color:var(--muted);margin-left:6px;">' + esc(item.detail) + '</span></div><button type="button" class="btn-sm" data-action="' + (item.type === '換課表' ? 'openPlan' : 'openInbody') + '" data-id="' + esc(item.id) + '">立即處理</button></div>';
+      }).join('');
+
+      document.getElementById('todayCountBadge').textContent = todayStudents.length + ' 位';
+      document.getElementById('todayListContainer').innerHTML = !todayStudents.length ? '<div style="color:var(--muted);">今日尚無排定上課學員</div>' : todayStudents.map(function(s) {
+        var checkedToday = (s.attendance || []).some(function(a) { return a.date === todayStr; });
+        var nextRem = getLatestNextReminder(s);
+        return '<div class="today-item"><div class="today-top"><div><strong style="font-size:15px;">' + esc(s.name) + '</strong><span class="tag ' + (checkedToday ? 'tag-green' : '') + '" style="margin-left:6px;">' + (checkedToday ? '✓ 今日已打卡' : '待上課打卡') + '</span></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn-sm ' + (checkedToday ? '' : 'btn-primary') + '" data-action="openAtt" data-id="' + esc(s.id) + '" data-date="' + todayStr + '">' + (checkedToday ? '編輯今日筆記' : '✓ 上課打卡') + '</button><button type="button" class="btn-sm" data-action="openPlan" data-id="' + esc(s.id) + '">📋 課表（' + (s.templates || []).length + '套）</button></div></div>' + (nextRem ? '<div class="reminder-banner"><strong>🔔 上次提醒（' + esc(nextRem.date) + '）：</strong>' + esc(nextRem.text) + '</div>' : '') + '</div>';
+      }).join('');
+
+      var kw = (document.getElementById('searchInput').value || '').trim().toLowerCase(), filterType = document.getElementById('filterSelect').value;
+      var filtered = state.students.filter(function(s) {
+        var due = getStudentDueStatus(s);
+        if (filterType === 'today' && !todayStudents.some(function(t) { return t.id === s.id; })) return false;
+        if (filterType === 'planDue' && !due.planDue) return false;
+        if (filterType === 'inbodyDue' && !due.inbodyDue) return false;
+        if (kw) {
+          var hay = [s.name, s.goal, s.plan].concat(
+            (s.attendance || []).map(function(a) { return (a.muscles || []).join(' ') + ' ' + (a.status || '') + ' ' + (a.comm || '') + ' ' + (a.nextReminder || ''); }),
+            (s.templates || []).map(function(t) { return t.title + ' ' + (t.exercises || []).map(function(e) { return e.name; }).join(' '); }),
+            (s.workouts || []).map(function(w) { return w.title + ' ' + (w.exercises || []).map(function(e) { return e.name; }).join(' '); })
+          ).join(' ').toLowerCase();
+          if (!hay.includes(kw)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('filteredCountBadge').textContent = filtered.length + ' 人';
+      var grid = document.getElementById('studentGrid');
+      if (!filtered.length) { grid.innerHTML = '<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--muted);padding:28px;">尚無符合條件的學員，請點擊右上角「+ 新增學員」或從雲端同步拉取資料。</div>'; return; }
+      grid.innerHTML = filtered.map(function(s) {
+        var due = getStudentDueStatus(s), wdLabel = s.weekdays && s.weekdays.length ? '每週' + s.weekdays.map(function(d) { return WEEKDAYS[d]; }).join('、') : '彈性預約';
+        var latestIb = s.inbody && s.inbody.length ? s.inbody.slice().sort(function(a, b) { return b.date.localeCompare(a.date); })[0] : null;
+        var tplNames = (s.templates || []).map(function(t) { return t.title; }).join(' / ');
+        var nextRem = getLatestNextReminder(s);
+        return '<div class="student-card"><div><div class="student-header"><div><h3 class="student-name">' + esc(s.name) + '</h3><div class="student-meta">' + esc(wdLabel) + ' ｜ 累計出席 ' + (s.attendance || []).length + ' 次</div></div><div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;">' + (due.planDue ? '<span class="tag tag-red">待換課表</span>' : '') + (due.inbodyDue ? '<span class="tag tag-amber">待量InBody</span>' : '') + '</div></div>' + (s.goal ? '<div style="font-size:13px;color:#475569;margin-top:6px;">🎯 ' + esc(s.goal) + '</div>' : '') + (nextRem ? '<div class="reminder-banner" style="margin-top:8px;"><strong>🔔 下次提醒：</strong>' + esc(nextRem.text) + '</div>' : '') + '<div class="student-summary" style="margin-top:8px;"><div>📌 固定課表（' + (s.templates || []).length + '套）：' + (tplNames ? '<strong>' + esc(tplNames) + '</strong>' : '尚未設定固定模板') + '</div><div style="margin-top:3px;">📈 最新 InBody：' + (latestIb ? '<strong>' + esc(latestIb.date) + '</strong> 體重 ' + latestIb.weight + 'kg / 肌肉 ' + latestIb.muscle + 'kg / 體脂 ' + latestIb.pbf + '%' : '尚無測量紀錄') + '</div></div></div><div class="card-actions"><button type="button" class="btn-sm btn-primary" data-action="openPlan" data-id="' + esc(s.id) + '">📋 專屬課表</button><button type="button" class="btn-sm" data-action="openAtt" data-id="' + esc(s.id) + '">🗓️ 訓練出席</button><button type="button" class="btn-sm" data-action="openInbody" data-id="' + esc(s.id) + '">📈 InBody</button><button type="button" class="btn-sm" data-action="openStudent" data-id="' + esc(s.id) + '">✏️</button><button type="button" class="btn-sm btn-danger" data-action="deleteStudent" data-id="' + esc(s.id) + '">🗑️</button></div></div>';
+      }).join('');
+    }
+
+    function openModal(id) { var el = document.getElementById(id); if (el) el.classList.add('open'); }
+    function closeModal(id) { var el = document.getElementById(id); if (el) el.classList.remove('open'); }
+
+    function openStudentModal(id) {
+      activeStudentId = id || null;
+      var s = id ? state.students.find(function(x) { return x.id === id; }) : null;
+      document.getElementById('studentModalTitle').textContent = s ? '編輯學員：' + s.name : '新增學員';
+      document.getElementById('editStudentId').value = s ? s.id : '';
+      document.getElementById('stName').value = s ? s.name : '';
+      document.getElementById('stGoal').value = s ? (s.goal || '') : '';
+      document.getElementById('stPlanCycle').value = s && s.planCycle ? s.planCycle : '';
+      document.getElementById('stInbodyCycle').value = s && s.inbodyCycle ? s.inbodyCycle : '';
+      document.getElementById('stLastPlanDate').value = s ? (s.lastPlanDate || getTodayStr()) : getTodayStr();
+      document.getElementById('stStartDate').value = s ? (s.startDate || getTodayStr()) : getTodayStr();
+      var chosen = s && s.weekdays ? s.weekdays : [];
+      document.getElementById('weekdaySelector').innerHTML = WEEKDAYS.map(function(l, idx) { return '<button type="button" class="btn-sm wd-opt ' + (chosen.includes(idx) ? 'btn-primary' : '') + '" data-action="toggleWd" data-day="' + idx + '">' + l + '</button>'; }).join('');
+      openModal('studentModal');
+    }
+
+    function saveStudent() {
+      var name = document.getElementById('stName').value.trim();
+      if (!name) { showToast('請輸入學員姓名'); return; }
+      var id = document.getElementById('editStudentId').value;
+      var weekdays = Array.from(document.querySelectorAll('.wd-opt.btn-primary')).map(function(b) { return Number(b.dataset.day); });
+      var payload = { name: name, weekdays: weekdays, goal: document.getElementById('stGoal').value.trim(), planCycle: document.getElementById('stPlanCycle').value ? Number(document.getElementById('stPlanCycle').value) : '', inbodyCycle: document.getElementById('stInbodyCycle').value ? Number(document.getElementById('stInbodyCycle').value) : '', lastPlanDate: document.getElementById('stLastPlanDate').value || getTodayStr(), startDate: document.getElementById('stStartDate').value || getTodayStr() };
+      if (id) { var idx = state.students.findIndex(function(x) { return x.id === id; }); if (idx !== -1) state.students[idx] = Object.assign(state.students[idx], payload); }
+      else state.students.push(Object.assign({ id: 'st_' + Date.now(), plan: '', templates: [], workouts: [], attendance: [], inbody: [] }, payload));
+      saveState(true); closeModal('studentModal'); renderAll(); showToast('已儲存學員資料');
+    }
+
+    function deleteStudent(id) {
+      var s = state.students.find(function(x) { return x.id === id; });
+      if (!s || !confirm('確定要刪除學員「' + s.name + '」的所有紀錄嗎？')) return;
+      state.students = state.students.filter(function(x) { return x.id !== id; });
+      saveState(true); renderAll(); showToast('已刪除學員');
+    }
+
+    function openTempAddModal() {
+      if (!state.students.length) { showToast('請先新增學員'); return; }
+      document.getElementById('tempStudentSelect').innerHTML = state.students.map(function(s) { return '<option value="' + esc(s.id) + '">' + esc(s.name) + '</option>'; }).join('');
+      openModal('tempAddModal');
+    }
+
+    function confirmTempAdd() {
+      var id = document.getElementById('tempStudentSelect').value;
+      if (!id) return;
+      if (state.tempToday.date !== getTodayStr()) state.tempToday = { date: getTodayStr(), ids: [] };
+      if (!state.tempToday.ids.includes(id)) state.tempToday.ids.push(id);
+      saveState(false); closeModal('tempAddModal'); renderAll(); showToast('已加入今日上課名單');
+    }
+
+    function openAttendanceModal(studentId, targetDate) {
+      activeStudentId = studentId;
+      var s = state.students.find(function(x) { return x.id === studentId; });
+      if (!s) return;
+      document.getElementById('attModalTitle').textContent = s.name + ' — 訓練出席與三段式筆記';
+      var dStr = targetDate || getTodayStr(), p = dStr.split('-').map(Number);
+      calYear = p[0]; calMonth = p[1] - 1; selectedDateStr = dStr;
+      renderAttendanceModalContent(); openModal('attendanceModal');
+    }
+
+    function changeCalMonth(delta) { calMonth += delta; if (calMonth < 0) { calMonth = 11; calYear--; } if (calMonth > 11) { calMonth = 0; calYear++; } renderCalendarOnly(); }
+    function selectAttendanceDate(dateStr) { selectedDateStr = dateStr; renderAttendanceModalContent(); }
+
+    function renderCalendarOnly() {
+      var s = state.students.find(function(x) { return x.id === activeStudentId; });
+      if (!s) return;
+      document.getElementById('calMonthLabel').textContent = calYear + '年' + (calMonth + 1) + '月';
+      var firstDow = new Date(calYear, calMonth, 1).getDay(), daysInMonth = new Date(calYear, calMonth + 1, 0).getDate(), attMap = {};
+      (s.attendance || []).forEach(function(a) { attMap[a.date] = a; });
+      var html = WEEKDAYS.map(function(w) { return '<div class="cal-dow">' + w + '</div>'; }).join('');
+      for (var i = 0; i < firstDow; i++) html += '<div class="cal-day empty"></div>';
+      for (var day = 1; day <= daysInMonth; day++) {
+        var dStr = calYear + '-' + String(calMonth + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+        html += '<div class="cal-day ' + (attMap[dStr] ? 'attended' : '') + ' ' + (dStr === selectedDateStr ? 'selected' : '') + '" data-action="selectDate" data-date="' + dStr + '"><span>' + day + '</span>' + (attMap[dStr] ? '<span class="cal-dot"></span>' : '') + '</div>';
+      }
+      document.getElementById('calGrid').innerHTML = html;
+    }
+
+    function renderAttendanceModalContent() {
+      var s = state.students.find(function(x) { return x.id === activeStudentId; });
+      if (!s) return;
+      var nextRem = getLatestNextReminder(s), pinBox = document.getElementById('pinnedNextReminderBox');
+      if (nextRem) { pinBox.style.display = 'block'; pinBox.innerHTML = '<div class="reminder-banner" style="margin-top:0;"><strong>🔔 上次留下的「下次提醒」（' + esc(nextRem.date) + '）：</strong><br>' + esc(nextRem.text) + '</div>'; }
+      else pinBox.style.display = 'none';
+
+      var tplSel = document.getElementById('attTemplateSelect');
+      var tpls = s.templates || [];
+      tplSel.innerHTML = !tpls.length
+        ? '<option value="">（尚未建立固定課表，請先至專屬課表新增）</option>'
+        : '<option value="">-- 請選擇今天執行的課表模板 --</option>' + tpls.map(function(t) { return '<option value="' + esc(t.id) + '">' + esc(t.title) + '（' + (t.exercises || []).length + ' 個動作）</option>'; }).join('');
+
+      var totalAtt = (s.attendance || []).length, startStr = s.startDate || (totalAtt ? s.attendance.slice().sort(function(a, b) { return a.date.localeCompare(b.date); })[0].date : getTodayStr());
+      var tenureDays = Math.max(1, daysBetween(startStr, getTodayStr()) + 1), prefix = calYear + '-' + String(calMonth + 1).padStart(2, '0');
+      var monthCount = (s.attendance || []).filter(function(a) { return a.date.startsWith(prefix); }).length;
+      document.getElementById('attStatsBar').innerHTML = '<strong>訓練資歷：</strong>自 ' + esc(startStr) + ' 起（共 ' + tenureDays + ' 天） ｜ <strong>本月出席：</strong>' + monthCount + ' 次 ｜ <strong>累計出席：</strong>' + totalAtt + ' 次（平均每週 ' + (totalAtt / Math.max(1, tenureDays / 7)).toFixed(1) + ' 練）';
+
+      renderCalendarOnly();
+      document.getElementById('selectedDateLabel').textContent = formatChineseDate(selectedDateStr);
+      var existing = (s.attendance || []).find(function(a) { return a.date === selectedDateStr; }), badge = document.getElementById('dayCheckStatusBadge'), remBtn = document.getElementById('removeAttBtn');
+      if (existing) {
+        badge.textContent = '✓ 已完成訓練打卡'; badge.className = 'tag tag-green'; remBtn.style.display = 'inline-flex';
+        selectedMuscles = (existing.muscles || []).slice();
+        document.getElementById('attStatusInput').value = existing.status || '';
+        document.getElementById('attCommInput').value = existing.comm || '';
+        document.getElementById('attNextInput').value = existing.nextReminder || '';
+      } else {
+        badge.textContent = '尚未打卡（儲存即自動打卡）'; badge.className = 'tag'; remBtn.style.display = 'none';
+        selectedMuscles = [];
+        document.getElementById('attStatusInput').value = ''; document.getElementById('attCommInput').value = ''; document.getElementById('attNextInput').value = '';
+      }
+      renderMuscleChips();
+      var sorted = (s.attendance || []).slice().sort(function(a, b) { return b.date.localeCompare(a.date); });
+      document.getElementById('attHistoryTimeline').innerHTML = !sorted.length ? '<div style="font-size:13px;color:var(--muted);">尚無歷史訓練紀錄</div>' : sorted.map(function(rec) {
+        var tags = (rec.muscles || []).map(function(m) { return '<span class="tag tag-green" style="margin-left:4px;">' + esc(m) + '</span>'; }).join('');
+        return '<div class="timeline-card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;"><div><strong>' + esc(formatChineseDate(rec.date)) + '</strong>' + tags + '</div><button type="button" class="btn-sm" data-action="selectDate" data-date="' + rec.date + '">編輯此日</button></div>' + (rec.status ? '<div class="note-block note-status"><strong>💪 訓練狀況：</strong><br>' + esc(rec.status) + '</div>' : '') + (rec.comm ? '<div class="note-block note-comm"><strong>💬 溝通回應：</strong><br>' + esc(rec.comm) + '</div>' : '') + (rec.nextReminder ? '<div class="note-block note-next"><strong>🔔 下次提醒：</strong><br>' + esc(rec.nextReminder) + '</div>' : '') + '</div>';
+      }).join('');
+    }
+
+    function applyTemplateToAttendance() {
+      var s = state.students.find(function(x) { return x.id === activeStudentId; });
+      var tplId = document.getElementById('attTemplateSelect').value;
+      var tpl = s && (s.templates || []).find(function(t) { return t.id === tplId; });
+      if (!tpl) { showToast('請先選擇要帶入的課表模板'); return; }
+      var lines = ['【執行課表：' + tpl.title + '】'];
+      (tpl.exercises || []).forEach(function(ex, idx) {
+        lines.push((idx + 1) + '. ' + ex.name + (ex.sets ? '（' + ex.sets + '）' : '') + (ex.note ? ' - ' + ex.note : ''));
+      });
+      var box = document.getElementById('attStatusInput');
+      var cur = box.value.trim();
+      box.value = cur ? (lines.join('\n') + '\n\n' + cur) : lines.join('\n');
+      if (selectedMuscles.length === 0) {
+        var title = tpl.title || '';
+        if (title.indexOf('胸') !== -1) selectedMuscles.push('胸');
+        if (title.indexOf('背') !== -1) selectedMuscles.push('背');
+        if (title.indexOf('腿') !== -1 || title.indexOf('臀') !== -1) selectedMuscles.push('臀腿');
+        if (title.indexOf('肩') !== -1) selectedMuscles.push('肩');
+        if (title.indexOf('二頭') !== -1) selectedMuscles.push('二頭');
+        if (title.indexOf('三頭') !== -1) selectedMuscles.push('三頭');
+        if (title.indexOf('核心') !== -1) selectedMuscles.push('核心');
+        renderMuscleChips();
+      }
+      showToast('已帶入課表，可直接微調今日動作內容');
+    }
+
+    function renderMuscleChips() { document.getElementById('muscleChips').innerHTML = MUSCLES.map(function(m) { return '<button type="button" class="chip-btn ' + (selectedMuscles.includes(m) ? 'active' : '') + '" data-action="toggleMuscle" data-muscle="' + m + '">' + m + '</button>'; }).join(''); }
+    function toggleMuscleChip(m) { selectedMuscles = selectedMuscles.includes(m) ? selectedMuscles.filter(function(x) { return x !== m; }) : selectedMuscles.concat([m]); renderMuscleChips(); }
+    function saveAttendanceDay() {
+      var s = state.students.find(function(x) { return x.id === activeStudentId; });
+      if (!s) return;
+      var status = document.getElementById('attStatusInput').value.trim(), comm = document.getElementById('attCommInput').value.trim(), nextReminder = document.getElementById('attNextInput').value.trim();
+      var rec = { date: selectedDateStr, muscles: selectedMuscles.slice(), status: status, comm: comm, nextReminder: nextReminder, note: buildCombinedNote(status, comm, nextReminder) };
+      var idx = s.attendance.findIndex(function(a) { return a.date === selectedDateStr; });
+      if (idx !== -1) s.attendance[idx] = rec; else s.attendance.push(rec);
+      saveState(true); renderAttendanceModalContent(); renderAll(); showToast('已儲存此日訓練與三段式筆記');
+    }
+    function removeAttendanceDay() {
+      var s = state.students.find(function(x) { return x.id === activeStudentId; });
+      if (!s) return;
+      s.attendance = s.attendance.filter(function(a) { return a.date !== selectedDateStr; });
+      saveState(true); renderAttendanceModalContent(); renderAll(); showToast('已取消此日打卡');
+    }
+
+    function openPlanModal(studentId) {
+      activeStudentId = studentId;
+      var s = state.students.find(function(x) { return x.id === studentId; });
+      if (!s) return;
+      document.getElementById('planModalTitle').textContent = s.name + ' — 固定課表模板與單次微調';
+      document.getElementById('editingTplId').value = '';
+      document.getElementById('wkEditorHeading').textContent = '⚡ 帶入固定課表微調（記錄單次訓練 / 新增模板）';
+      document.getElementById('wkDateInput').value = getTodayStr();
+      document.getElementById('wkTitleInput').value = '';
+      document.getElementById('exerciseRowsContainer').innerHTML = '';
+      addExerciseRow();
+      addExerciseRow();
+      var legacyBox = document.getElementById('legacyPlanBox');
+      if (s.plan && !s.plan.startsWith('__STRUCTURED__')) { legacyBox.style.display = 'block'; document.getElementById('legacyPlanText').textContent = s.plan; } else legacyBox.style.display = 'none';
+      renderTemplateList();
+      renderWorkoutHistoryList();
+      openModal('planModal');
+    }
+
+    function renderTemplateList() {
+      var s = state.students.find(function(x) { return x.id === activeStudentId; });
+      if (!s) return;
+      var tpls = s.templates || [];
+      var picker = document.getElementById('planTplPicker');
+      picker.innerHTML = !tpls.length
+        ? '<option value="">尚無固定模板</option>'
+        : tpls.map(function(t) { return '<option value="' + esc(t.id) + '">' + esc(t.title) + '</option>'; }).join('');
+
+      var box = document.getElementById('templateListContainer');
+      if (!tpls.length) {
+        box.innerHTML = '<div class="panel" style="font-size:13px;color:var(--muted);">尚未建立固定課表模板，可在下方填寫動作後按「📌 存為固定週期模板」。</div>';
+        return;
+      }
+      box.innerHTML = tpls.map(function(t) {
+        var exSummary = (t.exercises || []).map(function(ex, i) {
+          return (i + 1) + '. ' + esc(ex.name) + (ex.sets ? ' (' + esc(ex.sets) + ')' : '');
+        }).join(' ｜ ');
+        return '<div class="tpl-card">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">' +
+            '<div><span class="tag tag-blue">固定模板</span><strong style="margin-left:6px;font-size:15px;">' + esc(t.title) + '</strong></div>' +
+            '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+              '<button type="button" class="btn-sm btn-primary" data-action="useTplForToday" data-id="' + esc(t.id) + '">⚡ 帶入今日微調</button>' +
+              '<button type="button" class="btn-sm" data-action="editTpl" data-id="' + esc(t.id) + '">✏️ 編輯模板</button>' +
+              '<button type="button" class="btn-sm" data-action="copyLineTpl" data-id="' + esc(t.id) + '">💬 LINE</button>' +
+              '<button type="button" class="btn-sm btn-danger" data-action="deleteTpl" data-id="' + esc(t.id) + '">刪除</button>' +
+            '</div>' +
+          '</div>' +
+          '<div style="font-size:12px;color:#334155;line-height:1.55;">' + (exSummary || '尚無動作') + '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function loadTemplateIntoEditor(tplId, isEditingTpl) {
+      var s = state.students.find(function(x) { return x.id === activeStudentId; });
+      var tpl = s && (s.templates || []).find(function(t) { return t.id === tplId; });
+      if (!tpl) { showToast('請先選擇課表模板'); return; }
+      document.getElementById('editingTplId').value = isEditingTpl ? tpl.id : '';
+      document.getElementById('wkEditorHeading').textContent = isEditingTpl ? ('✏️ 正在修改固定模板：' + tpl.title) : ('⚡ 已帶入「' + tpl.title + '」，可直接修改動作/組數');
+      document.getElementById('wkDateInput').value = getTodayStr();
+      document.getElementById('wkTitleInput').value = tpl.title || '';
+      document.getElementById('exerciseRowsContainer').innerHTML = '';
+      (tpl.exercises || []).forEach(function(ex) { addExerciseRow(ex); });
+      document.getElementById('workoutEditorPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      showToast(isEditingTpl ? '已載入模板，修改後請按「存為固定週期模板」' : '已帶入課表，微調後可存為單次紀錄或更新模板');
+    }
+
+    function prepareNewTemplate() {
+      document.getElementById('editingTplId').value = '';
+      document.getElementById('wkEditorHeading').textContent = '＋ 建立新的固定週期模板';
+      document.getElementById('wkDateInput').value = getTodayStr();
+      document.getElementById('wkTitleInput').value = '';
+      document.getElementById('exerciseRowsContainer').innerHTML = '';
+      addExerciseRow();
+      addExerciseRow();
+      document.getElementById('workoutEditorPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function collectFormExercises() {
+      return Array.from(document.querySelectorAll('#exerciseRowsContainer .ex-row')).map(function(r) {
+        return {
+          name: r.querySelector('.ex-name').value.trim(),
+          weight: '',
+          sets: r.querySelector('.ex-sets').value.trim(),
+          note: r.querySelector('.ex-note').value.trim()
+        };
+      }).filter(function(e) { return e.name || e.sets || e.note; });
+    }
+
+    function saveAsTemplate() {
+      var s = state.students.find(function(x) { return x.id === activeStudentId; });
+      if (!s) return;
+      var title = document.getElementById('wkTitleInput').value.trim();
+      if (!title) { showToast('請輸入固定課表名稱（例如：一、胸肩三頭）'); return; }
+      var exercises = collectFormExercises();
+      if (!exercises.length) { showToast('請至少填寫一個動作項目'); return; }
+      var editId = document.getElementById('editingTplId').value;
+      if (editId) {
+        var idx = s.templates.findIndex(function(t) { return t.id === editId; });
+        if (idx !== -1) s.templates[idx] = { id: editId, title: title, updatedAt: getTodayStr(), exercises: exercises };
+      } else {
+        var sameIdx = s.templates.findIndex(function(t) { return t.title === title; });
+        if (sameIdx !== -1) s.templates[sameIdx] = { id: s.templates[sameIdx].id, title: title, updatedAt: getTodayStr(), exercises: exercises };
+        else s.templates.push({ id: 'tpl_' + Date.now(), title: title, updatedAt: getTodayStr(), exercises: exercises });
+      }
+      s.lastPlanDate = getTodayStr();
+      document.getElementById('editingTplId').value = '';
+      document.getElementById('wkEditorHeading').textContent = '⚡ 帶入固定課表微調（記錄單次訓練 / 新增模板）';
+      saveState(true);
+      renderTemplateList();
+      renderAll();
+      showToast('已儲存為學員的固定週期模板');
+    }
+
+    function deleteTemplate(tplId) {
+      var s = state.students.find(function(x) { return x.id === activeStudentId; });
+      if (!s) return;
+      s.templates = (s.templates || []).filter(function(t) { return t.id !== tplId; });
+      saveState(true);
+      renderTemplateList();
+      renderAll();
+      showToast('已刪除該固定課表模板');
+    }
+
+    function copyTemplateForLine(tplId) {
+      var s = state.students.find(function(x) { return x.id === activeStudentId; });
+      var tpl = s && (s.templates || []).find(function(t) { return t.id === tplId; });
+      if (!tpl) return;
+      var lines = ['📋 ' + s.name + ' 專屬固定課表', '🎯 主題：' + tpl.title, '--------------------'];
+      tpl.exercises.forEach(function(ex, i) {
+        lines.push((i + 1) + '. ' + ex.name + (ex.sets ? '（' + ex.sets + '）' : ''));
+        if (ex.note) lines.push('   💡 ' + ex.note);
+      });
+      navigator.clipboard.writeText(lines.join('\n')).then(function() { showToast('已複製 LINE 排版課表'); });
+    }
+
+    function addExerciseRow(ex) {
+      ex = ex || { name: '', weight: '', sets: '', note: '' };
+      var row = document.createElement('div'); row.className = 'ex-row';
+      row.innerHTML = '<input type="text" class="ex-name" placeholder="動作名稱（例：啞鈴臥推）" value="' + esc(ex.name) + '" /><input type="text" class="ex-sets" placeholder="組數×次數（4×12）" value="' + esc(ex.sets) + '" /><input type="text" class="ex-note" placeholder="動作提醒" value="' + esc(ex.note) + '" /><button type="button" class="btn-sm btn-danger" data-action="removeExRow">✕</button>';
+      document.getElementById('exerciseRowsContainer').appendChild(row);
+    }
+
+    function saveWorkoutSession() {
+      var s = state.students.find(function(x) { return x.id === activeStudentId; });
+      if (!s) return;
+      var date = document.getElementById('wkDateInput').value || getTodayStr(), title = document.getElementById('wkTitleInput').value.trim() || '單次訓練課表';
+      var exercises = collectFormExercises();
+      if (!exercises.length) { showToast('請至少填寫一個動作項目'); return; }
+      s.workouts.push({ id: 'wk_' + Date.now(), date: date, title: title, exercises: exercises });
+      saveState(true); renderWorkoutHistoryList(); renderAll(); showToast('已儲存單次執行課表紀錄');
+    }
+
+    function deleteWorkoutSession(wkId) { var s = state.students.find(function(x) { return x.id === activeStudentId; }); if (!s) return; s.workouts = s.workouts.filter(function(w) { return w.id !== wkId; }); saveState(true); renderWorkoutHistoryList(); renderAll(); showToast('已刪除該日課表紀錄'); }
+    function copyWorkoutForLine(wkId) {
+      var s = state.students.find(function(x) { return x.id === activeStudentId; }), wk = s && s.workouts.find(function(w) { return w.id === wkId; });
+      if (!wk) return;
+      var lines = ['📋 ' + s.name + ' 訓練課表紀錄（' + wk.date + '）', '🎯 主題：' + wk.title, '--------------------'];
+      wk.exercises.forEach(function(ex, i) { lines.push((i + 1) + '. ' + ex.name + (ex.sets ? '（' + ex.sets + '）' : '')); if (ex.note) lines.push('   💡 ' + ex.note); });
+      navigator.clipboard.writeText(lines.join('\n')).then(function() { showToast('已複製 LINE 排版課表'); });
+    }
+
+    function renderWorkoutHistoryList() {
+      var s = state.students.find(function(x) { return x.id === activeStudentId; }), box = document.getElementById('workoutHistoryList');
+      if (!s || !s.workouts || !s.workouts.length) { box.innerHTML = '<div style="font-size:13px;color:var(--muted);">尚無單次微調課表紀錄，可從上方帶入模板後儲存。</div>'; return; }
+      box.innerHTML = s.workouts.slice().sort(function(a, b) { return b.date.localeCompare(a.date); }).map(function(wk) {
+        var exHtml = wk.exercises.map(function(ex, i) { return '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px;font-size:13px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;"><div><strong>' + (i + 1) + '. ' + esc(ex.name) + '</strong>' + (ex.note ? ' <span style="color:var(--muted);font-size:12px;">（' + esc(ex.note) + '）</span>' : '') + '</div><div style="font-weight:700;color:var(--primary);">' + esc(ex.sets) + '</div></div>'; }).join('');
+        return '<div class="timeline-card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;"><div><span class="tag tag-green">' + esc(wk.date) + '</span><strong style="margin-left:6px;font-size:15px;">' + esc(wk.title) + '</strong></div><div style="display:flex;gap:6px;"><button type="button" class="btn-sm btn-primary" data-action="copyLineWk" data-id="' + esc(wk.id) + '">💬 複製傳 LINE</button><button type="button" class="btn-sm btn-danger" data-action="deleteWk" data-id="' + esc(wk.id) + '">刪除</button></div></div><div style="display:flex;flex-direction:column;gap:5px;">' + exHtml + '</div></div>';
+      }).join('');
+    }
+
+    function openInbodyModal(studentId) {
+      activeStudentId = studentId;
+      var s = state.students.find(function(x) { return x.id === studentId; });
+      if (!s) return;
+      document.getElementById('inbodyModalTitle').textContent = s.name + ' — InBody 追蹤與趨勢圖';
+      document.getElementById('ibDate').value = getTodayStr();
+      ['ibWeight', 'ibMuscle', 'ibPbf', 'ibFat'].forEach(function(id) { document.getElementById(id).value = ''; });
+      renderInbodyModalContent(); openModal('inbodyModal');
+    }
+    function setChartMetric(m) { activeChartMetric = m; renderInbodyModalContent(); }
+
+    function renderInbodyModalContent() {
+      var s = state.students.find(function(x) { return x.id === activeStudentId; });
+      if (!s) return;
+      var metrics = [{ key: 'weight', label: '體重 (kg)', color: '#0f766e' }, { key: 'muscle', label: '肌肉量 (kg)', color: '#0284c7' }, { key: 'pbf', label: '體脂率 (%)', color: '#d97706' }, { key: 'fat', label: '脂肪量 (kg)', color: '#dc2626' }];
+      document.getElementById('chartMetricBtns').innerHTML = metrics.map(function(m) { return '<button type="button" class="btn-sm ' + (activeChartMetric === m.key ? 'btn-primary' : '') + '" data-action="setMetric" data-metric="' + m.key + '">' + m.label + '</button>'; }).join('');
+      var asc = (s.inbody || []).slice().sort(function(a, b) { return a.date.localeCompare(b.date); });
+      renderSvgChart(asc, metrics.find(function(m) { return m.key === activeChartMetric; }));
+      var histBox = document.getElementById('inbodyHistoryList');
+      if (!asc.length) { histBox.innerHTML = '<div style="font-size:13px;color:var(--muted);">尚無 InBody 測量紀錄</div>'; return; }
+      var first = asc[0], desc = asc.slice().reverse();
+      function fmtD(c, b, u, inv) { if (b === null || b === undefined || isNaN(c) || isNaN(b)) return '-'; var d = Number((c - b).toFixed(1)); if (d === 0) return '0.0' + u; return '<span style="color:' + ((inv ? d < 0 : d > 0) ? '#16a34a' : '#dc2626') + ';font-weight:700;">' + (d > 0 ? '+' : '') + d + u + '</span>'; }
+      histBox.innerHTML = desc.map(function(rec, idx) {
+        var prev = desc[idx + 1] || null;
+        return '<div class="timeline-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong>📅 ' + esc(rec.date) + '</strong><button type="button" class="btn-sm btn-danger" data-action="deleteIb" data-date="' + rec.date + '">刪除</button></div><div class="grid-4" style="font-size:12px;"><div style="background:#f8fafc;padding:8px;border-radius:8px;"><div style="color:var(--muted);">體重</div><div style="font-size:16px;font-weight:800;">' + rec.weight + ' kg</div><div>單次：' + (prev ? fmtD(rec.weight, prev.weight, 'kg', true) : '首次') + '</div><div>累積：' + fmtD(rec.weight, first.weight, 'kg', true) + '</div></div><div style="background:#f8fafc;padding:8px;border-radius:8px;"><div style="color:var(--muted);">肌肉量</div><div style="font-size:16px;font-weight:800;">' + rec.muscle + ' kg</div><div>單次：' + (prev ? fmtD(rec.muscle, prev.muscle, 'kg', false) : '首次') + '</div><div>累積：' + fmtD(rec.muscle, first.muscle, 'kg', false) + '</div></div><div style="background:#f8fafc;padding:8px;border-radius:8px;"><div style="color:var(--muted);">體脂率</div><div style="font-size:16px;font-weight:800;">' + rec.pbf + ' %</div><div>單次：' + (prev ? fmtD(rec.pbf, prev.pbf, '%', true) : '首次') + '</div><div>累積：' + fmtD(rec.pbf, first.pbf, '%', true) + '</div></div><div style="background:#f8fafc;padding:8px;border-radius:8px;"><div style="color:var(--muted);">脂肪量</div><div style="font-size:16px;font-weight:800;">' + rec.fat + ' kg</div><div>單次：' + (prev ? fmtD(rec.fat, prev.fat, 'kg', true) : '首次') + '</div><div>累積：' + fmtD(rec.fat, first.fat, 'kg', true) + '</div></div></div></div>';
+      }).join('');
+    }
+
+    function renderSvgChart(records, mObj) {
+      var box = document.getElementById('svgChartContainer'), valid = records.filter(function(r) { return !isNaN(Number(r[mObj.key])); });
+      if (!valid.length) { box.innerHTML = '<div style="text-align:center;padding:24px;color:var(--muted);font-size:13px;">新增 InBody 數據後即自動繪製趨勢折線圖</div>'; return; }
+      var w = 620, h = 210, padL = 44, padR = 24, padT = 26, padB = 34, vals = valid.map(function(r) { return Number(r[mObj.key]); });
+      var minV = Math.min.apply(null, vals), maxV = Math.max.apply(null, vals); if (minV === maxV) { minV -= 1; maxV += 1; }
+      var margin = (maxV - minV) * 0.15; minV -= margin; maxV += margin;
+      var getX = function(i) { return valid.length === 1 ? w / 2 : padL + (i / (valid.length - 1)) * (w - padL - padR); };
+      var getY = function(v) { return padT + ((maxV - v) / (maxV - minV)) * (h - padT - padB); };
+      var pts = valid.map(function(r, i) { return { x: getX(i), y: getY(Number(r[mObj.key])), val: Number(r[mObj.key]), date: r.date.slice(5) }; });
+      var poly = pts.map(function(p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ');
+      box.innerHTML = '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;max-width:100%;height:auto;display:block;"><line x1="' + padL + '" y1="' + padT + '" x2="' + (w - padR) + '" y2="' + padT + '" stroke="#e2e8f0" stroke-dasharray="4" /><line x1="' + padL + '" y1="' + (h - padB) + '" x2="' + (w - padR) + '" y2="' + (h - padB) + '" stroke="#cbd5e1" /><text x="6" y="' + (padT + 4) + '" font-size="11" fill="#64748b">' + maxV.toFixed(1) + '</text><text x="6" y="' + (h - padB) + '" font-size="11" fill="#64748b">' + minV.toFixed(1) + '</text>' + (pts.length > 1 ? '<polyline fill="none" stroke="' + mObj.color + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="' + poly + '" />' : '') + pts.map(function(p) { return '<circle cx="' + p.x + '" cy="' + p.y + '" r="5" fill="#fff" stroke="' + mObj.color + '" stroke-width="3" /><text x="' + p.x + '" y="' + (p.y - 10) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">' + p.val + '</text><text x="' + p.x + '" y="' + (h - 10) + '" text-anchor="middle" font-size="11" fill="#64748b">' + p.date + '</text>'; }).join('') + '</svg>';
+    }
+
+    function saveInbodyRecord() {
+      var s = state.students.find(function(x) { return x.id === activeStudentId; });
+      if (!s) return;
+      var date = document.getElementById('ibDate').value || getTodayStr(), weight = parseFloat(document.getElementById('ibWeight').value), muscle = parseFloat(document.getElementById('ibMuscle').value), pbf = parseFloat(document.getElementById('ibPbf').value), fat = parseFloat(document.getElementById('ibFat').value);
+      if (isNaN(weight) || isNaN(muscle) || isNaN(pbf)) { showToast('請至少輸入體重、肌肉量與體脂率'); return; }
+      if (isNaN(fat)) fat = Number(((weight * pbf) / 100).toFixed(1));
+      var rec = { date: date, weight: weight, muscle: muscle, pbf: pbf, fat: fat }, idx = s.inbody.findIndex(function(r) { return r.date === date; });
+      if (idx !== -1) s.inbody[idx] = rec; else s.inbody.push(rec);
+      saveState(true); renderInbodyModalContent(); renderAll(); showToast('已儲存 InBody 紀錄');
+    }
+
+    function deleteInbodyRecord(dateStr) { var s = state.students.find(function(x) { return x.id === activeStudentId; }); if (!s) return; s.inbody = s.inbody.filter(function(r) { return r.date !== dateStr; }); saveState(true); renderInbodyModalContent(); renderAll(); showToast('已刪除該筆 InBody 紀錄'); }
+    function openSettingsModal() { document.getElementById('setPlanDays').value = state.settings.planDays || 28; document.getElementById('setInbodyDays').value = state.settings.inbodyDays || 30; openModal('settingsModal'); }
+    function saveSettings() { state.settings.planDays = Number(document.getElementById('setPlanDays').value) || 28; state.settings.inbodyDays = Number(document.getElementById('setInbodyDays').value) || 30; saveState(false); closeModal('settingsModal'); renderAll(); showToast('已更新全域提醒週期'); }
+
+    function openCloudModal() { document.getElementById('gasUrlInput').value = state.settings.gasUrl || ''; document.getElementById('syncLogText').textContent = state.settings.lastSync ? '上次同步時間：' + state.settings.lastSync : '貼上 Google Apps Script 部署網址後即可雙向同步'; openModal('cloudModal'); }
+    function saveAndTestGasUrl() { var url = document.getElementById('gasUrlInput').value.trim(); if (!url || !url.startsWith('https://script.google.com/')) { showToast('請輸入正確的 script.google.com 網址'); return; } state.settings.gasUrl = url; saveState(false); renderAll(); document.getElementById('syncLogText').textContent = '已儲存雲端網址，正在測試連線...'; pullFromCloud(); }
+
+    function serializeForCloud() {
+      return state.students.map(function(s) {
+        var clone = JSON.parse(JSON.stringify(s));
+        clone.plan = '__STRUCTURED__' + JSON.stringify({
+          legacy: s.plan && !s.plan.startsWith('__STRUCTURED__') ? s.plan : '',
+          templates: s.templates || [],
+          workouts: s.workouts || []
+        });
+        clone.attendance = (s.attendance || []).map(function(a) { return { date: a.date, parts: (a.muscles || []).join('、'), note: buildCombinedNote(a.status, a.comm, a.nextReminder) }; });
+        return clone;
+      });
+    }
+
+    function deserializeFromCloud(list) {
+      if (!Array.isArray(list)) return [];
+      return list.map(function(s) {
+        var templates = Array.isArray(s.templates) ? s.templates : [];
+        var workouts = Array.isArray(s.workouts) ? s.workouts : [];
+        var legacyPlan = s.plan || '';
+        if (typeof s.plan === 'string' && s.plan.startsWith('__STRUCTURED__')) {
+          try {
+            var p = JSON.parse(s.plan.replace('__STRUCTURED__', ''));
+            templates = p.templates || [];
+            workouts = p.workouts || [];
+            legacyPlan = p.legacy || '';
+          } catch (e) {}
+        }
+        var attendance = (s.attendance || []).map(function(a) {
+          var p = parseCombinedNote(a.note || '');
+          var mArr = Array.isArray(a.muscles) ? a.muscles : (a.parts ? String(a.parts).split('、').map(function(x) { return x.trim(); }).filter(Boolean) : []);
+          return { date: a.date, muscles: mArr, status: a.status !== undefined ? a.status : p.status, comm: a.comm !== undefined ? a.comm : p.comm, nextReminder: a.nextReminder !== undefined ? a.nextReminder : p.nextReminder, note: a.note || '' };
+        });
+        var merged = Object.assign({}, s, { plan: legacyPlan, templates: templates, workouts: workouts, attendance: attendance });
+        migrateTemplatesIfNeeded(merged);
+        return merged;
+      });
+    }
+
+    function pushToCloud(silent) {
+      var url = state.settings.gasUrl; if (!url) { if (!silent) showToast('請先綁定雲端網址'); return; }
+      if (!silent) document.getElementById('syncLogText').textContent = '正在推送資料至 Google 試算表...';
+      fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'syncAll', students: serializeForCloud() }) }).then(function() {
+        var nowStr = new Date().toLocaleString('zh-TW'); state.settings.lastSync = nowStr; saveState(false);
+        if (!silent) { document.getElementById('syncLogText').textContent = '✅ 推送完成（' + nowStr + '）'; showToast('已推送最新資料到 Google 試算表'); }
+      }).catch(function() { if (!silent) { document.getElementById('syncLogText').textContent = '❌ 推送失敗'; showToast('雲端推送失敗'); } });
+    }
+
+    function pullFromCloud() {
+      var url = state.settings.gasUrl; if (!url) { showToast('請先綁定雲端網址'); return; }
+      document.getElementById('syncLogText').textContent = '正在從 Google 試算表拉取資料...';
+      fetch(url + (url.indexOf('?') !== -1 ? '&' : '?') + 'action=getAll&t=' + Date.now()).then(function(res) { return res.json(); }).then(function(data) {
+        if (data && Array.isArray(data.students)) {
+          state.students = deserializeFromCloud(data.students); var nowStr = new Date().toLocaleString('zh-TW'); state.settings.lastSync = nowStr; saveState(false); renderAll();
+          document.getElementById('syncLogText').textContent = '✅ 拉取成功，共載入 ' + state.students.length + ' 位學員（' + nowStr + '）'; showToast('已從雲端同步最新資料');
+        } else document.getElementById('syncLogText').textContent = '⚠️ 試算表目前無資料或格式未初始化';
+      }).catch(function() { document.getElementById('syncLogText').textContent = '❌ 拉取失敗，請確認 Apps Script 已部署為「所有人」'; showToast('雲端拉取失敗'); });
+    }
+
+    document.addEventListener('click', function(e) {
+      var btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      var act = btn.getAttribute('data-action'), id = btn.getAttribute('data-id'), date = btn.getAttribute('data-date');
+      if (act === 'openCloud') openCloudModal();
+      else if (act === 'openSettings') openSettingsModal();
+      else if (act === 'openStudent') openStudentModal(id);
+      else if (act === 'deleteStudent') deleteStudent(id);
+      else if (act === 'openPlan') openPlanModal(id);
+      else if (act === 'openAtt') openAttendanceModal(id, date);
+      else if (act === 'openInbody') openInbodyModal(id);
+      else if (act === 'openTempAdd') openTempAddModal();
+      else if (act === 'closeModal') closeModal(btn.getAttribute('data-target'));
+      else if (act === 'toggleWd') btn.classList.toggle('btn-primary');
+      else if (act === 'saveStudent') saveStudent();
+      else if (act === 'confirmTempAdd') confirmTempAdd();
+      else if (act === 'calPrev') changeCalMonth(-1);
+      else if (act === 'calNext') changeCalMonth(1);
+      else if (act === 'selectDate') selectAttendanceDate(date);
+      else if (act === 'toggleMuscle') toggleMuscleChip(btn.getAttribute('data-muscle'));
+      else if (act === 'applyTplToAtt') applyTemplateToAttendance();
+      else if (act === 'saveAtt') saveAttendanceDay();
+      else if (act === 'removeAtt') removeAttendanceDay();
+      else if (act === 'prepareNewTpl') prepareNewTemplate();
+      else if (act === 'useTplForToday') loadTemplateIntoEditor(id, false);
+      else if (act === 'editTpl') loadTemplateIntoEditor(id, true);
+      else if (act === 'copyLineTpl') copyTemplateForLine(id);
+      else if (act === 'deleteTpl') deleteTemplate(id);
+      else if (act === 'loadTplIntoForm') loadTemplateIntoEditor(document.getElementById('planTplPicker').value, false);
+      else if (act === 'addExRow') addExerciseRow();
+      else if (act === 'removeExRow') btn.closest('.ex-row').remove();
+      else if (act === 'saveWk') saveWorkoutSession();
+      else if (act === 'saveAsTpl') saveAsTemplate();
+      else if (act === 'copyLineWk') copyWorkoutForLine(id);
+      else if (act === 'deleteWk') deleteWorkoutSession(id);
+      else if (act === 'setMetric') setChartMetric(btn.getAttribute('data-metric'));
+      else if (act === 'saveIb') saveInbodyRecord();
+      else if (act === 'deleteIb') deleteInbodyRecord(date);
+      else if (act === 'saveSettings') saveSettings();
+      else if (act === 'saveGasUrl') saveAndTestGasUrl();
+      else if (act === 'pushCloud') pushToCloud(false);
+      else if (act === 'pullCloud') pullFromCloud();
+    });
+
+    document.getElementById('searchInput').addEventListener('input', renderAll);
+    document.getElementById('filterSelect').addEventListener('change', renderAll);
+
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>
