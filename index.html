@@ -414,9 +414,9 @@
         <div class="form-group"><label class="form-label">Google Apps Script 網頁應用程式網址（/exec）</label><input type="text" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" /></div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
           <button type="button" class="btn-primary" data-action="saveGasUrl">測試並儲存連線</button>
-          <button type="button" class="btn-accent" data-action="pushCloud">⬆️ 立即推送到雲端</button>
-          <button type="button" class="btn-primary" data-action="pullCloud">⬇️ 立即從雲端拉取</button>
+          <button type="button" class="btn-accent" data-action="syncNow">🔄 立即同步</button>
         </div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">綁定後會自動同步：打開網頁、切回畫面、每 45 秒一次，存檔後也會自動上傳。兩台裝置改到同一位學員時，以最後修改的為準。</div>
         <div id="syncLogText" style="font-size:12px;color:var(--muted);">貼上 Google Apps Script 網址即可雙向同步</div>
       </div>
     </div>
@@ -429,7 +429,11 @@
     var MUSCLES = ['胸', '背', '臀腿', '肩', '二頭', '三頭', '核心', '有氧'];
     var WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
     var SLOT_ORDER = { '早': 1, '午': 2, '晚': 3, '': 4 };
-    var state = { settings: { planDays: 28, inbodyDays: 30, gasUrl: '', lastSync: '' }, students: [], tempToday: { date: '', items: [] } };
+    var state = { settings: { planDays: 28, inbodyDays: 30, gasUrl: '', lastSync: '' }, students: [], tombstones: {}, tempToday: { date: '', items: [] } };
+    // 同步用：knownSnap 記住每位學員上次存檔時的內容，用來判斷「這位學員有沒有被改過」
+    var knownSnap = {};
+    var syncBusy = false, syncAgain = false, syncAgainLoud = false, syncTimer = null, syncStatus = 'idle', syncOkTime = '';
+    var AUTO_SYNC_MS = 45000;
     var activeStudentId = null;
     var calYear = new Date().getFullYear();
     var calMonth = new Date().getMonth();
@@ -520,6 +524,7 @@
           var parsed = JSON.parse(raw);
           state.settings = Object.assign({ planDays: 28, inbodyDays: 30, gasUrl: '', lastSync: '' }, parsed.settings || {});
           state.students = Array.isArray(parsed.students) ? parsed.students : [];
+          state.tombstones = (parsed.tombstones && typeof parsed.tombstones === 'object') ? parsed.tombstones : {};
           var tt = parsed.tempToday || { date: getTodayStr(), items: [] };
           if (Array.isArray(tt.ids) && !Array.isArray(tt.items)) {
             tt.items = tt.ids.map(function(id) { return { id: id, slot: '' }; });
@@ -545,11 +550,37 @@
           }
         });
       });
+      rebuildSnaps();
+    }
+
+    var knownTs = {}; // 每位學員上次存檔時的 updatedAt，刪除時用來保證刪除標記比最後版本新
+    function studentSnap(s) { var c = Object.assign({}, s); delete c.updatedAt; delete c.deleted; return JSON.stringify(c); }
+    function rebuildSnaps() { knownSnap = {}; knownTs = {}; state.students.forEach(function(s) { knownSnap[s.id] = studentSnap(s); knownTs[s.id] = Number(s.updatedAt) || 0; }); }
+
+    // 存檔前比對每位學員：內容有變就蓋上最後修改時間；不見的學員記成「已刪除」
+    function stampChanges() {
+      var now = Date.now(), seen = {};
+      state.students.forEach(function(s) {
+        seen[s.id] = true;
+        var snap = studentSnap(s);
+        // 至少比原本的版本新 1，避免這台時鐘比較慢時，剛改的資料反而被當成舊的
+        if (knownSnap[s.id] !== snap) { s.updatedAt = Math.max(now, (Number(s.updatedAt) || 0) + 1); knownSnap[s.id] = snap; delete state.tombstones[s.id]; }
+        knownTs[s.id] = Number(s.updatedAt) || 0;
+      });
+      Object.keys(knownSnap).forEach(function(id) {
+        if (!seen[id]) { state.tombstones[id] = Math.max(now, (knownTs[id] || 0) + 1); delete knownSnap[id]; delete knownTs[id]; }
+      });
+    }
+
+    function persistLocal() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch (e) { showToast('⚠️ 本機儲存失敗，請先別關閉網頁並同步到雲端'); }
     }
 
     function saveState(autoPush) {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-      if (autoPush && state.settings.gasUrl) pushToCloud(true);
+      stampChanges();
+      persistLocal();
+      if (autoPush && state.settings.gasUrl) scheduleSync(1500);
     }
 
     function getNextBooking(s) {
@@ -683,9 +714,7 @@
     function renderAll() {
       var todayStr = getTodayStr();
       document.getElementById('todayDateText').textContent = formatChineseDate(todayStr);
-      var cBtn = document.getElementById('cloudStatusBtn'), cTxt = document.getElementById('cloudStatusText');
-      if (state.settings.gasUrl) { cBtn.classList.add('connected'); cTxt.textContent = '雲端同步（已綁定雲端）'; }
-      else { cBtn.classList.remove('connected'); cTxt.textContent = '雲端同步（尚未綁定）'; }
+      updateSyncPill();
       document.getElementById('globalCycleLabel').textContent = '預設週期：換課表 ' + state.settings.planDays + ' 天 / InBody ' + state.settings.inbodyDays + ' 天';
 
       var todayEntries = getDateScheduleEntries(todayStr);
@@ -845,7 +874,11 @@
         lastPlanDate: document.getElementById('stLastPlanDate').value || getTodayStr(),
         startDate: document.getElementById('stStartDate').value || getTodayStr()
       };
-      if (id) { var idx = state.students.findIndex(function(x) { return x.id === id; }); if (idx !== -1) state.students[idx] = Object.assign(state.students[idx], payload); }
+      if (id) {
+        var idx = state.students.findIndex(function(x) { return x.id === id; });
+        if (idx === -1) { closeModal('studentModal'); renderAll(); showToast('⚠️ 這位學員已在另一台裝置被刪除，這次修改沒有儲存'); return; }
+        state.students[idx] = Object.assign(state.students[idx], payload);
+      }
       else state.students.push(Object.assign({ id: 'st_' + Date.now(), plan: '', bookedDates: [], templates: [], workouts: [], attendance: [], inbody: [] }, payload));
       saveState(true); closeModal('studentModal'); renderAll(); showToast('已儲存學員資料');
     }
@@ -1210,21 +1243,30 @@
     function saveSettings() { state.settings.planDays = Number(document.getElementById('setPlanDays').value) || 28; state.settings.inbodyDays = Number(document.getElementById('setInbodyDays').value) || 30; saveState(false); closeModal('settingsModal'); renderAll(); showToast('已更新全域提醒週期'); }
 
     function openCloudModal() { document.getElementById('gasUrlInput').value = state.settings.gasUrl || ''; document.getElementById('syncLogText').textContent = state.settings.lastSync ? '上次同步時間：' + state.settings.lastSync : '貼上 Google Apps Script 部署網址後即可雙向同步'; openModal('cloudModal'); }
-    function saveAndTestGasUrl() { var url = document.getElementById('gasUrlInput').value.trim(); if (!url || !url.startsWith('https://script.google.com/')) { showToast('請輸入正確的 script.google.com 網址'); return; } state.settings.gasUrl = url; saveState(false); renderAll(); document.getElementById('syncLogText').textContent = '已儲存雲端網址，正在測試連線...'; pullFromCloud(); }
+    function saveAndTestGasUrl() { var url = document.getElementById('gasUrlInput').value.trim(); if (!url || !url.startsWith('https://script.google.com/')) { showToast('請輸入正確的 script.google.com 網址'); return; } state.settings.gasUrl = url; saveState(false); renderAll(); document.getElementById('syncLogText').textContent = '已儲存雲端網址，正在測試連線...'; syncNow(false); }
 
     function serializeForCloud() {
-      return state.students.map(function(s) {
+      var rows = state.students.map(function(s) {
         var clone = JSON.parse(JSON.stringify(s));
+        clone.updatedAt = Number(s.updatedAt) || 0;
         clone.plan = '__STRUCTURED__' + JSON.stringify({
           legacy: s.plan && !s.plan.startsWith('__STRUCTURED__') ? s.plan : '',
           defaultSlot: s.defaultSlot || '',
           bookedDates: s.bookedDates || [],
           templates: s.templates || [],
-          workouts: s.workouts || []
+          workouts: s.workouts || [],
+          updatedAt: clone.updatedAt
         });
         clone.attendance = (s.attendance || []).map(function(a) { return { date: a.date, parts: (a.muscles || []).join('、'), note: buildCombinedNote(a.status, a.comm, a.nextReminder) }; });
+        delete clone.templates; delete clone.workouts; delete clone.bookedDates; // 已經放在 plan 裡，不重複存
         return clone;
       });
+      // 已刪除的學員也要上傳一筆「已刪除」標記，另一台同步時才知道要刪，不會把他加回來
+      Object.keys(state.tombstones || {}).forEach(function(id) {
+        var ts = Number(state.tombstones[id]) || 0;
+        rows.push({ id: id, name: '（已刪除）', deleted: true, updatedAt: ts, weekdays: [], bookedDates: [], attendance: [], inbody: [], templates: [], workouts: [], plan: '__STRUCTURED__' + JSON.stringify({ deleted: true, updatedAt: ts }) });
+      });
+      return rows;
     }
 
     function deserializeFromCloud(list) {
@@ -1235,9 +1277,12 @@
         var bookedDates = normalizeBookings(s.bookedDates, s.defaultSlot || '');
         var defaultSlot = s.defaultSlot || '';
         var legacyPlan = s.plan || '';
+        var updatedAt = Number(s.updatedAt) || 0, deleted = s.deleted === true || s.deleted === 'true';
         if (typeof s.plan === 'string' && s.plan.startsWith('__STRUCTURED__')) {
           try {
             var p = JSON.parse(s.plan.replace('__STRUCTURED__', ''));
+            if (p.updatedAt) updatedAt = Number(p.updatedAt) || updatedAt;
+            if (p.deleted) deleted = true;
             templates = p.templates || [];
             workouts = p.workouts || [];
             if (p.defaultSlot !== undefined) defaultSlot = p.defaultSlot;
@@ -1251,31 +1296,138 @@
           var mArr = Array.isArray(a.muscles) ? a.muscles : (a.parts ? String(a.parts).split('、').map(function(x) { return x.trim(); }).filter(Boolean) : []);
           return { date: a.date, muscles: mArr, status: a.status !== undefined ? a.status : p.status, comm: a.comm !== undefined ? a.comm : p.comm, nextReminder: a.nextReminder !== undefined ? a.nextReminder : p.nextReminder, note: a.note || '' };
         });
-        var merged = Object.assign({}, s, { plan: legacyPlan, defaultSlot: defaultSlot, bookedDates: bookedDates, templates: templates, workouts: workouts, attendance: attendance });
+        var merged = Object.assign({}, s, { plan: legacyPlan, defaultSlot: defaultSlot, bookedDates: bookedDates, templates: templates, workouts: workouts, attendance: attendance, updatedAt: updatedAt });
+        delete merged.deleted;
+        if (!Array.isArray(merged.weekdays)) merged.weekdays = [];
+        if (!Array.isArray(merged.inbody)) merged.inbody = [];
         migrateTemplatesIfNeeded(merged);
-        return merged;
+        return { student: merged, deleted: deleted, updatedAt: updatedAt };
       });
     }
 
-    function pushToCloud(silent) {
-      var url = state.settings.gasUrl; if (!url) { if (!silent) showToast('請先綁定雲端網址'); return; }
-      if (!silent) document.getElementById('syncLogText').textContent = '正在推送資料至 Google 試算表...';
-      fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'syncAll', students: serializeForCloud() }) }).then(function() {
-        var nowStr = new Date().toLocaleString('zh-TW'); state.settings.lastSync = nowStr; saveState(false);
-        if (!silent) { document.getElementById('syncLogText').textContent = '✅ 推送完成（' + nowStr + '）'; showToast('已推送最新資料到 Google 試算表'); }
-      }).catch(function() { if (!silent) { document.getElementById('syncLogText').textContent = '❌ 推送失敗'; showToast('雲端推送失敗'); } });
+    // 把雲端資料逐筆合併進本機：同一位學員以「最後修改時間」較新的為準。
+    // 雲端是空的或少了某些學員時，本機的資料一律保留（之後再推上去），絕不清空本機。
+    function mergeRemote(rows) {
+      var byId = {}, order = [], tomb = Object.assign({}, state.tombstones || {}), seen = {};
+      var changed = false, needPush = false;
+      state.students.forEach(function(s) { byId[s.id] = s; order.push(s.id); });
+      deserializeFromCloud(rows).forEach(function(r) {
+        var id = r.student && r.student.id;
+        if (!id || seen[id]) return;
+        seen[id] = true;
+        var rTs = r.updatedAt, local = byId[id], hasTomb = Object.prototype.hasOwnProperty.call(tomb, id);
+        var lTs = local ? (Number(local.updatedAt) || 0) : (hasTomb ? (Number(tomb[id]) || 0) : 0);
+        var takeRemote;
+        if (!local && !hasTomb) takeRemote = true;
+        else if (rTs > lTs) takeRemote = true;
+        else if (rTs < lTs) { takeRemote = false; needPush = true; }
+        else takeRemote = (rTs === 0 && !!local && !r.deleted); // 兩邊都是還沒有時間戳的舊資料：沿用以往「以雲端為準」
+        if (!takeRemote) return;
+        if (r.deleted) {
+          if (local) { delete byId[id]; changed = true; }
+          tomb[id] = rTs;
+        } else {
+          delete tomb[id];
+          if (!local) { order.push(id); changed = true; }
+          else if (studentSnap(local) !== studentSnap(r.student)) changed = true;
+          byId[id] = r.student;
+        }
+      });
+      order.forEach(function(id) { if (byId[id] && !seen[id]) needPush = true; });
+      Object.keys(tomb).forEach(function(id) { if (!seen[id]) needPush = true; });
+      state.students = order.filter(function(id) { return byId[id]; }).map(function(id) { return byId[id]; });
+      state.tombstones = tomb;
+      rebuildSnaps();
+      persistLocal();
+      // 正在開著的學員視窗，該學員剛被別台刪掉：關掉視窗並提示，避免使用者繼續輸入卻存不進去
+      if (activeStudentId && !byId[activeStudentId]) {
+        var studentModals = ['studentModal', 'bookingModal', 'attendanceModal', 'planModal', 'inbodyModal'];
+        var wasOpen = studentModals.some(function(m) { var el = document.getElementById(m); return el && el.classList.contains('open'); });
+        studentModals.forEach(closeModal);
+        activeStudentId = null;
+        if (wasOpen) showToast('⚠️ 這位學員已在另一台裝置被刪除，視窗已關閉');
+      }
+      return { changed: changed, needPush: needPush };
     }
 
-    function pullFromCloud() {
-      var url = state.settings.gasUrl; if (!url) { showToast('請先綁定雲端網址'); return; }
-      document.getElementById('syncLogText').textContent = '正在從 Google 試算表拉取資料...';
-      fetch(url + (url.indexOf('?') !== -1 ? '&' : '?') + 'action=getAll&t=' + Date.now()).then(function(res) { return res.json(); }).then(function(data) {
-        if (data && Array.isArray(data.students)) {
-          state.students = deserializeFromCloud(data.students); var nowStr = new Date().toLocaleString('zh-TW'); state.settings.lastSync = nowStr; saveState(false); renderAll();
-          document.getElementById('syncLogText').textContent = '✅ 拉取成功，共載入 ' + state.students.length + ' 位學員（' + nowStr + '）'; showToast('已從雲端同步最新資料');
-        } else document.getElementById('syncLogText').textContent = '⚠️ 試算表目前無資料或格式未初始化';
-      }).catch(function() { document.getElementById('syncLogText').textContent = '❌ 拉取失敗，請確認 Apps Script 已部署為「所有人」'; showToast('雲端拉取失敗'); });
+    function fetchRemoteRows(url) {
+      return fetch(url + (url.indexOf('?') !== -1 ? '&' : '?') + 'action=getAll&t=' + Date.now())
+        .then(function(res) { return res.text(); })
+        .then(function(text) {
+          var data; try { data = JSON.parse(text); } catch (e) { throw new Error('雲端回應不是預期的格式，可能是 Apps Script 暫時出錯，或網址不是 /exec 結尾，稍後會自動重試'); }
+          if (data && data.ok === false) throw new Error(data.error || '雲端回報錯誤');
+          // 新版 Code.gs 一定會回 ok:true；沒有的話就是舊版，先停下來，不要往舊的試算表上傳
+          if (!data || data.ok !== true) throw new Error('雲端的 Apps Script 是舊版，請換成新的 Code.gs 並重新部署（版本選「新版本」）');
+          return Array.isArray(data.students) ? data.students : [];
+        });
     }
+
+    function pushRows(url) {
+      return fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'syncAll', students: serializeForCloud() }) })
+        .then(function(res) { return res.text(); })
+        .then(function(text) {
+          var d; try { d = JSON.parse(text); } catch (e) { throw new Error('雲端回應不是預期的格式，可能是 Apps Script 暫時出錯，稍後會自動重試'); }
+          if (!d || typeof d !== 'object' || d.ok === undefined) throw new Error('雲端的 Apps Script 是舊版，請換成新的 Code.gs 並重新部署（版本選「新版本」）');
+          if (d.ok === false) throw new Error(d.error || '雲端回報寫入失敗');
+          return d;
+        });
+    }
+
+    function updateSyncPill() {
+      var cBtn = document.getElementById('cloudStatusBtn'), cTxt = document.getElementById('cloudStatusText');
+      if (!cBtn || !cTxt) return;
+      if (!state.settings.gasUrl) { cBtn.classList.remove('connected'); cTxt.textContent = '雲端同步（尚未綁定）'; return; }
+      cBtn.classList.add('connected');
+      if (syncStatus === 'syncing') cTxt.textContent = '雲端同步（同步中…）';
+      else if (syncStatus === 'error') cTxt.textContent = '雲端同步（失敗，稍後自動重試）';
+      else if (syncStatus === 'ok') cTxt.textContent = '雲端同步（已同步 ' + syncOkTime + '）';
+      else cTxt.textContent = '雲端同步（已綁定雲端）';
+    }
+
+    function scheduleSync(delay) {
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(function() { syncTimer = null; syncNow(true); }, delay === undefined ? 1500 : delay);
+    }
+
+    // 同步流程：先拉 → 逐筆合併 → 本機有比雲端新的才推。拉失敗就不推，避免拿舊資料蓋掉雲端。
+    function syncNow(silent) {
+      var url = state.settings.gasUrl;
+      if (!url) { if (!silent) showToast('請先綁定雲端網址'); return Promise.resolve(); }
+      if (syncBusy) {
+        syncAgain = true;
+        if (!silent) { syncAgainLoud = true; document.getElementById('syncLogText').textContent = '背景同步進行中，完成後會再同步一次...'; }
+        return Promise.resolve();
+      }
+      syncBusy = true; syncStatus = 'syncing'; updateSyncPill();
+      var logEl = document.getElementById('syncLogText');
+      if (!silent) logEl.textContent = '正在與 Google 試算表同步...';
+      return fetchRemoteRows(url).then(function(rows) {
+        var res = mergeRemote(rows);
+        if (res.changed) renderAll();
+        return res.needPush ? pushRows(url).then(function() { return res; }) : res;
+      }).then(function(res) {
+        var now = new Date();
+        syncStatus = 'ok'; syncOkTime = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        state.settings.lastSync = now.toLocaleString('zh-TW'); persistLocal();
+        if (!silent) { logEl.textContent = '✅ 同步完成，共 ' + state.students.length + ' 位學員（' + state.settings.lastSync + '）'; showToast(res.needPush ? '已同步並上傳本機較新的資料' : '已同步，雲端與本機一致'); }
+      }).catch(function(err) {
+        syncStatus = 'error';
+        if (!silent) {
+          var isNetwork = !err || err.name === 'TypeError';
+          logEl.textContent = '❌ 同步失敗：' + (isNetwork ? '連不上雲端，請確認網址正確、Apps Script 已部署且存取權設為「所有人」' : err.message);
+          showToast('雲端同步失敗');
+        }
+      }).then(function() {
+        syncBusy = false; updateSyncPill();
+        if (syncAgain) {
+          syncAgain = false;
+          if (syncAgainLoud) { syncAgainLoud = false; clearTimeout(syncTimer); syncTimer = null; syncNow(false); }
+          else scheduleSync(300);
+        }
+      });
+    }
+
+    function autoSyncTick() { if (state.settings.gasUrl && document.visibilityState === 'visible') syncNow(true); }
 
     document.addEventListener('click', function(e) {
       var btn = e.target.closest('[data-action]');
@@ -1346,8 +1498,7 @@
       else if (act === 'deleteIb') deleteInbodyRecord(date);
       else if (act === 'saveSettings') saveSettings();
       else if (act === 'saveGasUrl') saveAndTestGasUrl();
-      else if (act === 'pushCloud') pushToCloud(false);
-      else if (act === 'pullCloud') pullFromCloud();
+      else if (act === 'syncNow' || act === 'pushCloud' || act === 'pullCloud') syncNow(false);
     });
 
     document.getElementById('searchInput').addEventListener('input', renderAll);
@@ -1355,6 +1506,15 @@
 
     loadState();
     renderAll();
+
+    // 自動同步：打開網頁時、切回畫面時、網路恢復時、畫面開著每 45 秒
+    autoSyncTick();
+    document.addEventListener('visibilitychange', function() {
+      if (document.visibilityState === 'visible') autoSyncTick();
+      else if (syncTimer && state.settings.gasUrl) { clearTimeout(syncTimer); syncTimer = null; syncNow(true); } // 切到背景前，把還沒上傳的修改先送出
+    });
+    window.addEventListener('online', autoSyncTick);
+    setInterval(autoSyncTick, AUTO_SYNC_MS);
   </script>
 </body>
 </html>
