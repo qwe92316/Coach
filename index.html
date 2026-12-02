@@ -198,9 +198,9 @@
         </div>
       </div>
       <nav class="nav-tabs" role="tablist">
-        <button type="button" class="nav-tab active" data-action="switchTab" data-tab="schedule">📅 今日與本週 <span class="tab-badge" id="tabTodayCount">0</span></button>
-        <button type="button" class="nav-tab" data-action="switchTab" data-tab="students">👥 學員列表 <span class="tab-badge" id="tabStudentCount">0</span></button>
-        <button type="button" class="nav-tab" data-action="switchTab" data-tab="reminders">🔔 提醒 <span class="tab-badge" id="tabDueCount">0</span></button>
+        <button type="button" class="nav-tab active" data-action="switchTab" data-tab="schedule">&#128197; 今日與本週 <span class="tab-badge" id="tabTodayCount">0</span></button>
+        <button type="button" class="nav-tab" data-action="switchTab" data-tab="students">&#128101; 學員列表 <span class="tab-badge" id="tabStudentCount">0</span></button>
+        <button type="button" class="nav-tab" data-action="switchTab" data-tab="reminders">&#128276; 提醒 <span class="tab-badge" id="tabDueCount">0</span></button>
       </nav>
     </div>
   </header>
@@ -210,26 +210,26 @@
       <div class="kpi-strip">
         <div class="kpi-mini" data-action="wcalToday">
           <div><div class="kpi-mini-label">今日待上課</div><div class="kpi-mini-val" style="color:var(--primary);" id="kpiToday">0 位</div></div>
-          <span style="font-size:18px;">🏋️</span>
+          <span style="font-size:18px;">&#127947;&#65039;</span>
         </div>
         <div class="kpi-mini" data-action="switchTab" data-tab="students">
           <div><div class="kpi-mini-label">本週總排課</div><div class="kpi-mini-val" id="kpiWeekTotal">0 堂</div></div>
-          <span style="font-size:18px;">📆</span>
+          <span style="font-size:18px;">&#128198;</span>
         </div>
         <div class="kpi-mini" data-action="switchTab" data-tab="reminders">
           <div><div class="kpi-mini-label">到期／7日內提醒</div><div class="kpi-mini-val" style="color:var(--danger);" id="kpiDueTotal">0 項</div></div>
-          <span style="font-size:18px;">🔔</span>
+          <span style="font-size:18px;">&#128276;</span>
         </div>
       </div>
 
       <div class="panel">
         <div class="cal-nav">
-          <button type="button" class="btn-sm" data-action="wcalPrev">◀ 上週</button>
+          <button type="button" class="btn-sm" data-action="wcalPrev">&#9664; 上週</button>
           <div style="display:flex;align-items:center;gap:6px;">
             <strong id="wcalRangeLabel" style="font-size:14px;">載入中...</strong>
             <button type="button" class="btn-sm" data-action="wcalToday">回今天</button>
           </div>
-          <button type="button" class="btn-sm" data-action="wcalNext">下週 ▶</button>
+          <button type="button" class="btn-sm" data-action="wcalNext">下週 &#9654;</button>
         </div>
         <div class="week-strip" id="weekStripGrid"></div>
       </div>
@@ -239,7 +239,7 @@
 
     <section class="tab-view" id="view-students">
       <div class="search-bar-wrap">
-        <input type="text" id="searchInput" placeholder="🔍 搜尋學員姓名、訓練項目、近況或備註..." />
+        <input type="text" id="searchInput" placeholder="搜尋學員姓名、訓練項目、近況或備註..." />
         <div class="filter-pills" id="filterPills">
           <button type="button" class="filter-pill active" data-action="setFilter" data-filter="all">全部學員</button>
           <button type="button" class="filter-pill" data-action="setFilter" data-filter="today">今日上課</button>
@@ -253,7 +253,7 @@
       <div class="panel">
         <div class="panel-row">
           <div>
-            <strong style="font-size:15px;">🔔 7 日內即將到期 ＆ 已到期提醒</strong>
+            <strong style="font-size:15px;">&#128276; 7 日內即將到期 ＆ 已到期提醒</strong>
             <div style="font-size:12px;color:var(--muted);">提前 7 天預告換課表與 InBody 提醒日，方便提前安排預約</div>
           </div>
           <span class="tag tag-red" id="dueCountBadge">0 項</span>
@@ -264,7 +264,7 @@
       <div class="panel">
         <div class="panel-row" style="margin-bottom:8px;">
           <div>
-            <strong style="font-size:15px;">📅 學員換課表 ＆ InBody 提醒日設定總覽</strong>
+            <strong style="font-size:15px;">&#128197; 學員換課表 ＆ InBody 提醒日設定總覽</strong>
             <div style="font-size:12px;color:var(--muted);">直接設定明確提醒日期，系統會自動計算距離上次已過幾週</div>
           </div>
         </div>
@@ -275,7 +275,7 @@
 
   <div class="modal-backdrop" id="studentModal">
     <div class="modal" style="max-width:540px;">
-      <div class="modal-head"><h2 id="studentModalTitle">新增學員</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="studentModal">✕</button></div>
+      <div class="modal-head"><h2 id="studentModalTitle">新增學員</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="studentModal">&#10005;</button></div>
       <div class="modal-body">
         <input type="hidden" id="editStudentId" />
         <div class="grid-2">
@@ -284,9 +284,9 @@
             <label class="form-label">預設上課時段</label>
             <select id="stDefaultSlot">
               <option value="">不指定時段</option>
-              <option value="早">🌅 早</option>
-              <option value="午">☀️ 午</option>
-              <option value="晚">🌙 晚</option>
+              <option value="早">早</option>
+              <option value="午">午</option>
+              <option value="晚">晚</option>
             </select>
           </div>
         </div>
@@ -306,7 +306,7 @@
 
   <div class="modal-backdrop" id="editDayPlanModal">
     <div class="modal" style="max-width:460px;">
-      <div class="modal-head"><h2 id="editDayPlanTitle">✏️ 編輯當日訓練項目</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="editDayPlanModal">✕</button></div>
+      <div class="modal-head"><h2 id="editDayPlanTitle">編輯當日訓練項目</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="editDayPlanModal">&#10005;</button></div>
       <div class="modal-body">
         <input type="hidden" id="edpStudentId" />
         <input type="hidden" id="edpDate" />
@@ -315,9 +315,9 @@
           <label class="form-label">上課時段</label>
           <select id="edpSlotSelect">
             <option value="">不指定時段</option>
-            <option value="早">🌅 早</option>
-            <option value="午">☀️ 午</option>
-            <option value="晚">🌙 晚</option>
+            <option value="早">早</option>
+            <option value="午">午</option>
+            <option value="晚">晚</option>
           </select>
         </div>
         <div class="form-group">
@@ -335,17 +335,17 @@
       </div>
       <div class="modal-foot">
         <button type="button" data-action="closeModal" data-target="editDayPlanModal">取消</button>
-        <button type="button" class="btn-primary" data-action="saveDayPlanEdit">✓ 儲存項目</button>
+        <button type="button" class="btn-primary" data-action="saveDayPlanEdit">&#10003; 儲存項目</button>
       </div>
     </div>
   </div>
 
   <div class="modal-backdrop" id="quickStatusModal">
     <div class="modal" style="max-width:500px;">
-      <div class="modal-head"><h2 id="quickStatusTitle">💬 更新學員近況（非上課日）</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="quickStatusModal">✕</button></div>
+      <div class="modal-head"><h2 id="quickStatusTitle">更新學員近況（非上課日）</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="quickStatusModal">&#10005;</button></div>
       <div class="modal-body">
         <div style="font-size:12px;color:var(--amber-text);background:var(--amber-bg);border:1px solid var(--amber-border);padding:8px 10px;border-radius:9px;margin-bottom:12px;">
-          💡 此紀錄會同步寫入學員歷史紀錄，<strong>不會增加上課堂數</strong>；若指定提醒日期，時間到會自動跳出提醒。
+          此紀錄會同步寫入學員歷史紀錄，<strong>不會增加上課堂數</strong>；若指定提醒日期，時間到會自動跳出提醒。
         </div>
         <div class="form-group">
           <label class="form-label">紀錄日期</label>
@@ -360,12 +360,12 @@
           <textarea id="qsNote" placeholder="例如：昨晚沒睡好、自主有氧慢跑 4K、左肩前側微痠..."></textarea>
         </div>
         <div class="form-group">
-          <label class="form-label">🔔 下次上課提醒（選填）</label>
+          <label class="form-label">下次上課提醒（選填）</label>
           <input type="text" id="qsNextReminder" placeholder="例如：上課前先確認肩關節活動度" />
         </div>
         <div class="form-group">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:6px;">
-            <label class="form-label" style="margin-bottom:0;">📅 選擇哪一天要提醒</label>
+            <label class="form-label" style="margin-bottom:0;">選擇哪一天要提醒</label>
             <button type="button" class="btn-sm" id="qsFillNextBookBtn" style="display:none;padding:3px 8px;font-size:11px;" data-action="fillNextBookToQs">帶入下次預約日</button>
           </div>
           <input type="date" id="qsReminderDate" />
@@ -373,17 +373,17 @@
       </div>
       <div class="modal-foot">
         <button type="button" data-action="closeModal" data-target="quickStatusModal">取消</button>
-        <button type="button" class="btn-amber" data-action="saveQuickStatus">✓ 儲存近況更新</button>
+        <button type="button" class="btn-amber" data-action="saveQuickStatus">&#10003; 儲存近況更新</button>
       </div>
     </div>
   </div>
 
   <div class="modal-backdrop" id="bookingModal">
     <div class="modal" style="max-width:490px;">
-      <div class="modal-head"><h2 id="bookingModalTitle">📅 預約下次上課</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="bookingModal">✕</button></div>
+      <div class="modal-head"><h2 id="bookingModalTitle">預約下次上課</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="bookingModal">&#10005;</button></div>
       <div class="modal-body">
         <div id="bookingEditBanner" style="display:none;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;padding:7px 10px;border-radius:9px;font-size:12.5px;font-weight:700;margin-bottom:10px;">
-          ✏️ 正在編輯既有預約（修改後請按下方儲存）
+          正在編輯既有預約（修改後請按下方儲存）
         </div>
         <div class="form-group">
           <label class="form-label">1. 選擇日期與時段</label>
@@ -391,9 +391,9 @@
             <input type="date" id="bookDateInput" style="flex:1;min-width:140px;" />
             <select id="bookSlotInput" style="width:105px;">
               <option value="">不限時段</option>
-              <option value="早">🌅 早</option>
-              <option value="午">☀️ 午</option>
-              <option value="晚">🌙 晚</option>
+              <option value="早">早</option>
+              <option value="午">午</option>
+              <option value="晚">晚</option>
             </select>
           </div>
         </div>
@@ -419,18 +419,18 @@
   <div class="modal-backdrop" id="attendanceModal">
     <div class="modal" style="max-width:620px;">
       <div class="modal-head">
-        <h2 id="attModalTitle">✓ 上課打卡與當次筆記</h2>
+        <h2 id="attModalTitle">上課打卡與當次筆記</h2>
         <div style="display:flex;gap:6px;align-items:center;">
-          <button type="button" class="btn-sm" data-action="jumpToHistory">📜 看歷史紀錄</button>
-          <button type="button" class="btn-sm" data-action="closeModal" data-target="attendanceModal">✕</button>
+          <button type="button" class="btn-sm" data-action="jumpToHistory">看歷史紀錄</button>
+          <button type="button" class="btn-sm" data-action="closeModal" data-target="attendanceModal">&#10005;</button>
         </div>
       </div>
       <div class="modal-body">
         <div id="pinnedNextReminderBox" style="display:none;margin-bottom:12px;"></div>
         <div class="panel" id="attEditorPanel" style="background:#f0fdfa;border-color:#99f6e4;margin-bottom:0;">
           <div class="mode-switch">
-            <button type="button" class="mode-btn active att-mode" id="modeAttBtn" data-action="setAttMode" data-mode="class">🏋️ 實際上課打卡</button>
-            <button type="button" class="mode-btn status-mode" id="modeStatusBtn" data-action="setAttMode" data-mode="status">📝 非上課日－僅記狀況</button>
+            <button type="button" class="mode-btn active att-mode" id="modeAttBtn" data-action="setAttMode" data-mode="class">實際上課打卡</button>
+            <button type="button" class="mode-btn status-mode" id="modeStatusBtn" data-action="setAttMode" data-mode="status">非上課日－僅記狀況</button>
           </div>
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
             <div style="display:flex;align-items:center;gap:8px;">
@@ -441,10 +441,10 @@
           </div>
           <div id="classOnlyFields">
             <div class="form-group" style="background:#fff;border:1px solid #99f6e4;border-radius:10px;padding:9px 11px;">
-              <label class="form-label" style="color:var(--primary);">📋 快速帶入該學員固定課表</label>
+              <label class="form-label" style="color:var(--primary);">快速帶入該學員固定課表</label>
               <div style="display:flex;gap:6px;">
                 <select id="attTemplateSelect"></select>
-                <button type="button" class="btn-accent btn-sm" style="white-space:nowrap;" data-action="applyTplToAtt">⚡ 帶入微調</button>
+                <button type="button" class="btn-accent btn-sm" style="white-space:nowrap;" data-action="applyTplToAtt">帶入微調</button>
               </div>
             </div>
             <div class="form-group"><label class="form-label">當次訓練部位（可複選）</label><div class="chip-grid" id="muscleChips"></div></div>
@@ -453,17 +453,17 @@
             <label class="form-label">近況標籤（可複選）</label>
             <div class="status-chip-grid" id="attStatusTagChips"></div>
           </div>
-          <div class="form-group"><label class="form-label" id="attStatusLabel">💪 本次訓練狀況 / 執行課表內容</label><textarea id="attStatusInput" style="min-height:95px;" placeholder="記錄當天訓練動作、組數與表現"></textarea></div>
-          <div class="form-group"><label class="form-label">💬 溝通內容 / 教練回應</label><textarea id="attCommInput" placeholder="記錄與學員溝通的重點、給予的調整建議"></textarea></div>
+          <div class="form-group"><label class="form-label" id="attStatusLabel">本次訓練狀況 / 執行課表內容</label><textarea id="attStatusInput" style="min-height:95px;" placeholder="記錄當天訓練動作、組數與表現"></textarea></div>
+          <div class="form-group"><label class="form-label">溝通內容 / 教練回應</label><textarea id="attCommInput" placeholder="記錄與學員溝通的重點、給予的調整建議"></textarea></div>
           <div class="grid-2">
             <div class="form-group">
-              <label class="form-label">🔔 下次上課提醒 / 待確認事項</label>
+              <label class="form-label">下次上課提醒 / 待確認事項</label>
               <textarea id="attNextInput" placeholder="例如：下次上課前先問手臂恢復狀況"></textarea>
-              <label class="form-label" style="margin-top:6px;">📅 選擇哪一天要提醒（選填）</label>
+              <label class="form-label" style="margin-top:6px;">選擇哪一天要提醒（選填）</label>
               <input type="date" id="attReminderDate" />
             </div>
             <div class="form-group">
-              <label class="form-label">📅 順便預約下次上課（選填）</label>
+              <label class="form-label">順便預約下次上課（選填）</label>
               <div style="display:flex;gap:6px;">
                 <input type="date" id="attNextBookDate" style="flex:1;" />
                 <select id="attNextBookSlot" style="width:90px;">
@@ -478,7 +478,7 @@
               <input type="text" id="attNextBookPlan" placeholder="點選部位複選，或直接輸入..." style="margin-top:6px;" />
             </div>
           </div>
-          <button type="button" class="btn-primary" id="saveAttSubmitBtn" style="width:100%;justify-content:center;padding:11px;" data-action="saveAtt">✓ 儲存上課打卡與筆記</button>
+          <button type="button" class="btn-primary" id="saveAttSubmitBtn" style="width:100%;justify-content:center;padding:11px;" data-action="saveAtt">&#10003; 儲存上課打卡與筆記</button>
         </div>
       </div>
     </div>
@@ -487,23 +487,23 @@
   <div class="modal-backdrop" id="historyModal">
     <div class="modal">
       <div class="modal-head">
-        <h2 id="historyModalTitle">📜 歷史訓練紀錄與出勤月曆</h2>
+        <h2 id="historyModalTitle">歷史訓練紀錄與出勤月曆</h2>
         <div style="display:flex;gap:6px;align-items:center;">
           <button type="button" class="btn-primary btn-sm" data-action="jumpToAtt">+ 新增打卡</button>
-          <button type="button" class="btn-sm" data-action="closeModal" data-target="historyModal">✕</button>
+          <button type="button" class="btn-sm" data-action="closeModal" data-target="historyModal">&#10005;</button>
         </div>
       </div>
       <div class="modal-body">
         <div id="histStatsBar" style="background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:13px;"></div>
         <div class="panel" style="padding:12px;">
-          <div class="cal-nav"><button type="button" class="btn-sm" data-action="calPrev">◀ 上個月</button><strong id="calMonthLabel">2026年12月</strong><button type="button" class="btn-sm" data-action="calNext">下個月 ▶</button></div>
+          <div class="cal-nav"><button type="button" class="btn-sm" data-action="calPrev">&#9664; 上個月</button><strong id="calMonthLabel">2026年12月</strong><button type="button" class="btn-sm" data-action="calNext">下個月 &#9654;</button></div>
           <div style="display:flex;gap:10px;justify-content:flex-end;font-size:11px;color:var(--muted);margin-bottom:6px;">
-            <span>🟢 實際上課打卡</span>
-            <span>🟠 非上課日近況</span>
+            <span>&#9679; 綠底：實際上課打卡</span>
+            <span>&#9679; 黃底：非上課日近況</span>
           </div>
           <div class="cal-grid" id="calGrid"></div>
         </div>
-        <div style="font-weight:800;font-size:15px;margin:14px 0 8px;">📋 歷史訓練與近況時間軸（點日期或「編輯」可補改）</div>
+        <div style="font-weight:800;font-size:15px;margin:14px 0 8px;">歷史訓練與近況時間軸（點日期或「編輯」可補改）</div>
         <div id="attHistoryTimeline"></div>
       </div>
     </div>
@@ -511,10 +511,10 @@
 
   <div class="modal-backdrop" id="planModal">
     <div class="modal">
-      <div class="modal-head"><h2 id="planModalTitle">專屬課表與固定週期模板</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="planModal">✕</button></div>
+      <div class="modal-head"><h2 id="planModalTitle">專屬課表與固定週期模板</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="planModal">&#10005;</button></div>
       <div class="modal-body">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
-          <div style="font-weight:800;font-size:15px;color:#0369a1;">📌 固定週期課表模板</div>
+          <div style="font-weight:800;font-size:15px;color:#0369a1;">固定週期課表模板</div>
           <button type="button" class="btn-sm btn-accent" data-action="prepareNewTpl">+ 新增固定模板</button>
         </div>
         <div id="templateListContainer" style="margin-bottom:16px;"></div>
@@ -522,7 +522,7 @@
         <div class="panel" style="background:#f8fafc;border-color:#cbd5e1;" id="workoutEditorPanel">
           <input type="hidden" id="editingTplId" value="" />
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px;">
-            <strong style="font-size:14px;" id="wkEditorHeading">⚡ 帶入固定課表微調（記錄單次訓練 / 編輯模板）</strong>
+            <strong style="font-size:14px;" id="wkEditorHeading">帶入固定課表微調（記錄單次訓練 / 編輯模板）</strong>
             <div style="display:flex;gap:6px;align-items:center;">
               <select id="planTplPicker" style="width:auto;padding:5px 9px;font-size:12px;"></select>
               <button type="button" class="btn-sm" data-action="loadTplIntoForm">帶入此課表</button>
@@ -536,13 +536,13 @@
           <div id="exerciseRowsContainer"></div>
           <button type="button" class="btn-sm" data-action="addExRow" style="margin-top:4px;">+ 新增下一個動作</button>
           <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" class="btn-primary" data-action="saveWk">💾 存為「單次訓練課表紀錄」</button>
-            <button type="button" class="btn-accent" data-action="saveAsTpl">📌 存為「固定週期模板」</button>
+            <button type="button" class="btn-primary" data-action="saveWk">存為「單次訓練課表紀錄」</button>
+            <button type="button" class="btn-accent" data-action="saveAsTpl">存為「固定週期模板」</button>
           </div>
         </div>
 
-        <div id="legacyPlanBox" style="display:none;margin-bottom:12px;" class="panel"><div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px;">📌 舊版純文字課表備份</div><div id="legacyPlanText" style="font-size:13px;white-space:pre-wrap;"></div></div>
-        <div style="font-weight:800;font-size:15px;margin:14px 0 8px;">🗂️ 單次實際執行課表紀錄</div>
+        <div id="legacyPlanBox" style="display:none;margin-bottom:12px;" class="panel"><div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px;">舊版純文字課表備份</div><div id="legacyPlanText" style="font-size:13px;white-space:pre-wrap;"></div></div>
+        <div style="font-weight:800;font-size:15px;margin:14px 0 8px;">單次實際執行課表紀錄</div>
         <div id="workoutHistoryList"></div>
       </div>
     </div>
@@ -550,10 +550,10 @@
 
   <div class="modal-backdrop" id="inbodyModal">
     <div class="modal">
-      <div class="modal-head"><h2 id="inbodyModalTitle">InBody 身體組成追蹤</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="inbodyModal">✕</button></div>
+      <div class="modal-head"><h2 id="inbodyModalTitle">InBody 身體組成追蹤</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="inbodyModal">&#10005;</button></div>
       <div class="modal-body">
         <div class="panel" style="padding:12px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;"><strong style="font-size:14px;">📊 趨勢折線圖</strong><div style="display:flex;gap:4px;flex-wrap:wrap;" id="chartMetricBtns"></div></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;"><strong style="font-size:14px;">趨勢折線圖</strong><div style="display:flex;gap:4px;flex-wrap:wrap;" id="chartMetricBtns"></div></div>
           <div id="svgChartContainer" style="width:100%;overflow-x:auto;"></div>
         </div>
         <div class="panel" style="background:#f8fafc;">
@@ -570,7 +570,7 @@
           </div>
           <button type="button" class="btn-primary" data-action="saveIb">儲存 InBody 紀錄</button>
         </div>
-        <div style="font-weight:800;font-size:15px;margin:12px 0 8px;">📑 歷史數據與 4 項自動變化量</div>
+        <div style="font-weight:800;font-size:15px;margin:12px 0 8px;">歷史數據與 4 項自動變化量</div>
         <div id="inbodyHistoryList"></div>
       </div>
     </div>
@@ -578,16 +578,16 @@
 
   <div class="modal-backdrop" id="tempAddModal">
     <div class="modal" style="max-width:420px;">
-      <div class="modal-head"><h2>+ 當日臨時加課</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="tempAddModal">✕</button></div>
+      <div class="modal-head"><h2>+ 當日臨時加課</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="tempAddModal">&#10005;</button></div>
       <div class="modal-body">
         <div class="form-group"><label class="form-label">選擇學員</label><select id="tempStudentSelect"></select></div>
         <div class="form-group">
           <label class="form-label">上課時段</label>
           <select id="tempSlotSelect">
             <option value="">套用學員預設時段</option>
-            <option value="早">🌅 早</option>
-            <option value="午">☀️ 午</option>
-            <option value="晚">🌙 晚</option>
+            <option value="早">早</option>
+            <option value="午">午</option>
+            <option value="晚">晚</option>
           </select>
         </div>
         <div class="form-group">
@@ -601,12 +601,12 @@
 
   <div class="modal-backdrop" id="cloudModal">
     <div class="modal" style="max-width:540px;">
-      <div class="modal-head"><h2>☁️ Google 試算表雙向雲端同步</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="cloudModal">✕</button></div>
+      <div class="modal-head"><h2>Google 試算表雙向雲端同步</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="cloudModal">&#10005;</button></div>
       <div class="modal-body">
         <div class="form-group"><label class="form-label">Google Apps Script 網頁應用程式網址（/exec）</label><input type="text" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" /></div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
           <button type="button" class="btn-primary" data-action="saveGasUrl">測試並儲存連線</button>
-          <button type="button" class="btn-accent" data-action="syncNow">🔄 立即同步</button>
+          <button type="button" class="btn-accent" data-action="syncNow">立即同步</button>
         </div>
         <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">綁定後會自動同步：打開網頁、切回畫面、每 45 秒一次，存檔後也會自動上傳。</div>
         <div id="syncLogText" style="font-size:12px;color:var(--muted);">貼上 Google Apps Script 網址即可雙向同步</div>
@@ -624,10 +624,10 @@
     var WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
     var SLOT_ORDER = { '早': 1, '午': 2, '晚': 3, '': 4 };
     var SLOT_LABELS = {
-      '早': '🌅 早時段',
-      '午': '☀️ 午時段',
-      '晚': '🌙 晚時段',
-      '': '⏰ 未指定時段'
+      '早': '&#127749; 早時段',
+      '午': '&#9728;&#65039; 午時段',
+      '晚': '&#127769; 晚時段',
+      '': '&#9200; 未指定時段'
     };
     var ADVANCE_REMIND_DAYS = 7;
 
@@ -701,7 +701,7 @@
       },
       esc: function(s) {
         if (s === null || s === undefined) return '';
-        return String(s).replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"').replace(/'/g, ''');
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
       },
       toast: function(msg) {
         var t = document.getElementById('toast');
@@ -1037,14 +1037,14 @@
       getSlotBadgeHtml: function(slot) {
         if (!slot) return '';
         var cls = slot === '早' ? 'tag-slot-morning' : (slot === '午' ? 'tag-slot-noon' : 'tag-slot-night');
-        var icon = slot === '早' ? '🌅 ' : (slot === '午' ? '☀️ ' : '🌙 ');
+        var icon = slot === '早' ? '&#127749; ' : (slot === '午' ? '&#9728;&#65039; ' : '&#127769; ');
         return '<span class="tag ' + cls + '" style="margin-left:5px;">' + icon + slot + '</span>';
       },
       buildTemplateSelectHtml: function(s) {
         var html = '<option value="">-- 快速帶入該學員固定課表（選填）--</option>';
         if (s && Array.isArray(s.templates) && s.templates.length) {
           s.templates.forEach(function(t) {
-            if (t && t.title) html += '<option value="' + Utils.esc(t.title) + '">📋 ' + Utils.esc(t.title) + '</option>';
+            if (t && t.title) html += '<option value="' + Utils.esc(t.title) + '">[課表] ' + Utils.esc(t.title) + '</option>';
           });
         }
         return html;
@@ -1093,26 +1093,26 @@
             var nextRem = Domain.getActiveNextReminder(s, dateStr);
             var latestStatus = Domain.getLatestStatusUpdate(s);
             var planTag = item.planNote
-              ? '<span class="tag tag-amber" style="margin-left:5px;">🎯 ' + Utils.esc(item.planNote) + '</span>'
+              ? '<span class="tag tag-amber" style="margin-left:5px;">&#127919; ' + Utils.esc(item.planNote) + '</span>'
               : '<span class="tag" style="margin-left:5px;color:#94a3b8;">未選項目</span>';
             var statusRow = (latestStatus && latestStatus.status)
-              ? '<div style="margin-top:6px;font-size:12px;color:#475569;">📝 最新近況（' + Utils.esc(String(latestStatus.date || '').slice(5)) + '）：' + Utils.esc(latestStatus.status) + '</div>'
+              ? '<div style="margin-top:6px;font-size:12px;color:#475569;">&#128221; 最新近況（' + Utils.esc(String(latestStatus.date || '').slice(5)) + '）：' + Utils.esc(latestStatus.status) + '</div>'
               : '';
             var remRow = nextRem
-              ? '<div class="reminder-banner"><div class="reminder-banner-text"><strong>🔔 提醒' + (nextRem.reminderDate ? '（' + Utils.esc(nextRem.reminderDate.slice(5)) + '）' : '') + '：</strong>' + Utils.esc(nextRem.text) + '</div><button type="button" class="btn-xs" style="flex-shrink:0;background:#fff;" data-action="markRemDone" data-id="' + Utils.esc(s.id) + '" data-date="' + Utils.esc(nextRem.recDate) + '">✓ 已提醒</button></div>'
+              ? '<div class="reminder-banner"><div class="reminder-banner-text"><strong>&#128276; 提醒' + (nextRem.reminderDate ? '（' + Utils.esc(nextRem.reminderDate.slice(5)) + '）' : '') + '：</strong>' + Utils.esc(nextRem.text) + '</div><button type="button" class="btn-xs" style="flex-shrink:0;background:#fff;" data-action="markRemDone" data-id="' + Utils.esc(s.id) + '" data-date="' + Utils.esc(nextRem.recDate) + '">&#10003; 已提醒</button></div>'
               : '';
             return '<div class="today-item">' +
               '<div class="today-top">' +
                 '<div>' +
                   '<strong style="font-size:15px;">' + Utils.esc(s.name) + '</strong>' +
-                  '<span class="tag ' + (item.att ? 'tag-green' : '') + '" style="margin-left:6px;">' + (item.att ? '✓ 已打卡' : '待上課') + '</span>' +
+                  '<span class="tag ' + (item.att ? 'tag-green' : '') + '" style="margin-left:6px;">' + (item.att ? '&#10003; 已打卡' : '待上課') + '</span>' +
                   planTag +
                 '</div>' +
                 '<div style="display:flex;gap:4px;flex-wrap:wrap;">' +
-                  '<button type="button" class="btn-sm ' + (item.att ? '' : 'btn-primary') + '" data-action="openAtt" data-id="' + Utils.esc(s.id) + '" data-date="' + dateStr + '">' + (item.att ? '補改打卡' : '✓ 打卡') + '</button>' +
-                  '<button type="button" class="btn-sm" data-action="openEditDayPlan" data-id="' + Utils.esc(s.id) + '" data-date="' + dateStr + '" data-slot="' + Utils.esc(item.rawSlot) + '">✎ 項目</button>' +
-                  '<button type="button" class="btn-sm" data-action="openPlan" data-id="' + Utils.esc(s.id) + '">📋 課表</button>' +
-                  (isToday ? '<button type="button" class="btn-sm" style="background:#f1f5f9;" data-action="dismissTodayStudent" data-id="' + Utils.esc(s.id) + '">✓ 已上完</button>' : '') +
+                  '<button type="button" class="btn-sm ' + (item.att ? '' : 'btn-primary') + '" data-action="openAtt" data-id="' + Utils.esc(s.id) + '" data-date="' + dateStr + '">' + (item.att ? '補改打卡' : '&#10003; 打卡') + '</button>' +
+                  '<button type="button" class="btn-sm" data-action="openEditDayPlan" data-id="' + Utils.esc(s.id) + '" data-date="' + dateStr + '" data-slot="' + Utils.esc(item.rawSlot) + '">&#9998; 項目</button>' +
+                  '<button type="button" class="btn-sm" data-action="openPlan" data-id="' + Utils.esc(s.id) + '">&#128203; 課表</button>' +
+                  (isToday ? '<button type="button" class="btn-sm" style="background:#f1f5f9;" data-action="dismissTodayStudent" data-id="' + Utils.esc(s.id) + '">&#10003; 已上完</button>' : '') +
                   (item.source === 'book' ? '<button type="button" class="btn-sm btn-danger" data-action="removeBooking" data-id="' + Utils.esc(s.id) + '" data-date="' + dateStr + '" data-slot="' + Utils.esc(item.rawSlot) + '">取消</button>' : '') +
                 '</div>' +
               '</div>' +
@@ -1173,7 +1173,7 @@
         document.getElementById('dayDetailPanel').innerHTML =
           '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">' +
             '<div>' +
-              '<strong style="font-size:15px;color:var(--primary);">' + (isToday ? '📌 今日待上課名單・' : '📌 ') + Utils.esc(Utils.formatChineseDate(ui.wcalSelectedDate)) + '</strong>' +
+              '<strong style="font-size:15px;color:var(--primary);">' + (isToday ? '&#128204; 今日待上課名單・' : '&#128204; ') + Utils.esc(Utils.formatChineseDate(ui.wcalSelectedDate)) + '</strong>' +
               ' <span class="tag tag-green">' + dayEntries.length + ' 堂</span>' +
               (dismissedCount > 0 ? ' <button type="button" class="btn-xs" data-action="restoreDismissedToday">還原已上完 (' + dismissedCount + ')</button>' : '') +
             '</div>' +
@@ -1181,7 +1181,7 @@
               (isToday ? '<button type="button" class="btn-sm" data-action="openTempAdd">+ 臨時加課</button>' : '') +
               (state.students.length ? (
                 '<select id="wcalQuickBookSelect" style="width:110px;padding:5px 8px;font-size:12px;">' + studentOpts + '</select>' +
-                '<select id="wcalQuickSlotSelect" style="width:74px;padding:5px 6px;font-size:12px;"><option value="">時段</option><option value="早">🌅 早</option><option value="午">☀️ 午</option><option value="晚">🌙 晚</option></select>' +
+                '<select id="wcalQuickSlotSelect" style="width:74px;padding:5px 6px;font-size:12px;"><option value="">時段</option><option value="早">早</option><option value="午">午</option><option value="晚">晚</option></select>' +
                 '<select id="wcalQuickPlanSelect" style="width:120px;padding:5px 6px;font-size:12px;"></select>' +
                 '<button type="button" class="btn-sm btn-accent" data-action="wcalQuickBook">+ 預約</button>'
               ) : '') +
@@ -1197,7 +1197,7 @@
         var s = Domain.getStudent(stSel.value);
         var html = '<option value="">選訓練項目</option>';
         if (s && Array.isArray(s.templates) && s.templates.length) {
-          s.templates.forEach(function(t) { if (t && t.title) html += '<option value="' + Utils.esc(t.title) + '">📋 ' + Utils.esc(t.title) + '</option>'; });
+          s.templates.forEach(function(t) { if (t && t.title) html += '<option value="' + Utils.esc(t.title) + '">[課表] ' + Utils.esc(t.title) + '</option>'; });
         }
         Store.getMuscles().forEach(function(m) {
           html += '<option value="' + Utils.esc(m) + '">' + Utils.esc(m) + '</option>';
@@ -1266,7 +1266,7 @@
                 '<div style="font-size:12.5px;color:#475569;margin-top:4px;">' + Utils.esc(item.detail) + '</div></div>' +
                 '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
                   '<button type="button" class="btn-sm btn-primary" data-action="' + item.action + '" data-id="' + Utils.esc(item.id) + '">前往處理</button>' +
-                  (item.type === '近況追蹤' ? '<button type="button" class="btn-sm" data-action="markRemDone" data-id="' + Utils.esc(item.id) + '" data-date="' + item.attDate + '">✓ 已提醒</button>' : '') +
+                  (item.type === '近況追蹤' ? '<button type="button" class="btn-sm" data-action="markRemDone" data-id="' + Utils.esc(item.id) + '" data-date="' + item.attDate + '">&#10003; 已提醒</button>' : '') +
                 '</div>' +
               '</div></div>';
             }).join('');
@@ -1282,14 +1282,14 @@
                 '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">' +
                   '<div><strong style="font-size:15px;">' + Utils.esc(s.name) + '</strong>' + UI.getSlotBadgeHtml(s.defaultSlot) + '</div>' +
                   '<div style="display:flex;gap:5px;">' +
-                    '<button type="button" class="btn-sm" data-action="openPlan" data-id="' + Utils.esc(s.id) + '">📋 課表</button>' +
-                    '<button type="button" class="btn-sm" data-action="openInbody" data-id="' + Utils.esc(s.id) + '">📈 InBody</button>' +
+                    '<button type="button" class="btn-sm" data-action="openPlan" data-id="' + Utils.esc(s.id) + '">&#128203; 課表</button>' +
+                    '<button type="button" class="btn-sm" data-action="openInbody" data-id="' + Utils.esc(s.id) + '">&#128200; InBody</button>' +
                   '</div>' +
                 '</div>' +
                 '<div class="rem-dates-grid">' +
                   '<div class="rem-date-box ' + planBoxCls + '">' +
                     '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:4px;flex-wrap:wrap;">' +
-                      '<strong style="font-size:12.5px;">📋 換課表提醒日</strong>' +
+                      '<strong style="font-size:12.5px;">&#128203; 換課表提醒日</strong>' +
                       '<div>' + (st.planBadge ? '<span class="tag ' + (st.planOverdue ? 'tag-red' : 'tag-amber') + '" style="margin-right:4px;">' + Utils.esc(st.planBadge) + '</span>' : '') + '<span class="tag tag-blue">' + Utils.esc(st.planElapsedText) + '</span></div>' +
                     '</div>' +
                     '<div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;">上次換課表：' + (st.lastPlanDate || '尚未紀錄') + '</div>' +
@@ -1300,7 +1300,7 @@
                   '</div>' +
                   '<div class="rem-date-box ' + ibBoxCls + '">' +
                     '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:4px;flex-wrap:wrap;">' +
-                      '<strong style="font-size:12.5px;">📈 InBody 提醒日</strong>' +
+                      '<strong style="font-size:12.5px;">&#128200; InBody 提醒日</strong>' +
                       '<div>' + (st.inbodyBadge ? '<span class="tag ' + (st.inbodyOverdue ? 'tag-red' : 'tag-amber') + '" style="margin-right:4px;">' + Utils.esc(st.inbodyBadge) + '</span>' : '') + '<span class="tag tag-amber">' + Utils.esc(st.inbodyElapsedText) + '</span></div>' +
                     '</div>' +
                     '<div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;">上次量測：' + (st.lastInbodyDate || '尚未紀錄') + '</div>' +
@@ -1348,10 +1348,10 @@
             if (due.inbodyActive) topBadges += '<span class="tag ' + (due.inbodyOverdue ? 'tag-red' : 'tag-amber') + '">InBody·' + Utils.esc(due.inbodyBadge) + '</span>';
 
             var statusStripHtml = latestStatus
-              ? '<div class="status-strip" style="margin-top:8px;"><strong>📝 近況（' + Utils.esc(String(latestStatus.date || '').slice(5)) + '）：</strong>' + (latestStatus.statusTags && latestStatus.statusTags.length ? '[' + Utils.esc(latestStatus.statusTags.join('、')) + '] ' : '') + Utils.esc(latestStatus.status) + '</div>'
+              ? '<div class="status-strip" style="margin-top:8px;"><strong>&#128221; 近況（' + Utils.esc(String(latestStatus.date || '').slice(5)) + '）：</strong>' + (latestStatus.statusTags && latestStatus.statusTags.length ? '[' + Utils.esc(latestStatus.statusTags.join('、')) + '] ' : '') + Utils.esc(latestStatus.status) + '</div>'
               : '';
             var remBannerHtml = nextRem
-              ? '<div class="reminder-banner" style="margin-top:6px;"><div class="reminder-banner-text"><strong>🔔 提醒' + (nextRem.reminderDate ? '（' + Utils.esc(nextRem.reminderDate.slice(5)) + '）' : '') + '：</strong>' + Utils.esc(nextRem.text) + '</div><button type="button" class="btn-xs" style="flex-shrink:0;background:#fff;" data-action="markRemDone" data-id="' + Utils.esc(s.id) + '" data-date="' + Utils.esc(nextRem.recDate) + '">✓ 已提醒</button></div>'
+              ? '<div class="reminder-banner" style="margin-top:6px;"><div class="reminder-banner-text"><strong>&#128276; 提醒' + (nextRem.reminderDate ? '（' + Utils.esc(nextRem.reminderDate.slice(5)) + '）' : '') + '：</strong>' + Utils.esc(nextRem.text) + '</div><button type="button" class="btn-xs" style="flex-shrink:0;background:#fff;" data-action="markRemDone" data-id="' + Utils.esc(s.id) + '" data-date="' + Utils.esc(nextRem.recDate) + '">&#10003; 已提醒</button></div>'
               : '';
 
             return '<div class="student-card">' +
@@ -1365,22 +1365,22 @@
                 '</div>' +
                 statusStripHtml + remBannerHtml +
                 '<div class="student-summary" style="margin-top:8px;">' +
-                  '<div>📋 課表：' + (tplNames ? '<strong>' + Utils.esc(tplNames) + '</strong>' : '尚未建立') + ' <span style="color:var(--muted);">（' + Utils.esc(due.planElapsedText) + '）</span></div>' +
-                  '<div style="margin-top:2px;">📈 InBody：' + (latestIb ? '<strong>' + latestIb.weight + 'kg</strong> / 肌 ' + latestIb.muscle + 'kg / 脂 ' + latestIb.pbf + '%' : '尚無紀錄') + ' <span style="color:var(--muted);">（' + Utils.esc(due.inbodyElapsedText) + '）</span></div>' +
+                  '<div>&#128203; 課表：' + (tplNames ? '<strong>' + Utils.esc(tplNames) + '</strong>' : '尚未建立') + ' <span style="color:var(--muted);">（' + Utils.esc(due.planElapsedText) + '）</span></div>' +
+                  '<div style="margin-top:2px;">&#128200; InBody：' + (latestIb ? '<strong>' + latestIb.weight + 'kg</strong> / 肌 ' + latestIb.muscle + 'kg / 脂 ' + latestIb.pbf + '%' : '尚無紀錄') + ' <span style="color:var(--muted);">（' + Utils.esc(due.inbodyElapsedText) + '）</span></div>' +
                 '</div>' +
               '</div>' +
               '<div class="card-actions">' +
-                '<button type="button" class="btn-primary" data-action="openAtt" data-id="' + Utils.esc(s.id) + '">✓ 打卡</button>' +
-                '<button type="button" data-action="openHistory" data-id="' + Utils.esc(s.id) + '">📜 紀錄</button>' +
-                '<button type="button" data-action="openQuickStatus" data-id="' + Utils.esc(s.id) + '">💬 近況</button>' +
-                '<button type="button" data-action="openPlan" data-id="' + Utils.esc(s.id) + '">📋 課表</button>' +
+                '<button type="button" class="btn-primary" data-action="openAtt" data-id="' + Utils.esc(s.id) + '">&#10003; 打卡</button>' +
+                '<button type="button" data-action="openHistory" data-id="' + Utils.esc(s.id) + '">&#128220; 紀錄</button>' +
+                '<button type="button" data-action="openQuickStatus" data-id="' + Utils.esc(s.id) + '">&#128172; 近況</button>' +
+                '<button type="button" data-action="openPlan" data-id="' + Utils.esc(s.id) + '">&#128203; 課表</button>' +
                 '<div class="more-menu-wrap">' +
-                  '<button type="button" data-action="toggleMoreMenu" data-id="' + Utils.esc(s.id) + '">⋯</button>' +
+                  '<button type="button" data-action="toggleMoreMenu" data-id="' + Utils.esc(s.id) + '">&#8943;</button>' +
                   '<div class="more-dropdown" id="moreMenu_' + Utils.esc(s.id) + '">' +
-                    '<button type="button" data-action="openBooking" data-id="' + Utils.esc(s.id) + '">📅 預約下次上課</button>' +
-                    '<button type="button" data-action="openInbody" data-id="' + Utils.esc(s.id) + '">📈 InBody 追蹤</button>' +
-                    '<button type="button" data-action="openStudent" data-id="' + Utils.esc(s.id) + '">✎ 編輯學員資料</button>' +
-                    '<button type="button" class="danger-item" data-action="deleteStudent" data-id="' + Utils.esc(s.id) + '">🗑 刪除學員</button>' +
+                    '<button type="button" data-action="openBooking" data-id="' + Utils.esc(s.id) + '">&#128197; 預約下次上課</button>' +
+                    '<button type="button" data-action="openInbody" data-id="' + Utils.esc(s.id) + '">&#128200; InBody 追蹤</button>' +
+                    '<button type="button" data-action="openStudent" data-id="' + Utils.esc(s.id) + '">&#9998; 編輯學員資料</button>' +
+                    '<button type="button" class="danger-item" data-action="deleteStudent" data-id="' + Utils.esc(s.id) + '">&#128465; 刪除學員</button>' +
                   '</div>' +
                 '</div>' +
               '</div>' +
@@ -1578,11 +1578,11 @@
         });
         if (!bookings.length) { box.innerHTML = '<div style="font-size:13px;color:var(--muted);">目前尚無指定預約日期</div>'; return; }
         box.innerHTML = bookings.map(function(b) {
-          var planHtml = b.planNote ? '<div style="font-size:12px;color:#92400e;margin-top:3px;font-weight:700;">🎯 預計訓練：' + Utils.esc(b.planNote) + '</div>' : '';
+          var planHtml = b.planNote ? '<div style="font-size:12px;color:#92400e;margin-top:3px;font-weight:700;">&#127919; 預計訓練：' + Utils.esc(b.planNote) + '</div>' : '';
           return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f0f9ff;border:1px solid #bae6fd;padding:8px 10px;border-radius:9px;">' +
             '<div><strong style="font-size:13px;color:#0369a1;">' + Utils.esc(Utils.formatChineseDate(b.date)) + '</strong>' + UI.getSlotBadgeHtml(b.slot) + planHtml + '</div>' +
             '<div style="display:flex;gap:4px;flex-shrink:0;">' +
-              '<button type="button" class="btn-sm" data-action="editBookingInModal" data-date="' + b.date + '" data-slot="' + Utils.esc(b.slot || '') + '">✎ 編輯</button>' +
+              '<button type="button" class="btn-sm" data-action="editBookingInModal" data-date="' + b.date + '" data-slot="' + Utils.esc(b.slot || '') + '">&#9998; 編輯</button>' +
               '<button type="button" class="btn-sm btn-danger" data-action="removeBookingInModal" data-date="' + b.date + '" data-slot="' + Utils.esc(b.slot || '') + '">取消</button>' +
             '</div>' +
           '</div>';
@@ -1688,7 +1688,7 @@
         if (nextRem) {
           pinBox.style.display = 'block';
           var remWhen = nextRem.reminderDate ? ('（指定 ' + Utils.esc(nextRem.reminderDate) + '）') : ('（' + Utils.esc(nextRem.recDate) + '）');
-          pinBox.innerHTML = '<div class="reminder-banner" style="margin-top:0;"><div class="reminder-banner-text"><strong>🔔 上次留下的提醒' + remWhen + '：</strong><br>' + Utils.esc(nextRem.text) + '</div><button type="button" class="btn-xs" style="background:#fff;flex-shrink:0;" data-action="markRemDone" data-id="' + Utils.esc(s.id) + '" data-date="' + Utils.esc(nextRem.recDate) + '">✓ 已提醒</button></div>';
+          pinBox.innerHTML = '<div class="reminder-banner" style="margin-top:0;"><div class="reminder-banner-text"><strong>&#128276; 上次留下的提醒' + remWhen + '：</strong><br>' + Utils.esc(nextRem.text) + '</div><button type="button" class="btn-xs" style="background:#fff;flex-shrink:0;" data-action="markRemDone" data-id="' + Utils.esc(s.id) + '" data-date="' + Utils.esc(nextRem.recDate) + '">&#10003; 已提醒</button></div>';
         } else {
           pinBox.style.display = 'none';
         }
@@ -1841,19 +1841,19 @@
           : sorted.map(function(rec) {
             var isSt = !!rec.isStatusOnly;
             var badgeHtml = isSt
-              ? '<span class="tag tag-amber" style="margin-left:6px;">📝 非上課日近況</span>'
-              : '<span class="tag tag-green" style="margin-left:6px;">✓ 上課打卡</span>';
+              ? '<span class="tag tag-amber" style="margin-left:6px;">&#128221; 非上課日近況</span>'
+              : '<span class="tag tag-green" style="margin-left:6px;">&#10003; 上課打卡</span>';
             var tags = (isSt ? (rec.statusTags || []) : (rec.muscles || [])).map(function(m) {
               return '<span class="tag ' + (isSt ? 'tag-amber' : 'tag-green') + '" style="margin-left:4px;">' + Utils.esc(m) + '</span>';
             }).join('');
-            var remDoneTag = rec.reminderDone ? ' <span class="tag" style="background:#e2e8f0;color:#475569;">✓ 已提醒</span>' : '';
-            var stBlock = rec.status ? '<div class="note-block note-status"><strong>' + (isSt ? '📝 近況更新：' : '💪 訓練狀況：') + '</strong><br>' + Utils.esc(rec.status) + '</div>' : '';
-            var cmBlock = rec.comm ? '<div class="note-block note-comm"><strong>💬 溝通回應：</strong><br>' + Utils.esc(rec.comm) + '</div>' : '';
-            var nxBlock = rec.nextReminder ? '<div class="note-block note-next ' + (rec.reminderDone ? 'is-done' : '') + '"><strong>🔔 下次提醒' + (rec.reminderDate ? '（指定 ' + Utils.esc(rec.reminderDate) + '）' : '') + '：</strong>' + remDoneTag + '<br>' + Utils.esc(rec.nextReminder) + '</div>' : '';
+            var remDoneTag = rec.reminderDone ? ' <span class="tag" style="background:#e2e8f0;color:#475569;">&#10003; 已提醒</span>' : '';
+            var stBlock = rec.status ? '<div class="note-block note-status"><strong>' + (isSt ? '&#128221; 近況更新：' : '&#128170; 訓練狀況：') + '</strong><br>' + Utils.esc(rec.status) + '</div>' : '';
+            var cmBlock = rec.comm ? '<div class="note-block note-comm"><strong>&#128172; 溝通回應：</strong><br>' + Utils.esc(rec.comm) + '</div>' : '';
+            var nxBlock = rec.nextReminder ? '<div class="note-block note-next ' + (rec.reminderDone ? 'is-done' : '') + '"><strong>&#128276; 下次提醒' + (rec.reminderDate ? '（指定 ' + Utils.esc(rec.reminderDate) + '）' : '') + '：</strong>' + remDoneTag + '<br>' + Utils.esc(rec.nextReminder) + '</div>' : '';
             return '<div class="timeline-card ' + (isSt ? 'is-status-card' : '') + '">' +
               '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">' +
                 '<div><strong>' + Utils.esc(Utils.formatChineseDate(rec.date)) + '</strong>' + badgeHtml + tags + '</div>' +
-                '<button type="button" class="btn-sm" data-action="editHistDate" data-date="' + rec.date + '">✎ 編輯</button>' +
+                '<button type="button" class="btn-sm" data-action="editHistDate" data-date="' + rec.date + '">&#9998; 編輯</button>' +
               '</div>' +
               stBlock + cmBlock + nxBlock +
             '</div>';
@@ -1892,9 +1892,9 @@
             '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">' +
               '<div><span class="tag tag-blue">固定模板</span><strong style="margin-left:6px;font-size:15px;">' + Utils.esc(t.title) + '</strong></div>' +
               '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
-                '<button type="button" class="btn-sm btn-primary" data-action="useTplForToday" data-id="' + Utils.esc(t.id) + '">⚡ 帶入微調</button>' +
-                '<button type="button" class="btn-sm" data-action="editTpl" data-id="' + Utils.esc(t.id) + '">✎ 編輯</button>' +
-                '<button type="button" class="btn-sm" data-action="copyLineTpl" data-id="' + Utils.esc(t.id) + '">💬 LINE</button>' +
+                '<button type="button" class="btn-sm btn-primary" data-action="useTplForToday" data-id="' + Utils.esc(t.id) + '">&#9889; 帶入微調</button>' +
+                '<button type="button" class="btn-sm" data-action="editTpl" data-id="' + Utils.esc(t.id) + '">&#9998; 編輯</button>' +
+                '<button type="button" class="btn-sm" data-action="copyLineTpl" data-id="' + Utils.esc(t.id) + '">&#128172; LINE</button>' +
                 '<button type="button" class="btn-sm btn-danger" data-action="deleteTpl" data-id="' + Utils.esc(t.id) + '">刪除</button>' +
               '</div>' +
             '</div>' +
@@ -1967,7 +1967,7 @@
       addExRow: function(ex) {
         ex = ex || { name: '', weight: '', sets: '', note: '' };
         var row = document.createElement('div'); row.className = 'ex-row';
-        row.innerHTML = '<input type="text" class="ex-name" placeholder="動作名稱" value="' + Utils.esc(ex.name) + '" /><input type="text" class="ex-sets" placeholder="組數×次數" value="' + Utils.esc(ex.sets) + '" /><input type="text" class="ex-note" placeholder="動作提醒" value="' + Utils.esc(ex.note) + '" /><button type="button" class="btn-sm btn-danger" data-action="removeExRow">✕</button>';
+        row.innerHTML = '<input type="text" class="ex-name" placeholder="動作名稱" value="' + Utils.esc(ex.name) + '" /><input type="text" class="ex-sets" placeholder="組數×次數" value="' + Utils.esc(ex.sets) + '" /><input type="text" class="ex-note" placeholder="動作提醒" value="' + Utils.esc(ex.note) + '" /><button type="button" class="btn-sm btn-danger" data-action="removeExRow">&#10005;</button>';
         document.getElementById('exerciseRowsContainer').appendChild(row);
       },
       saveWk: function() {
@@ -2016,7 +2016,7 @@
         if (!s || !s.workouts || !s.workouts.length) { box.innerHTML = '<div style="font-size:13px;color:var(--muted);">尚無單次微調課表紀錄</div>'; return; }
         box.innerHTML = s.workouts.slice().sort(function(a, b) { return b.date.localeCompare(a.date); }).map(function(wk) {
           var exHtml = wk.exercises.map(function(ex, i) { return '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px;font-size:13px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;"><div><strong>' + (i + 1) + '. ' + Utils.esc(ex.name) + '</strong>' + (ex.note ? ' <span style="color:var(--muted);font-size:12px;">（' + Utils.esc(ex.note) + '）</span>' : '') + '</div><div style="font-weight:700;color:var(--primary);">' + Utils.esc(ex.sets) + '</div></div>'; }).join('');
-          return '<div class="timeline-card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;"><div><span class="tag tag-green">' + Utils.esc(wk.date) + '</span><strong style="margin-left:6px;font-size:15px;">' + Utils.esc(wk.title) + '</strong></div><div style="display:flex;gap:6px;"><button type="button" class="btn-sm btn-primary" data-action="copyLineWk" data-id="' + Utils.esc(wk.id) + '">💬 LINE</button><button type="button" class="btn-sm btn-danger" data-action="deleteWk" data-id="' + Utils.esc(wk.id) + '">刪除</button></div></div><div style="display:flex;flex-direction:column;gap:5px;">' + exHtml + '</div></div>';
+          return '<div class="timeline-card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;"><div><span class="tag tag-green">' + Utils.esc(wk.date) + '</span><strong style="margin-left:6px;font-size:15px;">' + Utils.esc(wk.title) + '</strong></div><div style="display:flex;gap:6px;"><button type="button" class="btn-sm btn-primary" data-action="copyLineWk" data-id="' + Utils.esc(wk.id) + '">&#128172; LINE</button><button type="button" class="btn-sm btn-danger" data-action="deleteWk" data-id="' + Utils.esc(wk.id) + '">刪除</button></div></div><div style="display:flex;flex-direction:column;gap:5px;">' + exHtml + '</div></div>';
         }).join('');
       },
 
@@ -2044,7 +2044,7 @@
         function fmtD(c, b, u, inv) { if (b === null || b === undefined || isNaN(c) || isNaN(b)) return '-'; var d = Number((c - b).toFixed(1)); if (d === 0) return '0.0' + u; return '<span style="color:' + ((inv ? d < 0 : d > 0) ? '#16a34a' : '#dc2626') + ';font-weight:700;">' + (d > 0 ? '+' : '') + d + u + '</span>'; }
         histBox.innerHTML = desc.map(function(rec, idx) {
           var prev = desc[idx + 1] || null;
-          return '<div class="timeline-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong>📅 ' + Utils.esc(rec.date) + '</strong><button type="button" class="btn-sm btn-danger" data-action="deleteIb" data-date="' + rec.date + '">刪除</button></div><div class="grid-4" style="font-size:12px;"><div style="background:#f8fafc;padding:8px;border-radius:8px;"><div style="color:var(--muted);">體重</div><div style="font-size:16px;font-weight:800;">' + rec.weight + ' kg</div><div>單次：' + (prev ? fmtD(rec.weight, prev.weight, 'kg', true) : '首次') + '</div><div>累積：' + fmtD(rec.weight, first.weight, 'kg', true) + '</div></div><div style="background:#f8fafc;padding:8px;border-radius:8px;"><div style="color:var(--muted);">肌肉量</div><div style="font-size:16px;font-weight:800;">' + rec.muscle + ' kg</div><div>單次：' + (prev ? fmtD(rec.muscle, prev.muscle, 'kg', false) : '首次') + '</div><div>累積：' + fmtD(rec.muscle, first.muscle, 'kg', false) + '</div></div><div style="background:#f8fafc;padding:8px;border-radius:8px;"><div style="color:var(--muted);">體脂率</div><div style="font-size:16px;font-weight:800;">' + rec.pbf + ' %</div><div>單次：' + (prev ? fmtD(rec.pbf, prev.pbf, '%', true) : '首次') + '</div><div>累積：' + fmtD(rec.pbf, first.pbf, '%', true) + '</div></div><div style="background:#f8fafc;padding:8px;border-radius:8px;"><div style="color:var(--muted);">脂肪量</div><div style="font-size:16px;font-weight:800;">' + rec.fat + ' kg</div><div>單次：' + (prev ? fmtD(rec.fat, prev.fat, 'kg', true) : '首次') + '</div><div>累積：' + fmtD(rec.fat, first.fat, 'kg', true) + '</div></div></div></div>';
+          return '<div class="timeline-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong>&#128197; ' + Utils.esc(rec.date) + '</strong><button type="button" class="btn-sm btn-danger" data-action="deleteIb" data-date="' + rec.date + '">刪除</button></div><div class="grid-4" style="font-size:12px;"><div style="background:#f8fafc;padding:8px;border-radius:8px;"><div style="color:var(--muted);">體重</div><div style="font-size:16px;font-weight:800;">' + rec.weight + ' kg</div><div>單次：' + (prev ? fmtD(rec.weight, prev.weight, 'kg', true) : '首次') + '</div><div>累積：' + fmtD(rec.weight, first.weight, 'kg', true) + '</div></div><div style="background:#f8fafc;padding:8px;border-radius:8px;"><div style="color:var(--muted);">肌肉量</div><div style="font-size:16px;font-weight:800;">' + rec.muscle + ' kg</div><div>單次：' + (prev ? fmtD(rec.muscle, prev.muscle, 'kg', false) : '首次') + '</div><div>累積：' + fmtD(rec.muscle, first.muscle, 'kg', false) + '</div></div><div style="background:#f8fafc;padding:8px;border-radius:8px;"><div style="color:var(--muted);">體脂率</div><div style="font-size:16px;font-weight:800;">' + rec.pbf + ' %</div><div>單次：' + (prev ? fmtD(rec.pbf, prev.pbf, '%', true) : '首次') + '</div><div>累積：' + fmtD(rec.pbf, first.pbf, '%', true) + '</div></div><div style="background:#f8fafc;padding:8px;border-radius:8px;"><div style="color:var(--muted);">脂肪量</div><div style="font-size:16px;font-weight:800;">' + rec.fat + ' kg</div><div>單次：' + (prev ? fmtD(rec.fat, prev.fat, 'kg', true) : '首次') + '</div><div>累積：' + fmtD(rec.fat, first.fat, 'kg', true) + '</div></div></div></div>';
         }).join('');
       },
       renderSvgChart: function(records, mObj) {
