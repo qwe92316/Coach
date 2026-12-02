@@ -623,7 +623,12 @@
     var STATUS_TAGS = ['延遲性痠痛', '關節/舊傷回饋', '生理期', '睡眠/疲勞', '有氧', '自主訓練', '請假/調課'];
     var WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
     var SLOT_ORDER = { '早': 1, '午': 2, '晚': 3, '': 4 };
-    var SLOT_LABELS = { '早': '🌅 早時段', '午': '☀️ 午時段', '晚': '🌙 晚時段', '': '⏰ 未指定時段' };
+    var SLOT_LABELS = {
+      '早': '🌅 早時段',
+      '午': '☀️ 午時段',
+      '晚': '🌙 晚時段',
+      '': '⏰ 未指定時段'
+    };
     var ADVANCE_REMIND_DAYS = 7;
 
     var state = {
@@ -745,22 +750,31 @@
       parseCombinedNote: function(noteStr) {
         var text = String(noteStr || '').trim();
         if (!text) return { status: '', comm: '', nextReminder: '' };
-        var tagS = '💪 訓練狀況：', tagM = '📝 近況更新：', tagC = '💬 溝通回應：', tagN = '🔔 下次提醒：';
-        var idxS = text.indexOf(tagS), idxM = text.indexOf(tagM), idxC = text.indexOf(tagC), idxN = text.indexOf(tagN);
-        var mainIdx = idxS !== -1 ? idxS : idxM;
-        var mainLen = idxS !== -1 ? tagS.length : tagM.length;
-        if (mainIdx === -1 && idxC === -1 && idxN === -1) return { status: text, comm: '', nextReminder: '' };
-        var status = '', comm = '', nextReminder = '';
-        if (mainIdx !== -1) status = text.slice(mainIdx + mainLen, idxC !== -1 ? idxC : (idxN !== -1 ? idxN : text.length)).trim();
-        if (idxC !== -1) comm = text.slice(idxC + tagC.length, idxN !== -1 ? idxN : text.length).trim();
-        if (idxN !== -1) nextReminder = text.slice(idxN + tagN.length).trim();
-        return { status: status, comm: comm, nextReminder: nextReminder };
+        var tagS = '[訓練狀況] ', tagM = '[近況更新] ', tagC = '[溝通回應] ', tagN = '[下次提醒] ';
+        var altS = '訓練狀況：', altM = '近況更新：', altC = '溝通回應：', altN = '下次提醒：';
+        var iS = text.indexOf(tagS), iM = text.indexOf(tagM), iC = text.indexOf(tagC), iN = text.indexOf(tagN);
+        if (iS === -1 && iM === -1 && iC === -1 && iN === -1) {
+          var aS = text.indexOf(altS), aM = text.indexOf(altM), aC = text.indexOf(altC), aN = text.indexOf(altN);
+          if (aS === -1 && aM === -1 && aC === -1 && aN === -1) return { status: text, comm: '', nextReminder: '' };
+          var mIdx = aS !== -1 ? aS : aM, mLen = aS !== -1 ? altS.length : altM.length;
+          return {
+            status: mIdx !== -1 ? text.slice(mIdx + mLen, aC !== -1 ? aC : (aN !== -1 ? aN : text.length)).trim() : '',
+            comm: aC !== -1 ? text.slice(aC + altC.length, aN !== -1 ? aN : text.length).trim() : '',
+            nextReminder: aN !== -1 ? text.slice(aN + altN.length).trim() : ''
+          };
+        }
+        var mainIdx = iS !== -1 ? iS : iM, mainLen = iS !== -1 ? tagS.length : tagM.length;
+        return {
+          status: mainIdx !== -1 ? text.slice(mainIdx + mainLen, iC !== -1 ? iC : (iN !== -1 ? iN : text.length)).trim() : '',
+          comm: iC !== -1 ? text.slice(iC + tagC.length, iN !== -1 ? iN : text.length).trim() : '',
+          nextReminder: iN !== -1 ? text.slice(iN + tagN.length).trim() : ''
+        };
       },
       buildCombinedNote: function(status, comm, nextReminder, isStatusOnly) {
         var p = [];
-        if (status && status.trim()) p.push((isStatusOnly ? '📝 近況更新：' : '💪 訓練狀況：') + status.trim());
-        if (comm && comm.trim()) p.push('💬 溝通回應：' + comm.trim());
-        if (nextReminder && nextReminder.trim()) p.push('🔔 下次提醒：' + nextReminder.trim());
+        if (status && status.trim()) p.push((isStatusOnly ? '[近況更新] ' : '[訓練狀況] ') + status.trim());
+        if (comm && comm.trim()) p.push('[溝通回應] ' + comm.trim());
+        if (nextReminder && nextReminder.trim()) p.push('[下次提醒] ' + nextReminder.trim());
         return p.join(NL);
       },
       migrateTemplates: function(s) {
@@ -811,7 +825,7 @@
       },
       persistLocal: function() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-        catch (e) { Utils.toast('⚠️ 本機儲存失敗，請先同步到雲端'); }
+        catch (e) { Utils.toast('本機儲存失敗，請先同步到雲端'); }
       },
       save: function(autoPush) {
         Store.stampChanges();
@@ -1014,7 +1028,7 @@
           rec.reminderDone = true;
           Store.save(true);
           UI.renderAll();
-          Utils.toast('已標記為「✓ 已提醒」（歷史紀錄已保留）');
+          Utils.toast('已標記為「已提醒」（歷史紀錄已保留）');
         }
       }
     };
@@ -1078,23 +1092,31 @@
             var s = item.student;
             var nextRem = Domain.getActiveNextReminder(s, dateStr);
             var latestStatus = Domain.getLatestStatusUpdate(s);
+            var planTag = item.planNote
+              ? '<span class="tag tag-amber" style="margin-left:5px;">🎯 ' + Utils.esc(item.planNote) + '</span>'
+              : '<span class="tag" style="margin-left:5px;color:#94a3b8;">未選項目</span>';
+            var statusRow = (latestStatus && latestStatus.status)
+              ? '<div style="margin-top:6px;font-size:12px;color:#475569;">📝 最新近況（' + Utils.esc(String(latestStatus.date || '').slice(5)) + '）：' + Utils.esc(latestStatus.status) + '</div>'
+              : '';
+            var remRow = nextRem
+              ? '<div class="reminder-banner"><div class="reminder-banner-text"><strong>🔔 提醒' + (nextRem.reminderDate ? '（' + Utils.esc(nextRem.reminderDate.slice(5)) + '）' : '') + '：</strong>' + Utils.esc(nextRem.text) + '</div><button type="button" class="btn-xs" style="flex-shrink:0;background:#fff;" data-action="markRemDone" data-id="' + Utils.esc(s.id) + '" data-date="' + Utils.esc(nextRem.recDate) + '">✓ 已提醒</button></div>'
+              : '';
             return '<div class="today-item">' +
               '<div class="today-top">' +
                 '<div>' +
                   '<strong style="font-size:15px;">' + Utils.esc(s.name) + '</strong>' +
                   '<span class="tag ' + (item.att ? 'tag-green' : '') + '" style="margin-left:6px;">' + (item.att ? '✓ 已打卡' : '待上課') + '</span>' +
-                  (item.planNote ? '<span class="tag tag-amber" style="margin-left:5px;">🎯 ' + Utils.esc(item.planNote) + '</span>' : '<span class="tag" style="margin-left:5px;color:#94a3b8;">未選項目</span>') +
+                  planTag +
                 '</div>' +
                 '<div style="display:flex;gap:4px;flex-wrap:wrap;">' +
                   '<button type="button" class="btn-sm ' + (item.att ? '' : 'btn-primary') + '" data-action="openAtt" data-id="' + Utils.esc(s.id) + '" data-date="' + dateStr + '">' + (item.att ? '補改打卡' : '✓ 打卡') + '</button>' +
-                  '<button type="button" class="btn-sm" data-action="openEditDayPlan" data-id="' + Utils.esc(s.id) + '" data-date="' + dateStr + '" data-slot="' + Utils.esc(item.rawSlot) + '">✏️ 項目</button>' +
+                  '<button type="button" class="btn-sm" data-action="openEditDayPlan" data-id="' + Utils.esc(s.id) + '" data-date="' + dateStr + '" data-slot="' + Utils.esc(item.rawSlot) + '">✎ 項目</button>' +
                   '<button type="button" class="btn-sm" data-action="openPlan" data-id="' + Utils.esc(s.id) + '">📋 課表</button>' +
                   (isToday ? '<button type="button" class="btn-sm" style="background:#f1f5f9;" data-action="dismissTodayStudent" data-id="' + Utils.esc(s.id) + '">✓ 已上完</button>' : '') +
                   (item.source === 'book' ? '<button type="button" class="btn-sm btn-danger" data-action="removeBooking" data-id="' + Utils.esc(s.id) + '" data-date="' + dateStr + '" data-slot="' + Utils.esc(item.rawSlot) + '">取消</button>' : '') +
                 '</div>' +
               '</div>' +
-              (latestStatus && latestStatus.status ? '<div style="margin-top:6px;font-size:12px;color:#475569;">📝 最新近況（' + Utils.esc(String(latestStatus.date || '').slice(5)) + '）：' + Utils.esc(latestStatus.status) + '</div>' : '') +
-              (nextRem ? '<div class="reminder-banner"><div class="reminder-banner-text"><strong>🔔 提醒' + (nextRem.reminderDate ? '（' + Utils.esc(nextRem.reminderDate.slice(5)) + '）' : '') + '：</strong>' + Utils.esc(nextRem.text) + '</div><button type="button" class="btn-xs" style="flex-shrink:0;background:#fff;" data-action="markRemDone" data-id="' + Utils.esc(s.id) + '" data-date="' + Utils.esc(nextRem.recDate) + '">✓ 已提醒</button></div>' : '') +
+              statusRow + remRow +
             '</div>';
           }).join('');
 
@@ -1325,6 +1347,13 @@
             if (due.planActive) topBadges += '<span class="tag ' + (due.planOverdue ? 'tag-red' : 'tag-amber') + '">換課表·' + Utils.esc(due.planBadge) + '</span>';
             if (due.inbodyActive) topBadges += '<span class="tag ' + (due.inbodyOverdue ? 'tag-red' : 'tag-amber') + '">InBody·' + Utils.esc(due.inbodyBadge) + '</span>';
 
+            var statusStripHtml = latestStatus
+              ? '<div class="status-strip" style="margin-top:8px;"><strong>📝 近況（' + Utils.esc(String(latestStatus.date || '').slice(5)) + '）：</strong>' + (latestStatus.statusTags && latestStatus.statusTags.length ? '[' + Utils.esc(latestStatus.statusTags.join('、')) + '] ' : '') + Utils.esc(latestStatus.status) + '</div>'
+              : '';
+            var remBannerHtml = nextRem
+              ? '<div class="reminder-banner" style="margin-top:6px;"><div class="reminder-banner-text"><strong>🔔 提醒' + (nextRem.reminderDate ? '（' + Utils.esc(nextRem.reminderDate.slice(5)) + '）' : '') + '：</strong>' + Utils.esc(nextRem.text) + '</div><button type="button" class="btn-xs" style="flex-shrink:0;background:#fff;" data-action="markRemDone" data-id="' + Utils.esc(s.id) + '" data-date="' + Utils.esc(nextRem.recDate) + '">✓ 已提醒</button></div>'
+              : '';
+
             return '<div class="student-card">' +
               '<div>' +
                 '<div class="student-header">' +
@@ -1334,8 +1363,7 @@
                   '</div>' +
                   '<div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;">' + topBadges + '</div>' +
                 '</div>' +
-                (latestStatus ? '<div class="status-strip" style="margin-top:8px;"><strong>📝 近況（' + Utils.esc(String(latestStatus.date || '').slice(5)) + '）：</strong>' + (latestStatus.statusTags && latestStatus.statusTags.length ? '[' + Utils.esc(latestStatus.statusTags.join('、')) + '] ' : '') + Utils.esc(latestStatus.status) + '</div>' : '') +
-                (nextRem ? '<div class="reminder-banner" style="margin-top:6px;"><div class="reminder-banner-text"><strong>🔔 提醒' + (nextRem.reminderDate ? '（' + Utils.esc(nextRem.reminderDate.slice(5)) + '）' : '') + '：</strong>' + Utils.esc(nextRem.text) + '</div><button type="button" class="btn-xs" style="flex-shrink:0;background:#fff;" data-action="markRemDone" data-id="' + Utils.esc(s.id) + '" data-date="' + Utils.esc(nextRem.recDate) + '">✓ 已提醒</button></div>' : '') +
+                statusStripHtml + remBannerHtml +
                 '<div class="student-summary" style="margin-top:8px;">' +
                   '<div>📋 課表：' + (tplNames ? '<strong>' + Utils.esc(tplNames) + '</strong>' : '尚未建立') + ' <span style="color:var(--muted);">（' + Utils.esc(due.planElapsedText) + '）</span></div>' +
                   '<div style="margin-top:2px;">📈 InBody：' + (latestIb ? '<strong>' + latestIb.weight + 'kg</strong> / 肌 ' + latestIb.muscle + 'kg / 脂 ' + latestIb.pbf + '%' : '尚無紀錄') + ' <span style="color:var(--muted);">（' + Utils.esc(due.inbodyElapsedText) + '）</span></div>' +
@@ -1351,8 +1379,8 @@
                   '<div class="more-dropdown" id="moreMenu_' + Utils.esc(s.id) + '">' +
                     '<button type="button" data-action="openBooking" data-id="' + Utils.esc(s.id) + '">📅 預約下次上課</button>' +
                     '<button type="button" data-action="openInbody" data-id="' + Utils.esc(s.id) + '">📈 InBody 追蹤</button>' +
-                    '<button type="button" data-action="openStudent" data-id="' + Utils.esc(s.id) + '">✏️ 編輯學員資料</button>' +
-                    '<button type="button" class="danger-item" data-action="deleteStudent" data-id="' + Utils.esc(s.id) + '">🗑️ 刪除學員</button>' +
+                    '<button type="button" data-action="openStudent" data-id="' + Utils.esc(s.id) + '">✎ 編輯學員資料</button>' +
+                    '<button type="button" class="danger-item" data-action="deleteStudent" data-id="' + Utils.esc(s.id) + '">🗑 刪除學員</button>' +
                   '</div>' +
                 '</div>' +
               '</div>' +
@@ -1388,7 +1416,7 @@
       openEditDayPlan: function(studentId, dateStr, oldSlot) {
         var s = Domain.getStudent(studentId);
         if (!s) return;
-        document.getElementById('editDayPlanTitle').textContent = '✏️ 編輯項目：' + s.name + '（' + dateStr.slice(5) + '）';
+        document.getElementById('editDayPlanTitle').textContent = '編輯項目：' + s.name + '（' + dateStr.slice(5) + '）';
         document.getElementById('edpStudentId').value = studentId;
         document.getElementById('edpDate').value = dateStr;
         document.getElementById('edpOldSlot').value = oldSlot || '';
@@ -1439,7 +1467,7 @@
         ui.activeStudentId = studentId;
         var s = Domain.getStudent(studentId);
         if (!s) return;
-        document.getElementById('quickStatusTitle').textContent = '💬 更新近況：' + s.name;
+        document.getElementById('quickStatusTitle').textContent = '更新近況：' + s.name;
         var today = Utils.todayStr();
         document.getElementById('qsDate').value = today;
         var existing = (s.attendance || []).find(function(a) { return a.date === today && a.isStatusOnly; });
@@ -1480,7 +1508,7 @@
         var idx = s.attendance.findIndex(function(a) { return a.date === date; });
         if (idx !== -1 && !s.attendance[idx].isStatusOnly) {
           var ex = s.attendance[idx];
-          ex.status = (ex.status ? ex.status + NL : '') + '📝 近況：' + combinedStatus;
+          ex.status = (ex.status ? ex.status + NL : '') + '[近況] ' + combinedStatus;
           if (nextReminder) {
             ex.nextReminder = nextReminder;
             ex.reminderDate = reminderDate || ex.reminderDate || '';
@@ -1527,14 +1555,14 @@
         ui.bookSelectedMuscles = UI.parseMusclesFromText(b.planNote || '');
         Modals.renderBookMuscleChips();
         document.getElementById('bookingEditBanner').style.display = 'block';
-        document.getElementById('bookSubmitBtn').textContent = '✓ 儲存預約修改';
+        document.getElementById('bookSubmitBtn').textContent = '儲存預約修改';
         document.getElementById('bookCancelEditBtn').style.display = 'inline-flex';
       },
       openBooking: function(studentId) {
         ui.activeStudentId = studentId;
         var s = Domain.getStudent(studentId);
         if (!s) return;
-        document.getElementById('bookingModalTitle').textContent = '📅 預約下次上課：' + s.name;
+        document.getElementById('bookingModalTitle').textContent = '預約下次上課：' + s.name;
         document.getElementById('bookPlanPreset').innerHTML = UI.buildTemplateSelectHtml(s);
         Modals.resetBookingEditor(s);
         Modals.renderBookingList();
@@ -1550,10 +1578,11 @@
         });
         if (!bookings.length) { box.innerHTML = '<div style="font-size:13px;color:var(--muted);">目前尚無指定預約日期</div>'; return; }
         box.innerHTML = bookings.map(function(b) {
+          var planHtml = b.planNote ? '<div style="font-size:12px;color:#92400e;margin-top:3px;font-weight:700;">🎯 預計訓練：' + Utils.esc(b.planNote) + '</div>' : '';
           return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f0f9ff;border:1px solid #bae6fd;padding:8px 10px;border-radius:9px;">' +
-            '<div><strong style="font-size:13px;color:#0369a1;">' + Utils.esc(Utils.formatChineseDate(b.date)) + '</strong>' + UI.getSlotBadgeHtml(b.slot) + (b.planNote ? '<div style="font-size:12px;color:#92400e;margin-top:3px;font-weight:700;">🎯 預計訓練：' + Utils.esc(b.planNote) + '</div>' : '') + '</div>' +
+            '<div><strong style="font-size:13px;color:#0369a1;">' + Utils.esc(Utils.formatChineseDate(b.date)) + '</strong>' + UI.getSlotBadgeHtml(b.slot) + planHtml + '</div>' +
             '<div style="display:flex;gap:4px;flex-shrink:0;">' +
-              '<button type="button" class="btn-sm" data-action="editBookingInModal" data-date="' + b.date + '" data-slot="' + Utils.esc(b.slot || '') + '">✏️ 編輯</button>' +
+              '<button type="button" class="btn-sm" data-action="editBookingInModal" data-date="' + b.date + '" data-slot="' + Utils.esc(b.slot || '') + '">✎ 編輯</button>' +
               '<button type="button" class="btn-sm btn-danger" data-action="removeBookingInModal" data-date="' + b.date + '" data-slot="' + Utils.esc(b.slot || '') + '">取消</button>' +
             '</div>' +
           '</div>';
@@ -1590,7 +1619,7 @@
         };
         if (id) {
           var idx = state.students.findIndex(function(x) { return x.id === id; });
-          if (idx === -1) { Modals.close('studentModal'); UI.renderAll(); Utils.toast('⚠️ 這位學員已在另一台裝置被刪除'); return; }
+          if (idx === -1) { Modals.close('studentModal'); UI.renderAll(); Utils.toast('這位學員已在另一台裝置被刪除'); return; }
           state.students[idx] = Object.assign(state.students[idx], payload);
         } else {
           state.students.push(Object.assign({ id: 'st_' + Date.now(), plan: '', bookedDates: [], templates: [], workouts: [], attendance: [], inbody: [] }, payload));
@@ -1645,11 +1674,11 @@
         document.getElementById('modeStatusBtn').classList.toggle('active', isStatus);
         document.getElementById('classOnlyFields').style.display = isStatus ? 'none' : 'block';
         document.getElementById('statusOnlyTagsGroup').style.display = isStatus ? 'block' : 'none';
-        document.getElementById('attStatusLabel').textContent = isStatus ? '📝 非上課日近況更新（不計入上課堂數）' : '💪 本次訓練狀況 / 執行課表內容';
+        document.getElementById('attStatusLabel').textContent = isStatus ? '非上課日近況更新（不計入上課堂數）' : '本次訓練狀況 / 執行課表內容';
         document.getElementById('attEditorPanel').style.background = isStatus ? '#fffbeb' : '#f0fdfa';
         document.getElementById('attEditorPanel').style.borderColor = isStatus ? '#fde68a' : '#99f6e4';
         var submitBtn = document.getElementById('saveAttSubmitBtn');
-        submitBtn.textContent = isStatus ? '✓ 儲存非上課日近況（不增加堂數）' : '✓ 儲存上課打卡與筆記';
+        submitBtn.textContent = isStatus ? '儲存非上課日近況（不增加堂數）' : '儲存上課打卡與筆記';
         submitBtn.className = isStatus ? 'btn-amber' : 'btn-primary';
       },
       renderAttendanceForm: function() {
@@ -1658,7 +1687,8 @@
         var nextRem = Domain.getActiveNextReminder(s), pinBox = document.getElementById('pinnedNextReminderBox');
         if (nextRem) {
           pinBox.style.display = 'block';
-          pinBox.innerHTML = '<div class="reminder-banner" style="margin-top:0;"><div class="reminder-banner-text"><strong>🔔 上次留下的提醒' + (nextRem.reminderDate ? '（指定 ' + Utils.esc(nextRem.reminderDate) + '）' : '（' + Utils.esc(nextRem.recDate) + '）') + '：</strong><br>' + Utils.esc(nextRem.text) + '</div><button type="button" class="btn-xs" style="background:#fff;flex-shrink:0;" data-action="markRemDone" data-id="' + Utils.esc(s.id) + '" data-date="' + Utils.esc(nextRem.recDate) + '">✓ 已提醒</button></div>';
+          var remWhen = nextRem.reminderDate ? ('（指定 ' + Utils.esc(nextRem.reminderDate) + '）') : ('（' + Utils.esc(nextRem.recDate) + '）');
+          pinBox.innerHTML = '<div class="reminder-banner" style="margin-top:0;"><div class="reminder-banner-text"><strong>🔔 上次留下的提醒' + remWhen + '：</strong><br>' + Utils.esc(nextRem.text) + '</div><button type="button" class="btn-xs" style="background:#fff;flex-shrink:0;" data-action="markRemDone" data-id="' + Utils.esc(s.id) + '" data-date="' + Utils.esc(nextRem.recDate) + '">✓ 已提醒</button></div>';
         } else {
           pinBox.style.display = 'none';
         }
@@ -1680,7 +1710,7 @@
         var badge = document.getElementById('dayCheckStatusBadge'), remBtn = document.getElementById('removeAttBtn');
         if (existing) {
           Modals.setAttMode(existing.isStatusOnly ? 'status' : 'class');
-          badge.textContent = existing.isStatusOnly ? '📝 非上課日近況' : '✓ 已上課打卡';
+          badge.textContent = existing.isStatusOnly ? '非上課日近況' : '已上課打卡';
           badge.className = existing.isStatusOnly ? 'tag tag-amber' : 'tag tag-green';
           remBtn.style.display = 'inline-flex';
           ui.selectedMuscles = (existing.muscles || []).slice();
@@ -1769,7 +1799,7 @@
         ui.activeStudentId = studentId;
         var s = Domain.getStudent(studentId);
         if (!s) return;
-        document.getElementById('historyModalTitle').textContent = s.name + ' — 📜 歷史紀錄與出勤月曆';
+        document.getElementById('historyModalTitle').textContent = s.name + ' — 歷史紀錄與出勤月曆';
         var dStr = targetDate || Utils.todayStr(), p = dStr.split('-').map(Number);
         ui.calYear = p[0]; ui.calMonth = p[1] - 1; ui.selectedDateStr = dStr;
         Modals.renderHistoryModal();
@@ -1817,14 +1847,15 @@
               return '<span class="tag ' + (isSt ? 'tag-amber' : 'tag-green') + '" style="margin-left:4px;">' + Utils.esc(m) + '</span>';
             }).join('');
             var remDoneTag = rec.reminderDone ? ' <span class="tag" style="background:#e2e8f0;color:#475569;">✓ 已提醒</span>' : '';
+            var stBlock = rec.status ? '<div class="note-block note-status"><strong>' + (isSt ? '📝 近況更新：' : '💪 訓練狀況：') + '</strong><br>' + Utils.esc(rec.status) + '</div>' : '';
+            var cmBlock = rec.comm ? '<div class="note-block note-comm"><strong>💬 溝通回應：</strong><br>' + Utils.esc(rec.comm) + '</div>' : '';
+            var nxBlock = rec.nextReminder ? '<div class="note-block note-next ' + (rec.reminderDone ? 'is-done' : '') + '"><strong>🔔 下次提醒' + (rec.reminderDate ? '（指定 ' + Utils.esc(rec.reminderDate) + '）' : '') + '：</strong>' + remDoneTag + '<br>' + Utils.esc(rec.nextReminder) + '</div>' : '';
             return '<div class="timeline-card ' + (isSt ? 'is-status-card' : '') + '">' +
               '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">' +
                 '<div><strong>' + Utils.esc(Utils.formatChineseDate(rec.date)) + '</strong>' + badgeHtml + tags + '</div>' +
-                '<button type="button" class="btn-sm" data-action="editHistDate" data-date="' + rec.date + '">✏️ 編輯</button>' +
+                '<button type="button" class="btn-sm" data-action="editHistDate" data-date="' + rec.date + '">✎ 編輯</button>' +
               '</div>' +
-              (rec.status ? '<div class="note-block note-status"><strong>' + (isSt ? '📝 近況更新：' : '💪 訓練狀況：') + '</strong><br>' + Utils.esc(rec.status) + '</div>' : '') +
-              (rec.comm ? '<div class="note-block note-comm"><strong>💬 溝通回應：</strong><br>' + Utils.esc(rec.comm) + '</div>' : '') +
-              (rec.nextReminder ? '<div class="note-block note-next ' + (rec.reminderDone ? 'is-done' : '') + '"><strong>🔔 下次提醒' + (rec.reminderDate ? '（指定 ' + Utils.esc(rec.reminderDate) + '）' : '') + '：</strong>' + remDoneTag + '<br>' + Utils.esc(rec.nextReminder) + '</div>' : '') +
+              stBlock + cmBlock + nxBlock +
             '</div>';
           }).join('');
       },
@@ -1835,7 +1866,7 @@
         if (!s) return;
         document.getElementById('planModalTitle').textContent = s.name + ' — 固定課表模板與單次微調';
         document.getElementById('editingTplId').value = '';
-        document.getElementById('wkEditorHeading').textContent = '⚡ 帶入固定課表微調（記錄單次訓練 / 新增模板）';
+        document.getElementById('wkEditorHeading').textContent = '帶入固定課表微調（記錄單次訓練 / 新增模板）';
         document.getElementById('wkDateInput').value = Utils.todayStr();
         document.getElementById('wkTitleInput').value = '';
         document.getElementById('exerciseRowsContainer').innerHTML = '';
@@ -1854,7 +1885,7 @@
           ? '<option value="">尚無固定模板</option>'
           : tpls.map(function(t) { return '<option value="' + Utils.esc(t.id) + '">' + Utils.esc(t.title) + '</option>'; }).join('');
         var box = document.getElementById('templateListContainer');
-        if (!tpls.length) { box.innerHTML = '<div class="panel" style="font-size:13px;color:var(--muted);">尚未建立固定課表模板，可在下方填寫動作後按「📌 存為固定週期模板」。</div>'; return; }
+        if (!tpls.length) { box.innerHTML = '<div class="panel" style="font-size:13px;color:var(--muted);">尚未建立固定課表模板，可在下方填寫動作後按「存為固定週期模板」。</div>'; return; }
         box.innerHTML = tpls.map(function(t) {
           var exSummary = (t.exercises || []).map(function(ex, i) { return (i + 1) + '. ' + Utils.esc(ex.name) + (ex.sets ? ' (' + Utils.esc(ex.sets) + ')' : ''); }).join(' ｜ ');
           return '<div class="tpl-card">' +
@@ -1862,7 +1893,7 @@
               '<div><span class="tag tag-blue">固定模板</span><strong style="margin-left:6px;font-size:15px;">' + Utils.esc(t.title) + '</strong></div>' +
               '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
                 '<button type="button" class="btn-sm btn-primary" data-action="useTplForToday" data-id="' + Utils.esc(t.id) + '">⚡ 帶入微調</button>' +
-                '<button type="button" class="btn-sm" data-action="editTpl" data-id="' + Utils.esc(t.id) + '">✏️ 編輯</button>' +
+                '<button type="button" class="btn-sm" data-action="editTpl" data-id="' + Utils.esc(t.id) + '">✎ 編輯</button>' +
                 '<button type="button" class="btn-sm" data-action="copyLineTpl" data-id="' + Utils.esc(t.id) + '">💬 LINE</button>' +
                 '<button type="button" class="btn-sm btn-danger" data-action="deleteTpl" data-id="' + Utils.esc(t.id) + '">刪除</button>' +
               '</div>' +
@@ -1876,7 +1907,7 @@
         var tpl = s && (s.templates || []).find(function(t) { return t.id === tplId; });
         if (!tpl) { Utils.toast('請先選擇課表模板'); return; }
         document.getElementById('editingTplId').value = isEditingTpl ? tpl.id : '';
-        document.getElementById('wkEditorHeading').textContent = isEditingTpl ? ('✏️ 修改固定模板：' + tpl.title) : ('⚡ 已帶入「' + tpl.title + '」');
+        document.getElementById('wkEditorHeading').textContent = isEditingTpl ? ('修改固定模板：' + tpl.title) : ('已帶入「' + tpl.title + '」');
         document.getElementById('wkDateInput').value = Utils.todayStr();
         document.getElementById('wkTitleInput').value = tpl.title || '';
         document.getElementById('exerciseRowsContainer').innerHTML = '';
@@ -1885,7 +1916,7 @@
       },
       prepareNewTpl: function() {
         document.getElementById('editingTplId').value = '';
-        document.getElementById('wkEditorHeading').textContent = '＋ 建立新的固定週期模板';
+        document.getElementById('wkEditorHeading').textContent = '建立新的固定週期模板';
         document.getElementById('wkDateInput').value = Utils.todayStr();
         document.getElementById('wkTitleInput').value = '';
         document.getElementById('exerciseRowsContainer').innerHTML = '';
@@ -1916,7 +1947,7 @@
         }
         s.lastPlanDate = today;
         document.getElementById('editingTplId').value = '';
-        document.getElementById('wkEditorHeading').textContent = '⚡ 帶入固定課表微調（記錄單次訓練 / 新增模板）';
+        document.getElementById('wkEditorHeading').textContent = '帶入固定課表微調（記錄單次訓練 / 新增模板）';
         Store.save(true); Modals.renderTemplateList(); UI.renderAll(); Utils.toast('已儲存固定週期模板');
       },
       deleteTpl: function(tplId) {
@@ -1929,8 +1960,8 @@
         var s = Domain.getStudent(ui.activeStudentId);
         var tpl = s && (s.templates || []).find(function(t) { return t.id === tplId; });
         if (!tpl) return;
-        var lines = ['📋 ' + s.name + ' 專屬固定課表', '🎯 主題：' + tpl.title, '--------------------'];
-        tpl.exercises.forEach(function(ex, i) { lines.push((i + 1) + '. ' + ex.name + (ex.sets ? '（' + ex.sets + '）' : '')); if (ex.note) lines.push('   💡 ' + ex.note); });
+        var lines = ['【' + s.name + ' 專屬固定課表】', '主題：' + tpl.title, '--------------------'];
+        tpl.exercises.forEach(function(ex, i) { lines.push((i + 1) + '. ' + ex.name + (ex.sets ? '（' + ex.sets + '）' : '')); if (ex.note) lines.push('   提醒：' + ex.note); });
         navigator.clipboard.writeText(lines.join(NL)).then(function() { Utils.toast('已複製 LINE 排版課表'); });
       },
       addExRow: function(ex) {
@@ -1976,8 +2007,8 @@
       copyLineWk: function(wkId) {
         var s = Domain.getStudent(ui.activeStudentId), wk = s && s.workouts.find(function(w) { return w.id === wkId; });
         if (!wk) return;
-        var lines = ['📋 ' + s.name + ' 訓練課表紀錄（' + wk.date + '）', '🎯 主題：' + wk.title, '--------------------'];
-        wk.exercises.forEach(function(ex, i) { lines.push((i + 1) + '. ' + ex.name + (ex.sets ? '（' + ex.sets + '）' : '')); if (ex.note) lines.push('   💡 ' + ex.note); });
+        var lines = ['【' + s.name + ' 訓練課表紀錄（' + wk.date + '）】', '主題：' + wk.title, '--------------------'];
+        wk.exercises.forEach(function(ex, i) { lines.push((i + 1) + '. ' + ex.name + (ex.sets ? '（' + ex.sets + '）' : '')); if (ex.note) lines.push('   提醒：' + ex.note); });
         navigator.clipboard.writeText(lines.join(NL)).then(function() { Utils.toast('已複製 LINE 排版課表'); });
       },
       renderWorkoutHistoryList: function() {
@@ -2165,7 +2196,7 @@
         if (!cBtn || !cTxt) return;
         if (!state.settings.gasUrl) { cBtn.classList.remove('connected'); cTxt.textContent = '雲端同步'; return; }
         cBtn.classList.add('connected');
-        if (syncStatus === 'syncing') cTxt.textContent = '同步中…';
+        if (syncStatus === 'syncing') cTxt.textContent = '同步中...';
         else if (syncStatus === 'error') cTxt.textContent = '同步失敗';
         else if (syncStatus === 'ok') cTxt.textContent = '已同步 ' + syncOkTime;
         else cTxt.textContent = '已綁定雲端';
@@ -2205,11 +2236,11 @@
             var now = new Date();
             syncStatus = 'ok'; syncOkTime = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
             state.settings.lastSync = now.toLocaleString('zh-TW'); Store.persistLocal();
-            if (!silent) { logEl.textContent = '✅ 同步完成，共 ' + state.students.length + ' 位學員（' + state.settings.lastSync + '）'; Utils.toast(res.needPush ? '已同步並上傳本機資料' : '已同步，雲端與本機一致'); }
+            if (!silent) { logEl.textContent = '同步完成，共 ' + state.students.length + ' 位學員（' + state.settings.lastSync + '）'; Utils.toast(res.needPush ? '已同步並上傳本機資料' : '已同步，雲端與本機一致'); }
           })
           .catch(function(err) {
             syncStatus = 'error';
-            if (!silent) { logEl.textContent = '❌ 同步失敗：' + (err && err.message ? err.message : '連不上雲端'); Utils.toast('雲端同步失敗'); }
+            if (!silent) { logEl.textContent = '同步失敗：' + (err && err.message ? err.message : '連不上雲端'); Utils.toast('雲端同步失敗'); }
           })
           .then(function() {
             syncBusy = false; CloudSync.updatePill();
