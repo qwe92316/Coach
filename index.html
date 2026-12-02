@@ -151,9 +151,10 @@
 
     .chip-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
     .status-chip-grid { display: flex; flex-wrap: wrap; gap: 6px; }
-    .chip-btn { justify-content: center; padding: 8px 6px; font-size: 12.5px; font-weight: 700; border-radius: 9px; background: #fff; border: 1px solid var(--border); }
+    .chip-btn { justify-content: center; padding: 7px 6px; font-size: 12.5px; font-weight: 700; border-radius: 9px; background: #fff; border: 1px solid var(--border); }
     .chip-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .chip-btn.status-active { background: var(--amber); color: #fff; border-color: var(--amber); }
+    .chip-add-btn { border-style: dashed; border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
 
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; }
     .cal-dow { font-size: 11px; font-weight: 700; color: var(--muted); padding: 4px 0; }
@@ -304,7 +305,7 @@
   </div>
 
   <div class="modal-backdrop" id="editDayPlanModal">
-    <div class="modal" style="max-width:440px;">
+    <div class="modal" style="max-width:460px;">
       <div class="modal-head"><h2 id="editDayPlanTitle">✏️ 編輯當日訓練項目</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="editDayPlanModal">✕</button></div>
       <div class="modal-body">
         <input type="hidden" id="edpStudentId" />
@@ -320,12 +321,16 @@
           </select>
         </div>
         <div class="form-group">
-          <label class="form-label">快速選擇固定課表或部位</label>
+          <label class="form-label">快速帶入固定課表（選填）</label>
           <select id="edpPresetSelect"></select>
         </div>
         <div class="form-group">
+          <label class="form-label">常見訓練部位（可複選）</label>
+          <div class="chip-grid" id="edpMuscleChips"></div>
+        </div>
+        <div class="form-group">
           <label class="form-label">當日預計訓練項目</label>
-          <input type="text" id="edpPlanInput" placeholder="例如：一、胸肩三頭 / 臀腿 / 核心..." />
+          <input type="text" id="edpPlanInput" placeholder="點選上方部位複選，或直接輸入..." />
         </div>
       </div>
       <div class="modal-foot">
@@ -374,9 +379,12 @@
   </div>
 
   <div class="modal-backdrop" id="bookingModal">
-    <div class="modal" style="max-width:480px;">
+    <div class="modal" style="max-width:490px;">
       <div class="modal-head"><h2 id="bookingModalTitle">📅 預約下次上課</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="bookingModal">✕</button></div>
       <div class="modal-body">
+        <div id="bookingEditBanner" style="display:none;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;padding:7px 10px;border-radius:9px;font-size:12.5px;font-weight:700;margin-bottom:10px;">
+          ✏️ 正在編輯既有預約（修改後請按下方儲存）
+        </div>
         <div class="form-group">
           <label class="form-label">1. 選擇日期與時段</label>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -391,12 +399,16 @@
         </div>
         <div class="form-group">
           <label class="form-label">2. 下次上課要練什麼（選填）</label>
-          <select id="bookPlanPreset" style="margin-bottom:6px;"></select>
-          <input type="text" id="bookPlanNoteInput" placeholder="例如：一、胸肩三頭 / 臀腿 / 核心..." />
+          <select id="bookPlanPreset" style="margin-bottom:7px;"></select>
+          <div class="chip-grid" id="bookMuscleChips" style="margin-bottom:7px;"></div>
+          <input type="text" id="bookPlanNoteInput" placeholder="點選上方部位複選，或直接輸入..." />
         </div>
-        <button type="button" class="btn-primary" style="width:100%;justify-content:center;padding:10px;" data-action="addBookingDate">+ 確認新增預約</button>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn-primary" id="bookSubmitBtn" style="flex:1;justify-content:center;padding:10px;" data-action="addBookingDate">+ 確認新增預約</button>
+          <button type="button" id="bookCancelEditBtn" style="display:none;padding:10px 12px;" data-action="cancelEditBooking">取消編輯</button>
+        </div>
         <div style="margin-top:14px;">
-          <div style="font-size:13px;font-weight:700;margin-bottom:6px;">已預約的未來上課（可隨時取消）：</div>
+          <div style="font-size:13px;font-weight:700;margin-bottom:6px;">已預約的未來上課（可編輯或取消）：</div>
           <div id="bookedDatesList" style="display:flex;flex-direction:column;gap:6px;"></div>
         </div>
       </div>
@@ -462,7 +474,8 @@
                 </select>
               </div>
               <select id="attNextBookPlanSelect" style="margin-top:6px;"></select>
-              <input type="text" id="attNextBookPlan" placeholder="或直接輸入訓練項目..." style="margin-top:6px;" />
+              <div class="chip-grid" id="attNextBookMuscleChips" style="margin-top:6px;"></div>
+              <input type="text" id="attNextBookPlan" placeholder="點選部位複選，或直接輸入..." style="margin-top:6px;" />
             </div>
           </div>
           <button type="button" class="btn-primary" id="saveAttSubmitBtn" style="width:100%;justify-content:center;padding:11px;" data-action="saveAtt">✓ 儲存上課打卡與筆記</button>
@@ -517,7 +530,7 @@
           </div>
           <div class="grid-2" style="margin-bottom:10px;">
             <div><label class="form-label">執行日期</label><input type="date" id="wkDateInput" /></div>
-            <div><label class="form-label">課表名稱</label><input type="text" id="wkTitleInput" placeholder="例如：一、胸肩三頭" /></div>
+            <div><label class="form-label">課表名稱（儲存單次紀錄會同步到預約日）</label><input type="text" id="wkTitleInput" placeholder="例如：背二頭核心" /></div>
           </div>
           <label class="form-label">動作項目條列</label>
           <div id="exerciseRowsContainer"></div>
@@ -579,7 +592,7 @@
         </div>
         <div class="form-group">
           <label class="form-label">訓練項目（選填）</label>
-          <input type="text" id="tempPlanNoteInput" placeholder="例如：胸肩三頭、臀腿..." />
+          <input type="text" id="tempPlanNoteInput" placeholder="例如：胸、肩、三頭..." />
         </div>
       </div>
       <div class="modal-foot"><button type="button" data-action="closeModal" data-target="tempAddModal">取消</button><button type="button" class="btn-primary" data-action="confirmTempAdd">加入名單</button></div>
@@ -605,7 +618,7 @@
 
   <script>
     var STORAGE_KEY = 'coach_pwa_data_v3';
-    var MUSCLES = ['胸', '背', '臀腿', '肩', '二頭', '三頭', '核心', '有氧'];
+    var DEFAULT_MUSCLES = ['胸', '背', '肩', '二頭', '三頭', '臀', '腿', '核心'];
     var STATUS_TAGS = ['延遲性痠痛', '關節/舊傷回饋', '生理期', '睡眠/疲勞', '有氧', '自主訓練', '請假/調課'];
     var WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
     var SLOT_ORDER = { '早': 1, '午': 2, '晚': 3, '': 4 };
@@ -613,7 +626,7 @@
     var ADVANCE_REMIND_DAYS = 7;
 
     var state = {
-      settings: { planDays: 28, inbodyDays: 30, gasUrl: '', lastSync: '' },
+      settings: { planDays: 28, inbodyDays: 30, gasUrl: '', lastSync: '', customMuscles: DEFAULT_MUSCLES.slice() },
       students: [],
       tombstones: {},
       tempToday: { date: '', items: [] },
@@ -633,6 +646,10 @@
       selectedMuscles: [],
       selectedStatusTags: [],
       qsSelectedTags: [],
+      bookSelectedMuscles: [],
+      edpSelectedMuscles: [],
+      attBookSelectedMuscles: [],
+      editingBookingOrig: null,
       activeChartMetric: 'weight'
     };
 
@@ -678,7 +695,7 @@
       },
       esc: function(s) {
         if (s === null || s === undefined) return '';
-        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        return String(s).replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"').replace(/'/g, ''');
       },
       toast: function(msg) {
         var t = document.getElementById('toast');
@@ -691,6 +708,23 @@
 
     var knownSnap = {}, knownTs = {};
     var Store = {
+      getMuscles: function() {
+        if (!Array.isArray(state.settings.customMuscles) || !state.settings.customMuscles.length) {
+          state.settings.customMuscles = DEFAULT_MUSCLES.slice();
+        }
+        return state.settings.customMuscles;
+      },
+      addCustomMuscle: function(name) {
+        var clean = String(name || '').trim();
+        if (!clean) return false;
+        var list = Store.getMuscles();
+        if (list.indexOf(clean) === -1) {
+          list.push(clean);
+          Store.persistLocal();
+          return true;
+        }
+        return false;
+      },
       normalizeBookings: function(rawList, fallbackSlot) {
         if (!Array.isArray(rawList)) return [];
         return rawList.map(function(item) {
@@ -791,7 +825,10 @@
           var raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('coach_pwa_data_v2') || localStorage.getItem('coach_pwa_data_v1');
           if (raw) {
             var parsed = JSON.parse(raw);
-            state.settings = Object.assign({ planDays: 28, inbodyDays: 30, gasUrl: '', lastSync: '' }, parsed.settings || {});
+            state.settings = Object.assign({ planDays: 28, inbodyDays: 30, gasUrl: '', lastSync: '', customMuscles: DEFAULT_MUSCLES.slice() }, parsed.settings || {});
+            if (!Array.isArray(state.settings.customMuscles) || !state.settings.customMuscles.length) {
+              state.settings.customMuscles = DEFAULT_MUSCLES.slice();
+            }
             state.students = Array.isArray(parsed.students) ? parsed.students.filter(Boolean) : [];
             state.tombstones = (parsed.tombstones && typeof parsed.tombstones === 'object') ? parsed.tombstones : {};
             var tt = parsed.tempToday || { date: today, items: [] };
@@ -988,21 +1025,28 @@
         var icon = slot === '早' ? '🌅 ' : (slot === '午' ? '☀️ ' : '🌙 ');
         return '<span class="tag ' + cls + '" style="margin-left:5px;">' + icon + slot + '</span>';
       },
-      buildWorkoutOptionsHtml: function(s) {
-        var html = '<option value="">-- 快速選擇固定課表或部位（選填）--</option>';
+      buildTemplateSelectHtml: function(s) {
+        var html = '<option value="">-- 快速帶入該學員固定課表（選填）--</option>';
         if (s && Array.isArray(s.templates) && s.templates.length) {
-          html += '<optgroup label="📌 該學員固定課表">';
           s.templates.forEach(function(t) {
-            if (t && t.title) html += '<option value="' + Utils.esc(t.title) + '">' + Utils.esc(t.title) + '</option>';
+            if (t && t.title) html += '<option value="' + Utils.esc(t.title) + '">📋 ' + Utils.esc(t.title) + '</option>';
           });
-          html += '</optgroup>';
         }
-        html += '<optgroup label="💪 常見訓練部位">';
-        ['胸肩三頭', '背＋二頭', '臀腿訓練', '上肢推拉', '全身循環'].concat(MUSCLES).forEach(function(m) {
-          html += '<option value="' + Utils.esc(m) + '">' + Utils.esc(m) + '</option>';
-        });
-        html += '</optgroup>';
         return html;
+      },
+      buildMuscleChipGridHtml: function(selectedArr, toggleAction, targetKey) {
+        var list = Store.getMuscles();
+        var html = list.map(function(m) {
+          var isAct = selectedArr.indexOf(m) !== -1;
+          return '<button type="button" class="chip-btn ' + (isAct ? 'active' : '') + '" data-action="' + toggleAction + '" data-muscle="' + Utils.esc(m) + '">' + Utils.esc(m) + '</button>';
+        }).join('');
+        html += '<button type="button" class="chip-btn chip-add-btn" data-action="promptAddMuscle" data-target="' + targetKey + '">+ 新增</button>';
+        return html;
+      },
+      parseMusclesFromText: function(text) {
+        var list = Store.getMuscles();
+        var parts = String(text || '').split(/[、,，+＋/／\s]+/).map(function(x) { return x.trim(); }).filter(Boolean);
+        return parts.filter(function(p) { return list.indexOf(p) !== -1; });
       },
       switchTab: function(tabName) {
         ui.activeTab = tabName;
@@ -1132,7 +1176,7 @@
         if (s && Array.isArray(s.templates) && s.templates.length) {
           s.templates.forEach(function(t) { if (t && t.title) html += '<option value="' + Utils.esc(t.title) + '">📋 ' + Utils.esc(t.title) + '</option>'; });
         }
-        ['胸肩三頭', '背＋二頭', '臀腿訓練'].concat(MUSCLES).forEach(function(m) {
+        Store.getMuscles().forEach(function(m) {
           html += '<option value="' + Utils.esc(m) + '">' + Utils.esc(m) + '</option>';
         });
         planSel.innerHTML = html;
@@ -1323,6 +1367,23 @@
       open: function(id) { UI.closeAllMoreMenus(); var el = document.getElementById(id); if (el) el.classList.add('open'); },
       close: function(id) { var el = document.getElementById(id); if (el) el.classList.remove('open'); },
 
+      renderEdpMuscleChips: function() {
+        document.getElementById('edpMuscleChips').innerHTML = UI.buildMuscleChipGridHtml(ui.edpSelectedMuscles, 'toggleEdpMuscle', 'edp');
+      },
+      renderBookMuscleChips: function() {
+        document.getElementById('bookMuscleChips').innerHTML = UI.buildMuscleChipGridHtml(ui.bookSelectedMuscles, 'toggleBookMuscle', 'book');
+      },
+      renderAttBookMuscleChips: function() {
+        document.getElementById('attNextBookMuscleChips').innerHTML = UI.buildMuscleChipGridHtml(ui.attBookSelectedMuscles, 'toggleAttBookMuscle', 'attBook');
+      },
+      refreshAllMuscleChipGrids: function() {
+        if (document.getElementById('muscleChips')) Modals.renderMuscleChips();
+        if (document.getElementById('bookMuscleChips')) Modals.renderBookMuscleChips();
+        if (document.getElementById('edpMuscleChips')) Modals.renderEdpMuscleChips();
+        if (document.getElementById('attNextBookMuscleChips')) Modals.renderAttBookMuscleChips();
+        UI.updateWcalQuickPlanOptions();
+      },
+
       openEditDayPlan: function(studentId, dateStr, oldSlot) {
         var s = Domain.getStudent(studentId);
         if (!s) return;
@@ -1337,8 +1398,10 @@
         var currentPlan = book ? (book.planNote || '') : (temp ? (temp.planNote || '') : '');
 
         document.getElementById('edpSlotSelect').value = currentSlot;
-        document.getElementById('edpPresetSelect').innerHTML = UI.buildWorkoutOptionsHtml(s);
+        document.getElementById('edpPresetSelect').innerHTML = UI.buildTemplateSelectHtml(s);
         document.getElementById('edpPlanInput').value = currentPlan;
+        ui.edpSelectedMuscles = UI.parseMusclesFromText(currentPlan);
+        Modals.renderEdpMuscleChips();
         Modals.open('editDayPlanModal');
       },
       saveDayPlanEdit: function() {
@@ -1437,16 +1500,42 @@
         Utils.toast('已更新近況（不計入上課堂數）');
       },
 
+      resetBookingEditor: function(s) {
+        ui.editingBookingOrig = null;
+        ui.bookSelectedMuscles = [];
+        var tmr = new Date(); tmr.setDate(tmr.getDate() + 1);
+        document.getElementById('bookDateInput').value = Utils.toDateStr(tmr);
+        document.getElementById('bookSlotInput').value = s ? (s.defaultSlot || '') : '';
+        document.getElementById('bookPlanPreset').value = '';
+        document.getElementById('bookPlanNoteInput').value = '';
+        document.getElementById('bookingEditBanner').style.display = 'none';
+        document.getElementById('bookSubmitBtn').textContent = '+ 確認新增預約';
+        document.getElementById('bookCancelEditBtn').style.display = 'none';
+        Modals.renderBookMuscleChips();
+      },
+      startEditBooking: function(dateStr, slotStr) {
+        var s = Domain.getStudent(ui.activeStudentId);
+        if (!s) return;
+        var b = (s.bookedDates || []).find(function(x) { return x.date === dateStr && (x.slot || '') === (slotStr || ''); });
+        if (!b) return;
+        ui.editingBookingOrig = { date: b.date, slot: b.slot || '' };
+        document.getElementById('bookDateInput').value = b.date;
+        document.getElementById('bookSlotInput').value = b.slot || '';
+        document.getElementById('bookPlanPreset').value = '';
+        document.getElementById('bookPlanNoteInput').value = b.planNote || '';
+        ui.bookSelectedMuscles = UI.parseMusclesFromText(b.planNote || '');
+        Modals.renderBookMuscleChips();
+        document.getElementById('bookingEditBanner').style.display = 'block';
+        document.getElementById('bookSubmitBtn').textContent = '✓ 儲存預約修改';
+        document.getElementById('bookCancelEditBtn').style.display = 'inline-flex';
+      },
       openBooking: function(studentId) {
         ui.activeStudentId = studentId;
         var s = Domain.getStudent(studentId);
         if (!s) return;
         document.getElementById('bookingModalTitle').textContent = '📅 預約下次上課：' + s.name;
-        var tmr = new Date(); tmr.setDate(tmr.getDate() + 1);
-        document.getElementById('bookDateInput').value = Utils.toDateStr(tmr);
-        document.getElementById('bookSlotInput').value = s.defaultSlot || '';
-        document.getElementById('bookPlanPreset').innerHTML = UI.buildWorkoutOptionsHtml(s);
-        document.getElementById('bookPlanNoteInput').value = '';
+        document.getElementById('bookPlanPreset').innerHTML = UI.buildTemplateSelectHtml(s);
+        Modals.resetBookingEditor(s);
         Modals.renderBookingList();
         Modals.open('bookingModal');
       },
@@ -1462,7 +1551,10 @@
         box.innerHTML = bookings.map(function(b) {
           return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f0f9ff;border:1px solid #bae6fd;padding:8px 10px;border-radius:9px;">' +
             '<div><strong style="font-size:13px;color:#0369a1;">' + Utils.esc(Utils.formatChineseDate(b.date)) + '</strong>' + UI.getSlotBadgeHtml(b.slot) + (b.planNote ? '<div style="font-size:12px;color:#92400e;margin-top:3px;font-weight:700;">🎯 預計訓練：' + Utils.esc(b.planNote) + '</div>' : '') + '</div>' +
-            '<button type="button" class="btn-sm btn-danger" style="flex-shrink:0;" data-action="removeBookingInModal" data-date="' + b.date + '" data-slot="' + Utils.esc(b.slot || '') + '">取消</button>' +
+            '<div style="display:flex;gap:4px;flex-shrink:0;">' +
+              '<button type="button" class="btn-sm" data-action="editBookingInModal" data-date="' + b.date + '" data-slot="' + Utils.esc(b.slot || '') + '">✏️ 編輯</button>' +
+              '<button type="button" class="btn-sm btn-danger" data-action="removeBookingInModal" data-date="' + b.date + '" data-slot="' + Utils.esc(b.slot || '') + '">取消</button>' +
+            '</div>' +
           '</div>';
         }).join('');
       },
@@ -1579,8 +1671,9 @@
         document.getElementById('attDatePicker').value = ui.selectedDateStr;
         document.getElementById('attNextBookDate').value = '';
         document.getElementById('attNextBookSlot').value = s.defaultSlot || '';
-        document.getElementById('attNextBookPlanSelect').innerHTML = UI.buildWorkoutOptionsHtml(s);
+        document.getElementById('attNextBookPlanSelect').innerHTML = UI.buildTemplateSelectHtml(s);
         document.getElementById('attNextBookPlan').value = '';
+        ui.attBookSelectedMuscles = [];
 
         var existing = (s.attendance || []).find(function(a) { return a.date === ui.selectedDateStr; });
         var badge = document.getElementById('dayCheckStatusBadge'), remBtn = document.getElementById('removeAttBtn');
@@ -1608,12 +1701,11 @@
           document.getElementById('attReminderDate').value = '';
         }
         Modals.renderMuscleChips();
+        Modals.renderAttBookMuscleChips();
         Modals.renderAttStatusTagChips();
       },
       renderMuscleChips: function() {
-        document.getElementById('muscleChips').innerHTML = MUSCLES.map(function(m) {
-          return '<button type="button" class="chip-btn ' + (ui.selectedMuscles.includes(m) ? 'active' : '') + '" data-action="toggleMuscle" data-muscle="' + m + '">' + m + '</button>';
-        }).join('');
+        document.getElementById('muscleChips').innerHTML = UI.buildMuscleChipGridHtml(ui.selectedMuscles, 'toggleMuscle', 'att');
       },
       renderAttStatusTagChips: function() {
         document.getElementById('attStatusTagChips').innerHTML = STATUS_TAGS.map(function(t) {
@@ -1849,11 +1941,33 @@
       saveWk: function() {
         var s = Domain.getStudent(ui.activeStudentId);
         if (!s) return;
-        var date = document.getElementById('wkDateInput').value || Utils.todayStr(), title = document.getElementById('wkTitleInput').value.trim() || '單次訓練課表';
+        var date = document.getElementById('wkDateInput').value || Utils.todayStr();
+        var title = document.getElementById('wkTitleInput').value.trim() || '單次訓練課表';
         var exercises = Modals.collectFormExercises();
         if (!exercises.length) { Utils.toast('請至少填寫一個動作項目'); return; }
         s.workouts.push({ id: 'wk_' + Date.now(), date: date, title: title, exercises: exercises });
-        Store.save(true); Modals.renderWorkoutHistoryList(); UI.renderAll(); Utils.toast('已儲存單次執行課表紀錄');
+
+        var syncMsg = '已儲存單次課表紀錄';
+        var dayBooks = (s.bookedDates || []).filter(function(b) { return b.date === date; });
+        var isTodayTemp = (date === Utils.todayStr() && state.tempToday.date === date)
+          ? (state.tempToday.items || []).filter(function(it) { return it.id === s.id; })
+          : [];
+
+        if (dayBooks.length > 0) {
+          var hasDiff = dayBooks.some(function(b) { return b.planNote && b.planNote !== title; });
+          if (!hasDiff || confirm('該日已預約的訓練項目為「' + dayBooks.map(function(b) { return b.planNote; }).filter(Boolean).join(' / ') + '」，是否同步更新為「' + title + '」？\n（按「確定」覆蓋，按「取消」保留原預約項目）')) {
+            dayBooks.forEach(function(b) { b.planNote = title; });
+            syncMsg = '已儲存課表並同步更新至 ' + date.slice(5) + ' 預約項目';
+          }
+        } else if (isTodayTemp.length > 0) {
+          isTodayTemp.forEach(function(t) { t.planNote = title; });
+          syncMsg = '已儲存課表並同步更新至今日項目';
+        } else {
+          Domain.addBooking(s.id, date, s.defaultSlot || '', title);
+          syncMsg = '已儲存課表並自動建立 ' + date.slice(5) + ' 預約項目';
+        }
+
+        Store.save(true); Modals.renderWorkoutHistoryList(); UI.renderAll(); Utils.toast(syncMsg);
       },
       deleteWk: function(wkId) { var s = Domain.getStudent(ui.activeStudentId); if (!s) return; s.workouts = s.workouts.filter(function(w) { return w.id !== wkId; }); Store.save(true); Modals.renderWorkoutHistoryList(); UI.renderAll(); Utils.toast('已刪除課表紀錄'); },
       copyLineWk: function(wkId) {
@@ -2160,15 +2274,25 @@
       }
       else if (act === 'saveQuickStatus') Modals.saveQuickStatus();
       else if (act === 'openBooking') Modals.openBooking(id);
+      else if (act === 'editBookingInModal') Modals.startEditBooking(date, slot);
+      else if (act === 'cancelEditBooking') Modals.resetBookingEditor(Domain.getStudent(ui.activeStudentId));
       else if (act === 'addBookingDate') {
         var bD = document.getElementById('bookDateInput').value, bS = document.getElementById('bookSlotInput').value, bP = document.getElementById('bookPlanNoteInput').value.trim();
         if (!bD) { Utils.toast('請選擇日期'); return; }
+        var wasEditing = !!ui.editingBookingOrig;
+        if (ui.editingBookingOrig) {
+          Domain.removeBooking(ui.activeStudentId, ui.editingBookingOrig.date, ui.editingBookingOrig.slot);
+        }
         Domain.addBooking(ui.activeStudentId, bD, bS, bP);
-        document.getElementById('bookPlanNoteInput').value = ''; document.getElementById('bookPlanPreset').value = '';
-        Store.save(true); Modals.renderBookingList(); UI.renderAll(); Utils.toast('已預約 ' + bD);
+        Modals.resetBookingEditor(Domain.getStudent(ui.activeStudentId));
+        Store.save(true); Modals.renderBookingList(); UI.renderAll();
+        Utils.toast(wasEditing ? '已更新預約內容' : ('已預約 ' + bD));
       }
       else if (act === 'removeBookingInModal') {
         Domain.removeBooking(ui.activeStudentId, date, slot);
+        if (ui.editingBookingOrig && ui.editingBookingOrig.date === date && ui.editingBookingOrig.slot === slot) {
+          Modals.resetBookingEditor(Domain.getStudent(ui.activeStudentId));
+        }
         Store.save(true); Modals.renderBookingList(); UI.renderAll(); Utils.toast('已取消預約');
       }
       else if (act === 'removeBooking') {
@@ -2202,10 +2326,53 @@
       else if (act === 'setAttMode') Modals.setAttMode(btn.getAttribute('data-mode'));
       else if (act === 'calPrev') Modals.changeCalMonth(-1);
       else if (act === 'calNext') Modals.changeCalMonth(1);
+      else if (act === 'promptAddMuscle') {
+        var newM = prompt('請輸入要新增的訓練部位／分類名稱（例如：有氧、功能性、伸展）：');
+        if (newM && newM.trim()) {
+          var cleanM = newM.trim();
+          var added = Store.addCustomMuscle(cleanM);
+          var targetKey = btn.getAttribute('data-target');
+          if (targetKey === 'book' && ui.bookSelectedMuscles.indexOf(cleanM) === -1) {
+            ui.bookSelectedMuscles.push(cleanM);
+            document.getElementById('bookPlanNoteInput').value = ui.bookSelectedMuscles.join('、');
+          } else if (targetKey === 'edp' && ui.edpSelectedMuscles.indexOf(cleanM) === -1) {
+            ui.edpSelectedMuscles.push(cleanM);
+            document.getElementById('edpPlanInput').value = ui.edpSelectedMuscles.join('、');
+          } else if (targetKey === 'att' && ui.selectedMuscles.indexOf(cleanM) === -1) {
+            ui.selectedMuscles.push(cleanM);
+          } else if (targetKey === 'attBook' && ui.attBookSelectedMuscles.indexOf(cleanM) === -1) {
+            ui.attBookSelectedMuscles.push(cleanM);
+            document.getElementById('attNextBookPlan').value = ui.attBookSelectedMuscles.join('、');
+          }
+          Modals.refreshAllMuscleChipGrids();
+          Utils.toast(added ? ('已新增訓練部位「' + cleanM + '」') : ('已選取「' + cleanM + '」'));
+        }
+      }
       else if (act === 'toggleMuscle') {
         var m = btn.getAttribute('data-muscle');
         ui.selectedMuscles = ui.selectedMuscles.includes(m) ? ui.selectedMuscles.filter(function(x) { return x !== m; }) : ui.selectedMuscles.concat([m]);
         Modals.renderMuscleChips();
+      }
+      else if (act === 'toggleBookMuscle') {
+        var bm = btn.getAttribute('data-muscle');
+        ui.bookSelectedMuscles = ui.bookSelectedMuscles.includes(bm) ? ui.bookSelectedMuscles.filter(function(x) { return x !== bm; }) : ui.bookSelectedMuscles.concat([bm]);
+        document.getElementById('bookPlanNoteInput').value = ui.bookSelectedMuscles.join('、');
+        document.getElementById('bookPlanPreset').value = '';
+        Modals.renderBookMuscleChips();
+      }
+      else if (act === 'toggleEdpMuscle') {
+        var em = btn.getAttribute('data-muscle');
+        ui.edpSelectedMuscles = ui.edpSelectedMuscles.includes(em) ? ui.edpSelectedMuscles.filter(function(x) { return x !== em; }) : ui.edpSelectedMuscles.concat([em]);
+        document.getElementById('edpPlanInput').value = ui.edpSelectedMuscles.join('、');
+        document.getElementById('edpPresetSelect').value = '';
+        Modals.renderEdpMuscleChips();
+      }
+      else if (act === 'toggleAttBookMuscle') {
+        var abm = btn.getAttribute('data-muscle');
+        ui.attBookSelectedMuscles = ui.attBookSelectedMuscles.includes(abm) ? ui.attBookSelectedMuscles.filter(function(x) { return x !== abm; }) : ui.attBookSelectedMuscles.concat([abm]);
+        document.getElementById('attNextBookPlan').value = ui.attBookSelectedMuscles.join('、');
+        document.getElementById('attNextBookPlanSelect').value = '';
+        Modals.renderAttBookMuscleChips();
       }
       else if (act === 'toggleAttStatusTag') {
         var sTag = btn.getAttribute('data-tag');
@@ -2249,10 +2416,16 @@
         Modals.renderAttendanceForm();
       } else if (target.id === 'bookPlanPreset' && target.value) {
         document.getElementById('bookPlanNoteInput').value = target.value;
+        ui.bookSelectedMuscles = [];
+        Modals.renderBookMuscleChips();
       } else if (target.id === 'edpPresetSelect' && target.value) {
         document.getElementById('edpPlanInput').value = target.value;
+        ui.edpSelectedMuscles = [];
+        Modals.renderEdpMuscleChips();
       } else if (target.id === 'attNextBookPlanSelect' && target.value) {
         document.getElementById('attNextBookPlan').value = target.value;
+        ui.attBookSelectedMuscles = [];
+        Modals.renderAttBookMuscleChips();
       } else if (target.id === 'wcalQuickBookSelect') {
         UI.updateWcalQuickPlanOptions();
       }
