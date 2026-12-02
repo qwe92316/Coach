@@ -272,7 +272,6 @@
     </section>
   </main>
 
-  <!-- 新增/編輯學員視窗 -->
   <div class="modal-backdrop" id="studentModal">
     <div class="modal" style="max-width:540px;">
       <div class="modal-head"><h2 id="studentModalTitle">新增學員</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="studentModal">✕</button></div>
@@ -304,7 +303,6 @@
     </div>
   </div>
 
-  <!-- 編輯當日預計訓練項目視窗 -->
   <div class="modal-backdrop" id="editDayPlanModal">
     <div class="modal" style="max-width:440px;">
       <div class="modal-head"><h2 id="editDayPlanTitle">✏️ 編輯當日訓練項目</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="editDayPlanModal">✕</button></div>
@@ -337,7 +335,6 @@
     </div>
   </div>
 
-  <!-- 快速更新近況視窗 -->
   <div class="modal-backdrop" id="quickStatusModal">
     <div class="modal" style="max-width:500px;">
       <div class="modal-head"><h2 id="quickStatusTitle">💬 更新學員近況（非上課日）</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="quickStatusModal">✕</button></div>
@@ -376,7 +373,6 @@
     </div>
   </div>
 
-  <!-- 預約下次上課日期與訓練內容視窗 -->
   <div class="modal-backdrop" id="bookingModal">
     <div class="modal" style="max-width:480px;">
       <div class="modal-head"><h2 id="bookingModalTitle">📅 預約下次上課</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="bookingModal">✕</button></div>
@@ -408,7 +404,6 @@
     </div>
   </div>
 
-  <!-- 專注當次打卡視窗（獨立於歷史紀錄） -->
   <div class="modal-backdrop" id="attendanceModal">
     <div class="modal" style="max-width:620px;">
       <div class="modal-head">
@@ -476,7 +471,6 @@
     </div>
   </div>
 
-  <!-- 獨立「📜 歷史紀錄與整月出勤月曆」視窗 -->
   <div class="modal-backdrop" id="historyModal">
     <div class="modal">
       <div class="modal-head">
@@ -502,7 +496,6 @@
     </div>
   </div>
 
-  <!-- 專屬課表視窗 -->
   <div class="modal-backdrop" id="planModal">
     <div class="modal">
       <div class="modal-head"><h2 id="planModalTitle">專屬課表與固定週期模板</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="planModal">✕</button></div>
@@ -542,7 +535,6 @@
     </div>
   </div>
 
-  <!-- InBody 視窗 -->
   <div class="modal-backdrop" id="inbodyModal">
     <div class="modal">
       <div class="modal-head"><h2 id="inbodyModalTitle">InBody 身體組成追蹤</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="inbodyModal">✕</button></div>
@@ -571,7 +563,6 @@
     </div>
   </div>
 
-  <!-- 臨時加課視窗 -->
   <div class="modal-backdrop" id="tempAddModal">
     <div class="modal" style="max-width:420px;">
       <div class="modal-head"><h2>+ 當日臨時加課</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="tempAddModal">✕</button></div>
@@ -595,7 +586,6 @@
     </div>
   </div>
 
-  <!-- 雲端同步視窗 -->
   <div class="modal-backdrop" id="cloudModal">
     <div class="modal" style="max-width:540px;">
       <div class="modal-head"><h2>☁️ Google 試算表雙向雲端同步</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="cloudModal">✕</button></div>
@@ -614,9 +604,6 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    /* ==========================================================================
-       1. CONSTANTS & APP STATE
-       ========================================================================== */
     var STORAGE_KEY = 'coach_pwa_data_v3';
     var MUSCLES = ['胸', '背', '臀腿', '肩', '二頭', '三頭', '核心', '有氧'];
     var STATUS_TAGS = ['延遲性痠痛', '關節/舊傷回饋', '生理期', '睡眠/疲勞', '有氧', '自主訓練', '請假/調課'];
@@ -649,9 +636,6 @@
       activeChartMetric: 'weight'
     };
 
-    /* ==========================================================================
-       2. DATE & FORMATTING UTILS
-       ========================================================================== */
     var Utils = {
       toDateStr: function(d) {
         return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -694,7 +678,7 @@
       },
       esc: function(s) {
         if (s === null || s === undefined) return '';
-        return String(s).replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"').replace(/'/g, ''');
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
       },
       toast: function(msg) {
         var t = document.getElementById('toast');
@@ -705,9 +689,6 @@
       }
     };
 
-    /* ==========================================================================
-       3. STORAGE & DATA NORMALIZATION
-       ========================================================================== */
     var knownSnap = {}, knownTs = {};
     var Store = {
       normalizeBookings: function(rawList, fallbackSlot) {
@@ -851,9 +832,6 @@
       }
     };
 
-    /* ==========================================================================
-       4. DOMAIN BUSINESS LOGIC
-       ========================================================================== */
     var Domain = {
       getStudent: function(id) {
         return state.students.find(function(x) { return x.id === id; }) || null;
@@ -1003,9 +981,6 @@
       }
     };
 
-    /* ==========================================================================
-       5. UI RENDERING
-       ========================================================================== */
     var UI = {
       getSlotBadgeHtml: function(slot) {
         if (!slot) return '';
@@ -1192,8 +1167,10 @@
             }
             (s.attendance || []).forEach(function(a) {
               if (!a.reminderDone && a.nextReminder && a.nextReminder.trim() && a.reminderDate && a.reminderDate <= todayStr) {
+                var rDiff = Utils.daysBetween(a.reminderDate, todayStr);
+                var rBadge = (rDiff && rDiff > 0) ? ('已逾期 ' + rDiff + ' 天') : '今日提醒';
                 dueItems.push({
-                  name: s.name, id: s.id, type: '近況追蹤', isOverdue: true, badge: '今日提醒', action: 'openHistory', attDate: a.date,
+                  name: s.name, id: s.id, type: '近況追蹤', isOverdue: true, badge: rBadge, action: 'openHistory', attDate: a.date,
                   detail: '指定 ' + a.reminderDate + '：' + a.nextReminder.trim()
                 });
               }
@@ -1342,9 +1319,6 @@
       }
     };
 
-    /* ==========================================================================
-       6. MODALS CONTROLLERS
-       ========================================================================== */
     var Modals = {
       open: function(id) { UI.closeAllMoreMenus(); var el = document.getElementById(id); if (el) el.classList.add('open'); },
       close: function(id) { var el = document.getElementById(id); if (el) el.classList.remove('open'); },
@@ -1562,7 +1536,6 @@
         Store.save(false); Modals.close('tempAddModal'); UI.renderAll(); Utils.toast('已加入今日上課名單');
       },
 
-      /* --- Attendance Modal (Focused on logging a session) --- */
       openAttendance: function(studentId, targetDate) {
         ui.activeStudentId = studentId;
         var s = Domain.getStudent(studentId);
@@ -1699,7 +1672,6 @@
         Store.save(true); Modals.renderAttendanceForm(); UI.renderAll(); Utils.toast('已刪除此日紀錄');
       },
 
-      /* --- Standalone History & Calendar Modal --- */
       openHistory: function(studentId, targetDate) {
         ui.activeStudentId = studentId;
         var s = Domain.getStudent(studentId);
@@ -1764,7 +1736,6 @@
           }).join('');
       },
 
-      /* --- Plan & Templates Modal --- */
       openPlan: function(studentId) {
         ui.activeStudentId = studentId;
         var s = Domain.getStudent(studentId);
@@ -1901,7 +1872,6 @@
         }).join('');
       },
 
-      /* --- InBody Modal --- */
       openInbody: function(studentId) {
         ui.activeStudentId = studentId;
         var s = Domain.getStudent(studentId);
@@ -1962,9 +1932,6 @@
       }
     };
 
-    /* ==========================================================================
-       7. GOOGLE SHEETS TWO-WAY CLOUD SYNC
-       ========================================================================== */
     var syncBusy = false, syncAgain = false, syncAgainLoud = false, syncTimer = null, syncStatus = 'idle', syncOkTime = '';
     var CloudSync = {
       openModal: function() {
@@ -2104,7 +2071,8 @@
         return fetch(url + (url.indexOf('?') !== -1 ? '&' : '?') + 'action=getAll&t=' + Date.now())
           .then(function(res) { return res.text(); })
           .then(function(text) {
-            var data = JSON.parse(text);
+            var data;
+            try { data = JSON.parse(text); } catch (e) { throw new Error('雲端回應格式不符，請確認網址為 /exec 結尾且權限設為所有人'); }
             if (!data || data.ok !== true) throw new Error((data && data.error) || '雲端回應異常');
             return Array.isArray(data.students) ? data.students : [];
           })
@@ -2138,9 +2106,6 @@
       tick: function() { if (state.settings.gasUrl && document.visibilityState === 'visible') CloudSync.syncNow(true); }
     };
 
-    /* ==========================================================================
-       8. SINGLE DELEGATED EVENT DISPATCHER
-       ========================================================================== */
     document.addEventListener('click', function(e) {
       var btn = e.target.closest('[data-action]');
       if (!btn) {
@@ -2295,7 +2260,6 @@
 
     document.getElementById('searchInput').addEventListener('input', UI.renderAll);
 
-    /* Boot */
     Store.load();
     UI.renderAll();
     CloudSync.tick();
