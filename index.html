@@ -618,6 +618,7 @@
 
   <script>
     var STORAGE_KEY = 'coach_pwa_data_v3';
+    var NL = String.fromCharCode(10);
     var DEFAULT_MUSCLES = ['胸', '背', '肩', '二頭', '三頭', '臀', '腿', '核心'];
     var STATUS_TAGS = ['延遲性痠痛', '關節/舊傷回饋', '生理期', '睡眠/疲勞', '有氧', '自主訓練', '請假/調課'];
     var WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
@@ -760,7 +761,7 @@
         if (status && status.trim()) p.push((isStatusOnly ? '📝 近況更新：' : '💪 訓練狀況：') + status.trim());
         if (comm && comm.trim()) p.push('💬 溝通回應：' + comm.trim());
         if (nextReminder && nextReminder.trim()) p.push('🔔 下次提醒：' + nextReminder.trim());
-        return p.join('\n');
+        return p.join(NL);
       },
       migrateTemplates: function(s) {
         if (!Array.isArray(s.templates)) s.templates = [];
@@ -1479,7 +1480,7 @@
         var idx = s.attendance.findIndex(function(a) { return a.date === date; });
         if (idx !== -1 && !s.attendance[idx].isStatusOnly) {
           var ex = s.attendance[idx];
-          ex.status = (ex.status ? ex.status + '\n' : '') + '📝 近況：' + combinedStatus;
+          ex.status = (ex.status ? ex.status + NL : '') + '📝 近況：' + combinedStatus;
           if (nextReminder) {
             ex.nextReminder = nextReminder;
             ex.reminderDate = reminderDate || ex.reminderDate || '';
@@ -1723,7 +1724,7 @@
         });
         var box = document.getElementById('attStatusInput');
         var cur = box.value.trim();
-        box.value = cur ? (lines.join('\n') + '\n\n' + cur) : lines.join('\n');
+        box.value = cur ? (lines.join(NL) + NL + NL + cur) : lines.join(NL);
         Utils.toast('已帶入課表');
       },
       saveAtt: function() {
@@ -1930,7 +1931,7 @@
         if (!tpl) return;
         var lines = ['📋 ' + s.name + ' 專屬固定課表', '🎯 主題：' + tpl.title, '--------------------'];
         tpl.exercises.forEach(function(ex, i) { lines.push((i + 1) + '. ' + ex.name + (ex.sets ? '（' + ex.sets + '）' : '')); if (ex.note) lines.push('   💡 ' + ex.note); });
-        navigator.clipboard.writeText(lines.join('\n')).then(function() { Utils.toast('已複製 LINE 排版課表'); });
+        navigator.clipboard.writeText(lines.join(NL)).then(function() { Utils.toast('已複製 LINE 排版課表'); });
       },
       addExRow: function(ex) {
         ex = ex || { name: '', weight: '', sets: '', note: '' };
@@ -1954,8 +1955,10 @@
           : [];
 
         if (dayBooks.length > 0) {
+          var existingNames = dayBooks.map(function(b) { return b.planNote; }).filter(Boolean).join(' / ');
           var hasDiff = dayBooks.some(function(b) { return b.planNote && b.planNote !== title; });
-          if (!hasDiff || confirm('該日已預約的訓練項目為「' + dayBooks.map(function(b) { return b.planNote; }).filter(Boolean).join(' / ') + '」，是否同步更新為「' + title + '」？\n（按「確定」覆蓋，按「取消」保留原預約項目）')) {
+          var okToOverwrite = !hasDiff || confirm('該日已預約的訓練項目為「' + existingNames + '」，是否同步更新為「' + title + '」？（按「確定」覆蓋，按「取消」保留原預約項目）');
+          if (okToOverwrite) {
             dayBooks.forEach(function(b) { b.planNote = title; });
             syncMsg = '已儲存課表並同步更新至 ' + date.slice(5) + ' 預約項目';
           }
@@ -1975,7 +1978,7 @@
         if (!wk) return;
         var lines = ['📋 ' + s.name + ' 訓練課表紀錄（' + wk.date + '）', '🎯 主題：' + wk.title, '--------------------'];
         wk.exercises.forEach(function(ex, i) { lines.push((i + 1) + '. ' + ex.name + (ex.sets ? '（' + ex.sets + '）' : '')); if (ex.note) lines.push('   💡 ' + ex.note); });
-        navigator.clipboard.writeText(lines.join('\n')).then(function() { Utils.toast('已複製 LINE 排版課表'); });
+        navigator.clipboard.writeText(lines.join(NL)).then(function() { Utils.toast('已複製 LINE 排版課表'); });
       },
       renderWorkoutHistoryList: function() {
         var s = Domain.getStudent(ui.activeStudentId), box = document.getElementById('workoutHistoryList');
