@@ -265,7 +265,7 @@
         <div class="panel-row" style="margin-bottom:8px;">
           <div>
             <strong style="font-size:15px;">&#128197; 學員換課表 ＆ InBody 提醒日設定總覽</strong>
-            <div style="font-size:12px;color:var(--muted);">直接設定明確提醒日期，系統會自動計算距離上次已過幾週</div>
+            <div style="font-size:12px;color:var(--muted);">可直接修改上次換課表日期與下次提醒日期，系統會自動計算距離上次已過幾週</div>
           </div>
         </div>
         <div id="studentReminderSettingsList"></div>
@@ -513,6 +513,17 @@
     <div class="modal">
       <div class="modal-head"><h2 id="planModalTitle">專屬課表與固定週期模板</h2><button type="button" class="btn-sm" data-action="closeModal" data-target="planModal">&#10005;</button></div>
       <div class="modal-body">
+        <div class="panel" style="background:#f0fdfa;border-color:#99f6e4;padding:10px 12px;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+            <strong style="font-size:13px;color:var(--primary);">&#128197; 上次換課表日期（計算已過週數）</strong>
+            <span class="tag tag-blue" id="planElapsedBadge">尚無上次紀錄</span>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <input type="date" id="planLastChangeDate" style="flex:1;min-width:140px;padding:6px 10px;font-size:13px;" />
+            <button type="button" class="btn-sm" data-action="setPlanDateToday">設為今天</button>
+            <button type="button" class="btn-sm btn-primary" data-action="savePlanLastDateOnly">&#10003; 更新日期</button>
+          </div>
+        </div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
           <div style="font-weight:800;font-size:15px;color:#0369a1;">固定週期課表模板</div>
           <button type="button" class="btn-sm btn-accent" data-action="prepareNewTpl">+ 新增固定模板</button>
@@ -918,12 +929,7 @@
         return list.length ? list[0] : null;
       },
       getLastPlanDate: function(s) {
-        var lastPlan = s.lastPlanDate || '';
-        if (s.templates && s.templates.length) {
-          var latestT = s.templates.slice().sort(function(a, b) { return String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')); })[0].updatedAt;
-          if (latestT && (!lastPlan || latestT > lastPlan)) lastPlan = latestT;
-        }
-        return lastPlan;
+        return (s && s.lastPlanDate) ? s.lastPlanDate : '';
       },
       getLastInbodyDate: function(s) {
         if (!s.inbody || !s.inbody.length) return '';
@@ -1289,13 +1295,17 @@
                 '<div class="rem-dates-grid">' +
                   '<div class="rem-date-box ' + planBoxCls + '">' +
                     '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:4px;flex-wrap:wrap;">' +
-                      '<strong style="font-size:12.5px;">&#128203; 換課表提醒日</strong>' +
+                      '<strong style="font-size:12.5px;">&#128203; 換課表日期設定</strong>' +
                       '<div>' + (st.planBadge ? '<span class="tag ' + (st.planOverdue ? 'tag-red' : 'tag-amber') + '" style="margin-right:4px;">' + Utils.esc(st.planBadge) + '</span>' : '') + '<span class="tag tag-blue">' + Utils.esc(st.planElapsedText) + '</span></div>' +
                     '</div>' +
-                    '<div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;">上次換課表：' + (st.lastPlanDate || '尚未紀錄') + '</div>' +
+                    '<div style="display:flex;gap:5px;align-items:center;margin-bottom:6px;">' +
+                      '<span style="font-size:11.5px;color:var(--muted);white-space:nowrap;">上次換課：</span>' +
+                      '<input type="date" value="' + Utils.esc(st.lastPlanDate) + '" data-action="setDirectLastPlanDate" data-id="' + Utils.esc(s.id) + '" style="padding:4px 7px;font-size:12px;" />' +
+                    '</div>' +
                     '<div style="display:flex;gap:5px;align-items:center;">' +
-                      '<input type="date" value="' + Utils.esc(st.nextPlanDate) + '" data-action="setDirectPlanDate" data-id="' + Utils.esc(s.id) + '" style="padding:5px 8px;font-size:12.5px;" />' +
-                      (st.nextPlanDate ? '<button type="button" class="btn-sm" style="padding:5px 8px;" data-action="clearDirectPlanDate" data-id="' + Utils.esc(s.id) + '">清除</button>' : '') +
+                      '<span style="font-size:11.5px;color:var(--muted);white-space:nowrap;">下次提醒：</span>' +
+                      '<input type="date" value="' + Utils.esc(st.nextPlanDate) + '" data-action="setDirectPlanDate" data-id="' + Utils.esc(s.id) + '" style="padding:4px 7px;font-size:12px;" />' +
+                      (st.nextPlanDate ? '<button type="button" class="btn-sm" style="padding:4px 7px;" data-action="clearDirectPlanDate" data-id="' + Utils.esc(s.id) + '">清除</button>' : '') +
                     '</div>' +
                   '</div>' +
                   '<div class="rem-date-box ' + ibBoxCls + '">' +
@@ -1597,7 +1607,7 @@
         document.getElementById('stName').value = s ? s.name : '';
         document.getElementById('stDefaultSlot').value = s ? (s.defaultSlot || '') : '';
         document.getElementById('stGoal').value = s ? (s.goal || '') : '';
-        document.getElementById('stLastPlanDate').value = s ? (s.lastPlanDate || '') : '';
+        document.getElementById('stLastPlanDate').value = s ? (Domain.getLastPlanDate(s) || '') : '';
         document.getElementById('stNextPlanDate').value = s ? (s.nextPlanDate || '') : '';
         document.getElementById('stNextInbodyDate').value = s ? (s.nextInbodyDate || '') : '';
         document.getElementById('stStartDate').value = s ? (s.startDate || Utils.todayStr()) : Utils.todayStr();
@@ -1860,11 +1870,30 @@
           }).join('');
       },
 
+      refreshPlanLastDateUI: function(s) {
+        if (!s) return;
+        var lastD = Domain.getLastPlanDate(s);
+        var dateInput = document.getElementById('planLastChangeDate');
+        var badge = document.getElementById('planElapsedBadge');
+        if (dateInput) dateInput.value = lastD || '';
+        if (badge) badge.textContent = Utils.formatElapsedWeeks(lastD, Utils.todayStr());
+      },
+      savePlanLastDateOnly: function() {
+        var s = Domain.getStudent(ui.activeStudentId);
+        if (!s) return;
+        var val = document.getElementById('planLastChangeDate').value || '';
+        s.lastPlanDate = val;
+        Store.save(true);
+        Modals.refreshPlanLastDateUI(s);
+        UI.renderAll();
+        Utils.toast(val ? ('已更新上次換課表日期為 ' + val) : '已清除上次換課表日期');
+      },
       openPlan: function(studentId) {
         ui.activeStudentId = studentId;
         var s = Domain.getStudent(studentId);
         if (!s) return;
         document.getElementById('planModalTitle').textContent = s.name + ' — 固定課表模板與單次微調';
+        Modals.refreshPlanLastDateUI(s);
         document.getElementById('editingTplId').value = '';
         document.getElementById('wkEditorHeading').textContent = '帶入固定課表微調（記錄單次訓練 / 新增模板）';
         document.getElementById('wkDateInput').value = Utils.todayStr();
@@ -1936,19 +1965,24 @@
         var exercises = Modals.collectFormExercises();
         if (!exercises.length) { Utils.toast('請至少填寫一個動作項目'); return; }
         var editId = document.getElementById('editingTplId').value;
-        var today = Utils.todayStr();
         if (editId) {
           var idx = s.templates.findIndex(function(t) { return t.id === editId; });
-          if (idx !== -1) s.templates[idx] = { id: editId, title: title, updatedAt: today, exercises: exercises };
+          if (idx !== -1) {
+            var origUpdatedAt = s.templates[idx].updatedAt || '';
+            s.templates[idx] = { id: editId, title: title, updatedAt: origUpdatedAt, exercises: exercises };
+          }
         } else {
           var sameIdx = s.templates.findIndex(function(t) { return t.title === title; });
-          if (sameIdx !== -1) s.templates[sameIdx] = { id: s.templates[sameIdx].id, title: title, updatedAt: today, exercises: exercises };
-          else s.templates.push({ id: 'tpl_' + Date.now(), title: title, updatedAt: today, exercises: exercises });
+          if (sameIdx !== -1) {
+            var origSameUpdatedAt = s.templates[sameIdx].updatedAt || '';
+            s.templates[sameIdx] = { id: s.templates[sameIdx].id, title: title, updatedAt: origSameUpdatedAt, exercises: exercises };
+          } else {
+            s.templates.push({ id: 'tpl_' + Date.now(), title: title, updatedAt: '', exercises: exercises });
+          }
         }
-        s.lastPlanDate = today;
         document.getElementById('editingTplId').value = '';
         document.getElementById('wkEditorHeading').textContent = '帶入固定課表微調（記錄單次訓練 / 新增模板）';
-        Store.save(true); Modals.renderTemplateList(); UI.renderAll(); Utils.toast('已儲存固定週期模板');
+        Store.save(true); Modals.renderTemplateList(); UI.renderAll(); Utils.toast('已儲存固定週期模板（換課表天數維持不變）');
       },
       deleteTpl: function(tplId) {
         var s = Domain.getStudent(ui.activeStudentId);
@@ -2101,6 +2135,7 @@
           clone.plan = '__STRUCTURED__' + JSON.stringify({
             legacy: s.plan && !s.plan.startsWith('__STRUCTURED__') ? s.plan : '',
             defaultSlot: s.defaultSlot || '',
+            lastPlanDate: s.lastPlanDate || '',
             nextPlanDate: s.nextPlanDate || '',
             nextInbodyDate: s.nextInbodyDate || '',
             bookedDates: s.bookedDates || [],
@@ -2129,7 +2164,7 @@
           var templates = Array.isArray(s.templates) ? s.templates : [];
           var workouts = Array.isArray(s.workouts) ? s.workouts : [];
           var bookedDates = Store.normalizeBookings(s.bookedDates, s.defaultSlot || '');
-          var defaultSlot = s.defaultSlot || '', nextPlanDate = s.nextPlanDate || '', nextInbodyDate = s.nextInbodyDate || '', legacyPlan = s.plan || '', attMetaMap = {};
+          var defaultSlot = s.defaultSlot || '', lastPlanDate = s.lastPlanDate || '', nextPlanDate = s.nextPlanDate || '', nextInbodyDate = s.nextInbodyDate || '', legacyPlan = s.plan || '', attMetaMap = {};
           var updatedAt = Number(s.updatedAt) || 0, deleted = s.deleted === true || s.deleted === 'true';
           if (typeof s.plan === 'string' && s.plan.startsWith('__STRUCTURED__')) {
             try {
@@ -2138,6 +2173,7 @@
               if (p.deleted) deleted = true;
               templates = p.templates || []; workouts = p.workouts || [];
               if (p.defaultSlot !== undefined) defaultSlot = p.defaultSlot;
+              if (p.lastPlanDate !== undefined) lastPlanDate = p.lastPlanDate;
               if (p.nextPlanDate !== undefined) nextPlanDate = p.nextPlanDate;
               if (p.nextInbodyDate !== undefined) nextInbodyDate = p.nextInbodyDate;
               if (Array.isArray(p.bookedDates)) bookedDates = Store.normalizeBookings(p.bookedDates, defaultSlot);
@@ -2162,7 +2198,7 @@
               note: a.note || ''
             };
           });
-          var merged = Object.assign({}, s, { plan: legacyPlan, defaultSlot: defaultSlot, nextPlanDate: nextPlanDate, nextInbodyDate: nextInbodyDate, bookedDates: bookedDates, templates: templates, workouts: workouts, attendance: attendance, updatedAt: updatedAt });
+          var merged = Object.assign({}, s, { plan: legacyPlan, defaultSlot: defaultSlot, lastPlanDate: lastPlanDate, nextPlanDate: nextPlanDate, nextInbodyDate: nextInbodyDate, bookedDates: bookedDates, templates: templates, workouts: workouts, attendance: attendance, updatedAt: updatedAt });
           delete merged.deleted;
           if (!Array.isArray(merged.inbody)) merged.inbody = [];
           Store.migrateTemplates(merged);
@@ -2416,6 +2452,15 @@
       else if (act === 'applyTplToAtt') Modals.applyTplToAtt();
       else if (act === 'saveAtt') Modals.saveAtt();
       else if (act === 'removeAtt') Modals.removeAtt();
+      else if (act === 'setPlanDateToday') {
+        var pDateEl = document.getElementById('planLastChangeDate');
+        if (pDateEl) {
+          pDateEl.value = Utils.todayStr();
+          var bEl = document.getElementById('planElapsedBadge');
+          if (bEl) bEl.textContent = Utils.formatElapsedWeeks(pDateEl.value, Utils.todayStr());
+        }
+      }
+      else if (act === 'savePlanLastDateOnly') Modals.savePlanLastDateOnly();
       else if (act === 'prepareNewTpl') Modals.prepareNewTpl();
       else if (act === 'useTplForToday') Modals.loadTplIntoEditor(id, false);
       else if (act === 'editTpl') Modals.loadTplIntoEditor(id, true);
@@ -2439,7 +2484,10 @@
       var target = e.target;
       if (!target) return;
       var act = target.getAttribute('data-action'), id = target.getAttribute('data-id');
-      if (act === 'setDirectPlanDate') {
+      if (act === 'setDirectLastPlanDate') {
+        var s0 = Domain.getStudent(id);
+        if (s0) { s0.lastPlanDate = target.value || ''; Store.save(true); UI.renderAll(); Utils.toast('已更新上次換課表日期'); }
+      } else if (act === 'setDirectPlanDate') {
         var s1 = Domain.getStudent(id);
         if (s1) { s1.nextPlanDate = target.value || ''; Store.save(true); UI.renderAll(); Utils.toast('已設定換課表提醒日'); }
       } else if (act === 'setDirectInbodyDate') {
