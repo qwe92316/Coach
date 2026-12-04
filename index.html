@@ -109,7 +109,8 @@
     .student-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .student-name { font-size: 17px; font-weight: 800; margin: 0; }
     .student-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .status-strip { background: #fffbeb; border: 1px solid #fde68a; border-radius: 9px; padding: 7px 10px; font-size: 12.5px; color: #78350f; }
+    .status-strip { background: #fffbeb; border: 1px solid #fde68a; border-radius: 9px; padding: 7px 10px; font-size: 12.5px; color: #78350f; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .status-strip-text { white-space: pre-wrap; word-break: break-word; flex: 1; }
     .student-summary { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 11px; font-size: 12px; color: #334155; }
 
     .card-actions { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr auto; gap: 5px; position: relative; }
@@ -885,6 +886,7 @@
             if (a.isStatusOnly === undefined) a.isStatusOnly = false;
             if (a.reminderDate === undefined) a.reminderDate = '';
             if (a.reminderDone === undefined) a.reminderDone = false;
+            if (a.statusAck === undefined) a.statusAck = false;
             if (a.status === undefined && a.comm === undefined && a.nextReminder === undefined && a.note) {
               var p = Store.parseCombinedNote(a.note);
               a.status = p.status; a.comm = p.comm; a.nextReminder = p.nextReminder;
@@ -925,7 +927,7 @@
       },
       getLatestStatusUpdate: function(s) {
         if (!s.attendance || !s.attendance.length) return null;
-        var list = s.attendance.filter(function(a) { return a && a.isStatusOnly; }).sort(function(a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
+        var list = s.attendance.filter(function(a) { return a && a.isStatusOnly && !a.statusAck; }).sort(function(a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
         return list.length ? list[0] : null;
       },
       getLastPlanDate: function(s) {
@@ -1036,6 +1038,17 @@
           UI.renderAll();
           Utils.toast('已標記為「已提醒」（歷史紀錄已保留）');
         }
+      },
+      markStatusAck: function(studentId, recDate) {
+        var s = Domain.getStudent(studentId);
+        if (!s) return;
+        var rec = (s.attendance || []).find(function(a) { return a.date === recDate && a.isStatusOnly; });
+        if (rec) {
+          rec.statusAck = true;
+          Store.save(true);
+          UI.renderAll();
+          Utils.toast('已確認近況（歷史紀錄已保留）');
+        }
       }
     };
 
@@ -1102,7 +1115,7 @@
               ? '<span class="tag tag-amber" style="margin-left:5px;">&#127919; ' + Utils.esc(item.planNote) + '</span>'
               : '<span class="tag" style="margin-left:5px;color:#94a3b8;">未選項目</span>';
             var statusRow = (latestStatus && latestStatus.status)
-              ? '<div style="margin-top:6px;font-size:12px;color:#475569;">&#128221; 最新近況（' + Utils.esc(String(latestStatus.date || '').slice(5)) + '）：' + Utils.esc(latestStatus.status) + '</div>'
+              ? '<div style="margin-top:6px;font-size:12px;color:#475569;display:flex;align-items:center;justify-content:space-between;gap:6px;"><span>&#128221; 最新近況（' + Utils.esc(String(latestStatus.date || '').slice(5)) + '）：' + Utils.esc(latestStatus.status) + '</span><button type="button" class="btn-xs" style="flex-shrink:0;background:#fff;" data-action="markStatusAck" data-id="' + Utils.esc(s.id) + '" data-date="' + Utils.esc(latestStatus.date) + '">&#10003; 已確認</button></div>'
               : '';
             var remRow = nextRem
               ? '<div class="reminder-banner"><div class="reminder-banner-text"><strong>&#128276; 提醒' + (nextRem.reminderDate ? '（' + Utils.esc(nextRem.reminderDate.slice(5)) + '）' : '') + '：</strong>' + Utils.esc(nextRem.text) + '</div><button type="button" class="btn-xs" style="flex-shrink:0;background:#fff;" data-action="markRemDone" data-id="' + Utils.esc(s.id) + '" data-date="' + Utils.esc(nextRem.recDate) + '">&#10003; 已提醒</button></div>'
@@ -1358,7 +1371,7 @@
             if (due.inbodyActive) topBadges += '<span class="tag ' + (due.inbodyOverdue ? 'tag-red' : 'tag-amber') + '">InBody·' + Utils.esc(due.inbodyBadge) + '</span>';
 
             var statusStripHtml = latestStatus
-              ? '<div class="status-strip" style="margin-top:8px;"><strong>&#128221; 近況（' + Utils.esc(String(latestStatus.date || '').slice(5)) + '）：</strong>' + (latestStatus.statusTags && latestStatus.statusTags.length ? '[' + Utils.esc(latestStatus.statusTags.join('、')) + '] ' : '') + Utils.esc(latestStatus.status) + '</div>'
+              ? '<div class="status-strip" style="margin-top:8px;"><div class="status-strip-text"><strong>&#128221; 近況（' + Utils.esc(String(latestStatus.date || '').slice(5)) + '）：</strong>' + (latestStatus.statusTags && latestStatus.statusTags.length ? '[' + Utils.esc(latestStatus.statusTags.join('、')) + '] ' : '') + Utils.esc(latestStatus.status) + '</div><button type="button" class="btn-xs" style="flex-shrink:0;background:#fff;" data-action="markStatusAck" data-id="' + Utils.esc(s.id) + '" data-date="' + Utils.esc(latestStatus.date) + '">&#10003; 已確認</button></div>'
               : '';
             var remBannerHtml = nextRem
               ? '<div class="reminder-banner" style="margin-top:6px;"><div class="reminder-banner-text"><strong>&#128276; 提醒' + (nextRem.reminderDate ? '（' + Utils.esc(nextRem.reminderDate.slice(5)) + '）' : '') + '：</strong>' + Utils.esc(nextRem.text) + '</div><button type="button" class="btn-xs" style="flex-shrink:0;background:#fff;" data-action="markRemDone" data-id="' + Utils.esc(s.id) + '" data-date="' + Utils.esc(nextRem.recDate) + '">&#10003; 已提醒</button></div>'
@@ -1528,7 +1541,7 @@
         } else {
           var rec = {
             date: date, isStatusOnly: true, statusTags: ui.qsSelectedTags.slice(), muscles: [],
-            status: combinedStatus, comm: '', nextReminder: nextReminder, reminderDate: reminderDate, reminderDone: false,
+            status: combinedStatus, comm: '', nextReminder: nextReminder, reminderDate: reminderDate, reminderDone: false, statusAck: false,
             note: Store.buildCombinedNote(combinedStatus, '', nextReminder, true)
           };
           if (idx !== -1) s.attendance[idx] = rec; else s.attendance.push(rec);
@@ -1787,7 +1800,7 @@
           date: date, isStatusOnly: isStatusOnly,
           muscles: isStatusOnly ? [] : ui.selectedMuscles.slice(),
           statusTags: isStatusOnly ? ui.selectedStatusTags.slice() : [],
-          status: status, comm: comm, nextReminder: nextReminder, reminderDate: reminderDate, reminderDone: false,
+          status: status, comm: comm, nextReminder: nextReminder, reminderDate: reminderDate, reminderDone: false, statusAck: false,
           note: Store.buildCombinedNote(status, comm, nextReminder, isStatusOnly)
         };
         var idx = s.attendance.findIndex(function(a) { return a.date === date; });
@@ -1851,7 +1864,7 @@
           : sorted.map(function(rec) {
             var isSt = !!rec.isStatusOnly;
             var badgeHtml = isSt
-              ? '<span class="tag tag-amber" style="margin-left:6px;">&#128221; 非上課日近況</span>'
+              ? '<span class="tag tag-amber" style="margin-left:6px;">&#128221; 非上課日近況</span>' + (rec.statusAck ? '<span class="tag" style="margin-left:4px;background:#e2e8f0;color:#475569;">&#10003; 已確認</span>' : '')
               : '<span class="tag tag-green" style="margin-left:6px;">&#10003; 上課打卡</span>';
             var tags = (isSt ? (rec.statusTags || []) : (rec.muscles || [])).map(function(m) {
               return '<span class="tag ' + (isSt ? 'tag-amber' : 'tag-green') + '" style="margin-left:4px;">' + Utils.esc(m) + '</span>';
@@ -2142,7 +2155,7 @@
             templates: s.templates || [],
             workouts: s.workouts || [],
             attendanceMeta: (s.attendance || []).map(function(a) {
-              return { date: a.date, isStatusOnly: !!a.isStatusOnly, statusTags: a.statusTags || [], reminderDate: a.reminderDate || '', reminderDone: !!a.reminderDone };
+              return { date: a.date, isStatusOnly: !!a.isStatusOnly, statusTags: a.statusTags || [], reminderDate: a.reminderDate || '', reminderDone: !!a.reminderDone, statusAck: !!a.statusAck };
             }),
             updatedAt: clone.updatedAt
           });
@@ -2191,6 +2204,7 @@
               statusTags: Array.isArray(meta.statusTags) ? meta.statusTags : (Array.isArray(a.statusTags) ? a.statusTags : []),
               reminderDate: meta.reminderDate !== undefined ? meta.reminderDate : (a.reminderDate || ''),
               reminderDone: meta.reminderDone !== undefined ? !!meta.reminderDone : !!a.reminderDone,
+              statusAck: meta.statusAck !== undefined ? !!meta.statusAck : !!a.statusAck,
               muscles: mArr,
               status: a.status !== undefined ? a.status : p.status,
               comm: a.comm !== undefined ? a.comm : p.comm,
@@ -2332,6 +2346,7 @@
         Store.save(false); UI.renderAll(); Utils.toast('已還原今日所有排課學員');
       }
       else if (act === 'markRemDone') Domain.markReminderDone(id, date);
+      else if (act === 'markStatusAck') Domain.markStatusAck(id, date);
       else if (act === 'openQuickStatus') Modals.openQuickStatus(id);
       else if (act === 'toggleQsTag') {
         var tag = btn.getAttribute('data-tag');
