@@ -662,6 +662,120 @@
       font-size: 11px;
     }
 
+    /* 細項異常與後續維修展開追蹤面板 */
+    .subitem-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .subitem-card.has-issue {
+      border-color: #fca5a5;
+      background: #fef2f2;
+    }
+
+    .subitem-card.has-repaired {
+      border-color: #93c5fd;
+    }
+
+    .subitem-card .subitem-row {
+      border: none;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    .issue-repair-box {
+      padding: 10px;
+      border-top: 1px dashed #fca5a5;
+      background: #fff5f5;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .ir-field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      color: #991b1b;
+      margin-bottom: 3px;
+    }
+
+    .ir-field.repair-sec label {
+      color: #1e40af;
+    }
+
+    .ir-input {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-family: inherit;
+      background: #fff;
+      outline: none;
+    }
+
+    .ir-input:focus {
+      border-color: #2563eb;
+    }
+
+    .ir-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .btn-repair-done {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .btn-repair-done:active {
+      transform: scale(0.97);
+    }
+
+    /* 本月已維修完畢的藍色紀錄列 */
+    .repaired-banner {
+      padding: 7px 10px;
+      border-top: 1px dashed #93c5fd;
+      background: #eff6ff;
+      color: #1e40af;
+      font-size: 11px;
+      line-height: 1.4;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .repaired-banner strong {
+      font-weight: 800;
+    }
+
+    .btn-reopen-repair {
+      flex-shrink: 0;
+      background: #fff;
+      border: 1px solid #93c5fd;
+      color: #1d4ed8;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     /* 彈出視窗 Modal */
     .modal-backdrop {
       position: fixed;
@@ -1418,6 +1532,7 @@
         cat.machines.forEach(m => {
           mData[m.id] = {
             checks: {},
+            itemLogs: {}, // 紀錄各細項的異常與維修歷程: { [idx]: { status: 'issue'|'repaired', issueText, issueDate, repairText, repairDate, editing } }
             lockedOverrides: {},
             disabledOverride: m.disabledMachine ? null : false,
             date: "",
@@ -1439,6 +1554,8 @@
         Object.keys(defaults).forEach(k => {
           if (!appState.records[year][month][k]) {
             appState.records[year][month][k] = defaults[k];
+          } else if (!appState.records[year][month][k].itemLogs) {
+            appState.records[year][month][k].itemLogs = {};
           }
         });
       }
@@ -1709,6 +1826,7 @@
       const cat = EQUIPMENT_SCHEMA.find(c => c.catId === catId);
       const machine = cat.machines.find(m => m.id === machineId);
       const mState = getMonthData(selectedYear, selectedMonth)[machineId];
+      if (!mState.itemLogs) mState.itemLogs = {};
 
       if (getEffectiveLockText(machine, mState, idx)) {
         openBaseModal(catId, machineId);
@@ -1716,19 +1834,94 @@
       }
 
       const cur = mState.checks[idx] || "";
+      const today = getTodayMD();
       if (cur === "") {
         mState.checks[idx] = "✓";
       } else if (cur === "✓") {
         mState.checks[idx] = "✗";
         expandedSet.add(machineId);
+        // 初始化或重新開啟該細項的異常與維修追蹤紀錄
+        const existing = mState.itemLogs[idx] || {};
+        mState.itemLogs[idx] = {
+          status: "issue",
+          issueText: existing.issueText || "",
+          issueDate: existing.issueDate || today,
+          repairText: existing.repairText || "",
+          repairDate: existing.repairDate || "",
+          editing: true
+        };
       } else {
         delete mState.checks[idx];
+        // 若尚無填寫任何異常或維修文字，則清除空的 log；若有填寫過紀錄則保留歷史
+        const log = mState.itemLogs[idx];
+        if (log && !log.issueText && !log.repairText) {
+          delete mState.itemLogs[idx];
+        } else if (log && log.status === "issue") {
+          log.editing = false;
+        }
       }
 
       if (Object.keys(mState.checks).length > 0 && !mState.date) {
-        mState.date = getTodayMD();
+        mState.date = today;
       }
       persistAndSync();
+      renderApp();
+    }
+
+    // 更新細項異常說明或後續維修欄位（即時寫入並雲端同步）
+    function updateSubItemLogField(machineId, idx, field, value) {
+      const mState = getMonthData(selectedYear, selectedMonth)[machineId];
+      if (!mState.itemLogs) mState.itemLogs = {};
+      if (!mState.itemLogs[idx]) {
+        mState.itemLogs[idx] = {
+          status: mState.checks[idx] === "✗" ? "issue" : "repaired",
+          issueText: "",
+          issueDate: getTodayMD(),
+          repairText: "",
+          repairDate: "",
+          editing: true
+        };
+      }
+      mState.itemLogs[idx][field] = value;
+      persistAndSync();
+    }
+
+    // 按下「✓ 標記維修完畢」：細項恢復顯示綠色正常，但本月保留藍色維修紀錄與完整歷史
+    function markSubItemRepaired(catId, machineId, idx) {
+      const mState = getMonthData(selectedYear, selectedMonth)[machineId];
+      if (!mState.itemLogs) mState.itemLogs = {};
+      const today = getTodayMD();
+      const prev = mState.itemLogs[idx] || {};
+      const issueInp = document.getElementById(`iss-txt-${machineId}-${idx}`);
+      const repInp = document.getElementById(`rep-txt-${machineId}-${idx}`);
+      const repDateInp = document.getElementById(`rep-date-${machineId}-${idx}`);
+
+      const issueText = (issueInp ? issueInp.value : prev.issueText || "").trim() || "異常已記錄";
+      const repairText = (repInp ? repInp.value : prev.repairText || "").trim() || "已維修處理完成";
+      const repairDate = (repDateInp ? repDateInp.value : prev.repairDate || "").trim() || today;
+
+      mState.itemLogs[idx] = {
+        status: "repaired",
+        issueText,
+        issueDate: prev.issueDate || today,
+        repairText,
+        repairDate,
+        editing: false
+      };
+      // 主狀態恢復綠色正常並計入完成度
+      mState.checks[idx] = "✓";
+      if (!mState.date) mState.date = today;
+
+      persistAndSync();
+      renderApp();
+    }
+
+    // 點擊藍色維修紀錄列上的「編輯」按鈕重新展開修改
+    function reopenSubItemLogEdit(machineId, idx) {
+      const mState = getMonthData(selectedYear, selectedMonth)[machineId];
+      if (!mState.itemLogs || !mState.itemLogs[idx]) return;
+      mState.itemLogs[idx].editing = true;
+      expandedSet.add(machineId);
       renderApp();
     }
 
@@ -2083,6 +2276,26 @@
           freshData[mId].note = "";
           freshData[mId].noteColor = "red";
         }
+
+        // 跨月細項異常與維修紀錄規則：
+        // 1. 已維修完畢 (status === 'repaired') -> 下個月不帶入（維持乾淨正常，原月歷史仍完整保留）
+        // 2. 尚未維修完畢 (status === 'issue') -> 帶入下個月繼續追蹤，並標記該細項為 ✗ 異常
+        if (prevM.itemLogs) {
+          Object.keys(prevM.itemLogs).forEach(idxKey => {
+            const log = prevM.itemLogs[idxKey];
+            if (log && log.status === "issue") {
+              freshData[mId].checks[idxKey] = "✗";
+              freshData[mId].itemLogs[idxKey] = {
+                status: "issue",
+                issueText: log.issueText || "",
+                issueDate: log.issueDate || "",
+                repairText: log.repairText || "",
+                repairDate: log.repairDate || "",
+                editing: false
+              };
+            }
+          });
+        }
       });
 
       appState.records[selectedYear][selectedMonth] = freshData;
@@ -2221,6 +2434,9 @@
           }
 
           const noteCls = mSt.noteColor === "blue" ? "note-blue" : (mSt.noteColor === "black" ? "note-black" : "note-red");
+          const itemLogs = mSt.itemLogs || {};
+          const activeIssuesCount = Object.values(itemLogs).filter(l => l && l.status === "issue").length;
+          const repairedCount = Object.values(itemLogs).filter(l => l && l.status === "repaired").length;
 
           html += `
             <div class="${cardCls}">
@@ -2232,6 +2448,8 @@
                   </div>
                   <div class="card-status-row">
                     ${badgeHtml}
+                    ${activeIssuesCount > 0 ? `<span class="status-badge badge-issue">🔴 ${activeIssuesCount}項待修</span>` : ""}
+                    ${repairedCount > 0 ? `<span class="status-badge" style="background:#dbeafe; color:#1e40af;">🔧 本月已修${repairedCount}項</span>` : ""}
                     <span class="expand-hint">${isExp ? "▲ 收合細項" : `▼ 展開 ${cat.subItems.length} 項細項`}</span>
                   </div>
                 </div>
@@ -2266,10 +2484,59 @@
                     const val = mSt.checks[idx] || "";
                     const stCls = val === "✓" ? "ok" : (val === "✗" ? "ng" : "");
                     const stTxt = val === "✓" ? "✓ 正常" : (val === "✗" ? "✗ 異常" : "未檢");
+                    const log = itemLogs[idx];
+                    const showEditor = val === "✗" || (log && log.editing);
+                    const showRepairedBanner = !showEditor && log && log.status === "repaired";
+                    const cardExtraCls = val === "✗" ? "has-issue" : (showRepairedBanner ? "has-repaired" : "");
+
                     return `
-                      <div class="subitem-row" onclick="cycleSubItem('${cat.catId}', '${m.id}', ${idx})">
-                        <span class="subitem-label">${subLabel}</span>
-                        <span class="subitem-state ${stCls}">${stTxt}</span>
+                      <div class="subitem-card ${cardExtraCls}">
+                        <div class="subitem-row" onclick="cycleSubItem('${cat.catId}', '${m.id}', ${idx})">
+                          <span class="subitem-label">${subLabel}</span>
+                          <span class="subitem-state ${stCls}">${stTxt}</span>
+                        </div>
+
+                        ${showEditor ? `
+                          <div class="issue-repair-box" onclick="event.stopPropagation()">
+                            <div class="ir-field">
+                              <label>🔴 異常狀況說明（發現日期：${log?.issueDate || getTodayMD()}，未維修完畢將跨月保留）</label>
+                              <input id="iss-txt-${m.id}-${idx}" class="ir-input" type="text"
+                                value="${(log?.issueText || "").replace(/"/g, "&quot;")}"
+                                placeholder="請輸入異常部位與狀況（例如：握把套鬆脫、異音...）"
+                                oninput="updateSubItemLogField('${m.id}', ${idx}, 'issueText', this.value)" />
+                            </div>
+
+                            <div class="ir-field repair-sec">
+                              <label>🔧 後續維修紀錄（選填，完成後按下方「標記維修完畢」）</label>
+                              <div style="display:flex; gap:6px;">
+                                <input id="rep-date-${m.id}-${idx}" class="ir-input" style="width:76px; flex-shrink:0;" type="text"
+                                  value="${(log?.repairDate || "").replace(/"/g, "&quot;")}"
+                                  placeholder="維修日"
+                                  oninput="updateSubItemLogField('${m.id}', ${idx}, 'repairDate', this.value)" />
+                                <input id="rep-txt-${m.id}-${idx}" class="ir-input" type="text"
+                                  value="${(log?.repairText || "").replace(/"/g, "&quot;")}"
+                                  placeholder="填寫維修方式或更換零件..."
+                                  oninput="updateSubItemLogField('${m.id}', ${idx}, 'repairText', this.value)" />
+                              </div>
+                            </div>
+
+                            <div class="ir-actions">
+                              <button type="button" class="btn-repair-done" onclick="markSubItemRepaired('${cat.catId}', '${m.id}', ${idx})">
+                                ✓ 標記維修完畢（恢復正常並保留本月紀錄）
+                              </button>
+                            </div>
+                          </div>
+                        ` : ""}
+
+                        ${showRepairedBanner ? `
+                          <div class="repaired-banner" onclick="event.stopPropagation()">
+                            <div>
+                              <strong>🔧 本月已維修 (${log.repairDate || ""})：</strong>
+                              原異常「${log.issueText || "無說明"}」 → 處理「${log.repairText || "已修復"}」
+                            </div>
+                            <button type="button" class="btn-reopen-repair" onclick="reopenSubItemLogEdit('${m.id}', ${idx})">修改</button>
+                          </div>
+                        ` : ""}
                       </div>
                     `;
                   }).join("")}
@@ -2342,11 +2609,32 @@
                   </tr>
                 `).join("")}
                 <tr style="height:110px;">
-                  <td style="font-weight:800; background:#f8fafc;">異常/維修追蹤紀錄<br><span style="font-weight:400; font-size:9px;">(紅字跨月保留/藍字本月結案)</span></td>
+                  <td style="font-weight:800; background:#f8fafc;">異常/維修追蹤紀錄<br><span style="font-weight:400; font-size:9px;">(紅字未結案 / 藍字本月已修)</span></td>
                   ${machines.map(m => {
                     const mSt = monthData[m.id] || {};
-                    const cls = mSt.noteColor === "red" ? "p-red" : (mSt.noteColor === "blue" ? "p-blue" : "p-black");
-                    return `<td class="vertical-note ${cls}">${(mSt.note || "").replace(/\n/g, " ")}</td>`;
+                    const parts = [];
+
+                    // 1. 原本整機層級的備註
+                    if (mSt.note && mSt.note.trim()) {
+                      const cls = mSt.noteColor === "red" ? "p-red" : (mSt.noteColor === "blue" ? "p-blue" : "p-black");
+                      parts.push(`<span class="${cls}">${mSt.note.trim().replace(/\n/g, " ")}</span>`);
+                    }
+
+                    // 2. 各細項曾經發生的異常與後續維修完整歷史（即使已恢復正常也完整印出供稽核）
+                    if (mSt.itemLogs) {
+                      Object.keys(mSt.itemLogs).sort((a, b) => Number(a) - Number(b)).forEach(idxKey => {
+                        const log = mSt.itemLogs[idxKey];
+                        if (!log || (!log.issueText && !log.repairText)) return;
+                        const itemShort = (cat.subItems[Number(idxKey)] || "").replace(/^\d+\./, "");
+                        if (log.status === "repaired") {
+                          parts.push(`<span class="p-blue">[已修${log.repairDate ? " " + log.repairDate : ""}] ${itemShort}：異常(${log.issueText || "無"})→處理(${log.repairText || "已修復"})</span>`);
+                        } else {
+                          parts.push(`<span class="p-red">[異常${log.issueDate ? " " + log.issueDate : ""}] ${itemShort}：${log.issueText || "待處理"}${log.repairText ? "（進度：" + log.repairText + "）" : ""}</span>`);
+                        }
+                      });
+                    }
+
+                    return `<td class="vertical-note">${parts.join("；")}</td>`;
                   }).join("")}
                 </tr>
                 <tr style="height:24px;">
