@@ -176,8 +176,15 @@
     .note-next { background: #fffbeb; border-left: 3px solid #f59e0b; color: #78350f; }
     .note-next.is-done { background: #f1f5f9; border-left-color: #94a3b8; color: #475569; }
 
-    .ex-row { display: grid; grid-template-columns: 2.4fr 1.3fr 1.8fr auto; gap: 6px; align-items: center; margin-bottom: 8px; background: #f8fafc; padding: 8px; border-radius: 10px; border: 1px solid var(--border); }
-    @media (max-width: 680px) { .ex-row { grid-template-columns: 1fr auto; } .ex-row .ex-name { grid-column: 1 / -1; } .ex-row .ex-note { grid-column: 1 / 2; } }
+    .ex-row { display: grid; grid-template-columns: 2.3fr 1.2fr 1.7fr auto; gap: 6px; align-items: center; margin-bottom: 8px; background: #f8fafc; padding: 8px; border-radius: 10px; border: 1px solid var(--border); transition: background-color 0.25s ease, border-color 0.25s ease; }
+    .ex-row.ex-moved { background: #ecfdf5; border-color: var(--primary); }
+    .ex-actions { display: flex; gap: 4px; align-items: center; justify-content: flex-end; }
+    .ex-actions button { padding: 5px 8px; min-width: 30px; justify-content: center; }
+    @media (max-width: 680px) {
+      .ex-row { grid-template-columns: 1fr; }
+      .ex-row .ex-name, .ex-row .ex-sets, .ex-row .ex-note { grid-column: 1 / -1; }
+      .ex-actions { grid-column: 1 / -1; border-top: 1px dashed #e2e8f0; padding-top: 6px; margin-top: 2px; }
+    }
     .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
     .toast.show { opacity: 1; }
   </style>
@@ -1129,6 +1136,7 @@
                 '</div>' +
                 '<div style="display:flex;gap:4px;flex-wrap:wrap;">' +
                   '<button type="button" class="btn-sm ' + (item.att ? '' : 'btn-primary') + '" data-action="openAtt" data-id="' + Utils.esc(s.id) + '" data-date="' + dateStr + '">' + (item.att ? '補改打卡' : '&#10003; 打卡') + '</button>' +
+                  '<button type="button" class="btn-sm" data-action="openHistory" data-id="' + Utils.esc(s.id) + '" data-date="' + dateStr + '">&#128220; 紀錄</button>' +
                   '<button type="button" class="btn-sm" data-action="openEditDayPlan" data-id="' + Utils.esc(s.id) + '" data-date="' + dateStr + '" data-slot="' + Utils.esc(item.rawSlot) + '">&#9998; 項目</button>' +
                   '<button type="button" class="btn-sm" data-action="openPlan" data-id="' + Utils.esc(s.id) + '">&#128203; 課表</button>' +
                   (isToday ? '<button type="button" class="btn-sm" style="background:#f1f5f9;" data-action="dismissTodayStudent" data-id="' + Utils.esc(s.id) + '">&#10003; 已上完</button>' : '') +
@@ -2014,8 +2022,32 @@
       addExRow: function(ex) {
         ex = ex || { name: '', weight: '', sets: '', note: '' };
         var row = document.createElement('div'); row.className = 'ex-row';
-        row.innerHTML = '<input type="text" class="ex-name" placeholder="動作名稱" value="' + Utils.esc(ex.name) + '" /><input type="text" class="ex-sets" placeholder="組數×次數" value="' + Utils.esc(ex.sets) + '" /><input type="text" class="ex-note" placeholder="動作提醒" value="' + Utils.esc(ex.note) + '" /><button type="button" class="btn-sm btn-danger" data-action="removeExRow">&#10005;</button>';
+        row.innerHTML =
+          '<input type="text" class="ex-name" placeholder="動作名稱" value="' + Utils.esc(ex.name) + '" />' +
+          '<input type="text" class="ex-sets" placeholder="組數×次數" value="' + Utils.esc(ex.sets) + '" />' +
+          '<input type="text" class="ex-note" placeholder="動作提醒" value="' + Utils.esc(ex.note) + '" />' +
+          '<div class="ex-actions">' +
+            '<button type="button" class="btn-sm" data-action="moveExUp" title="上移">&#9650;</button>' +
+            '<button type="button" class="btn-sm" data-action="moveExDown" title="下移">&#9660;</button>' +
+            '<button type="button" class="btn-sm btn-danger" data-action="removeExRow" title="刪除">&#10005;</button>' +
+          '</div>';
         document.getElementById('exerciseRowsContainer').appendChild(row);
+      },
+      moveExRow: function(row, dir) {
+        if (!row) return;
+        var parent = row.parentNode;
+        if (!parent) return;
+        if (dir < 0 && row.previousElementSibling) {
+          parent.insertBefore(row, row.previousElementSibling);
+        } else if (dir > 0 && row.nextElementSibling) {
+          parent.insertBefore(row.nextElementSibling, row);
+        } else {
+          return;
+        }
+        row.classList.remove('ex-moved');
+        void row.offsetWidth;
+        row.classList.add('ex-moved');
+        setTimeout(function() { row.classList.remove('ex-moved'); }, 450);
       },
       saveWk: function() {
         var s = Domain.getStudent(ui.activeStudentId);
@@ -2483,6 +2515,8 @@
       else if (act === 'deleteTpl') Modals.deleteTpl(id);
       else if (act === 'loadTplIntoForm') Modals.loadTplIntoEditor(document.getElementById('planTplPicker').value, false);
       else if (act === 'addExRow') Modals.addExRow();
+      else if (act === 'moveExUp') Modals.moveExRow(btn.closest('.ex-row'), -1);
+      else if (act === 'moveExDown') Modals.moveExRow(btn.closest('.ex-row'), 1);
       else if (act === 'removeExRow') btn.closest('.ex-row').remove();
       else if (act === 'saveWk') Modals.saveWk();
       else if (act === 'saveAsTpl') Modals.saveAsTpl();
