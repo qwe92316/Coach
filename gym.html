@@ -352,6 +352,7 @@
 
     .batch-search-row {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 8px;
       padding: 0 12px 10px;
@@ -360,6 +361,7 @@
     .search-input-wrap {
       position: relative;
       flex: 1;
+      min-width: 180px;
     }
     .search-input {
       width: 100%;
@@ -544,6 +546,9 @@
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     /* ================= 細項檢核列 ================= */
@@ -662,7 +667,7 @@
       border-color: var(--red-dark);
     }
 
-    /* 異常與後續維修填寫區（純文字，無任何快速標籤） */
+    /* 異常與後續維修填寫區 */
     .issue-editor {
       margin-top: 10px;
       padding-top: 10px;
@@ -747,7 +752,7 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 8px;
       font-size: 13px;
       font-weight: 700;
     }
@@ -766,11 +771,20 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .batch-group-header:active {
+      background: #e2e8f0;
+    }
+    .batch-group-header.collapsed {
+      border-bottom: none;
     }
     .batch-group-title {
       margin: 0;
       font-size: 14px;
       font-weight: 800;
+      color: #0f172a;
     }
     .batch-group-sub {
       margin: 2px 0 0;
@@ -778,16 +792,45 @@
       color: var(--text-muted);
       font-weight: 600;
     }
+    .batch-group-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .btn-batch-toggle-all {
+      background: #fff;
+      color: #065f46;
+      border: 1px solid #6ee7b7;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-batch-toggle-all:active {
+      transform: scale(0.95);
+    }
     .btn-batch-group-ok {
       background: var(--green-dark);
       color: #fff;
-      border: none;
+      border: 1px solid var(--green-dark);
       border-radius: 10px;
       padding: 7px 12px;
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
       flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+    .btn-batch-group-ok:active { transform: scale(0.95); }
+    .btn-batch-group-ok.undo {
+      background: #fff;
+      color: var(--red-dark);
+      border: 1.5px solid #fca5a5;
+    }
+    .btn-batch-group-ok.undo:hover {
+      background: var(--red-bg);
     }
 
     /* ================= 彈出視窗與集中式編輯名稱面板 ================= */
@@ -1218,7 +1261,7 @@
         </div>
       </div>
 
-      <!-- 模式 2：依項目批次導覽 -->
+      <!-- 模式 2：依項目批次導覽（保持乾淨：僅工種標籤 + 關鍵字 + 僅顯示未完成） -->
       <div id="subnav-batch" class="subnav-box" style="display:none;">
         <div class="subnav-inner">
           <div id="batch-chips" class="pills-row no-scrollbar"></div>
@@ -1269,7 +1312,7 @@
     const URL_STORAGE_KEY = "HTC_TPE1_GYM_SCRIPT_URL";
 
     // =========================================================================
-    // 2. 完整 13 張紙本檢核表資料庫 (100% 逐字核對)
+    // 2. 完整 13 張紙本檢核表資料庫 (218 台總數，扣除 2 台停用 = 216 台運作機台)
     // =========================================================================
     function buildDefaultSchema() {
       const m1_items = [
@@ -1595,10 +1638,11 @@
       batchKw: "",
       batchOnlyTodo: false,
       expanded: {},
+      batchCollapsed: {},
       schema: buildDefaultSchema(),
       baseLocks: buildDefaultLocks(),
       records: {},
-      dates: {} // 儲存完成日期: dates[periodKey][itemKey] = "M/D"
+      dates: {}
     };
 
     let syncTimer = null;
@@ -1753,7 +1797,8 @@
         const res = await fetch(`${url}${sep}action=load&t=${Date.now()}`);
         if (!res.ok) throw new Error("HTTP " + res.status);
         const json = await res.json();
-        const remote = json && (json.data || json);
+        let remote = json && (json.data || json.state || json);
+        if (remote && remote.data) remote = remote.data;
         if (remote && typeof remote === "object") {
           if (Array.isArray(remote.schema) && remote.schema.length > 0) {
             appState.schema = remote.schema;
@@ -1981,25 +2026,44 @@
       showToast(`✅ 已標記全正常並記錄日期 (${todayStr})`);
     }
 
-    function markBatchSheetOk(sheetId) {
+    // 批次模式：雙向切換「本類全勾正常 / 收回本類全勾」
+    function toggleBatchSheetOk(sheetId) {
       const rows = getBatchFilteredRows().filter(r => r.sheet.id === sheetId);
       if (rows.length === 0) return;
       const pKey = getPeriodKey();
       const todayStr = getTodayShortDate();
 
-      rows.forEach(r => {
-        const rec = ensureRec(pKey, r.machine.uid, r.item.code);
-        if (rec.status !== "bad") {
+      const nonBadRows = rows.filter(r => getRec(pKey, r.machine.uid, r.item.code)?.status !== "bad");
+      if (nonBadRows.length === 0) {
+        showToast("ℹ️ 本類目前皆為異常待修項目，未變更");
+        return;
+      }
+
+      const isAllNonBadDone = nonBadRows.every(r => getRec(pKey, r.machine.uid, r.item.code)?.status === "ok");
+
+      if (isAllNonBadDone) {
+        nonBadRows.forEach(r => {
+          const rec = ensureRec(pKey, r.machine.uid, r.item.code);
+          rec.status = null;
+          setItemDate(pKey, r.machine.uid, r.item.code, "");
+        });
+        scheduleCloudSave();
+        renderAll();
+        showToast(`↩️ 已收回本類 ${nonBadRows.length} 項正常勾選`);
+      } else {
+        let newlyChecked = 0;
+        nonBadRows.forEach(r => {
+          const rec = ensureRec(pKey, r.machine.uid, r.item.code);
+          if (rec.status !== "ok") newlyChecked++;
           rec.status = "ok";
           if (!getItemDate(pKey, r.machine.uid, r.item.code)) {
             setItemDate(pKey, r.machine.uid, r.item.code, todayStr);
           }
-        }
-      });
-
-      scheduleCloudSave();
-      renderAll();
-      showToast(`✅ 已批次完成 ${rows.length} 項檢查 (${todayStr})`);
+        });
+        scheduleCloudSave();
+        renderAll();
+        showToast(`✅ 已批次完成 ${newlyChecked} 項檢查 (${todayStr})`);
+      }
     }
 
     function carryOverUnresolved() {
@@ -2292,31 +2356,33 @@
         sh.machines.forEach(mc => {
           const items = sh.items || [];
           const locks = appState.baseLocks[mc.uid] || {};
-
           items.forEach(it => {
             if (locks[it.code]) return;
-
-            if (grp.keys.length > 0) {
-              const hit = grp.keys.some(k => it.text.includes(k));
-              if (!hit) return;
-            }
-
+            if (grp.keys.length > 0 && !grp.keys.some(k => it.text.includes(k))) return;
             if (kw) {
-              const hay = `${mc.code} ${mc.name} ${it.text} ${sh.short}`.toLowerCase();
+              const hay = `${mc.code} ${mc.name} ${it.text} ${sh.title}`.toLowerCase();
               if (!hay.includes(kw)) return;
             }
-
-            if (appState.batchOnlyTodo) {
-              const r = getRec(pKey, mc.uid, it.code);
-              if (r?.status === "ok") return;
-            }
-
+            const r = getRec(pKey, mc.uid, it.code);
+            if (appState.batchOnlyTodo && r?.status === "ok") return;
             rows.push({ sheet: sh, machine: mc, item: it });
           });
         });
       });
 
       return rows;
+    }
+
+    function toggleBatchGroupExpand(sheetId) {
+      appState.batchCollapsed[sheetId] = !appState.batchCollapsed[sheetId];
+      renderMainList();
+    }
+
+    function toggleAllBatchGroups(shouldCollapse) {
+      getVisibleSheets().forEach(sh => {
+        appState.batchCollapsed[sh.id] = shouldCollapse;
+      });
+      renderMainList();
     }
 
     function renderMainList() {
@@ -2337,30 +2403,53 @@
         }
 
         const doneCnt = rows.filter(r => getRec(pKey, r.machine.uid, r.item.code)?.status === "ok").length;
+        const activeSheets = getVisibleSheets().filter(sh => rows.some(r => r.sheet.id === sh.id));
+        const anyExpanded = activeSheets.some(sh => !appState.batchCollapsed[sh.id]);
+
         let html = `
           <div class="batch-summary-bar">
             <span>⚡ 同工種批次清單：共 <strong>${rows.length}</strong> 項（已完成 <strong>${doneCnt}</strong> 項）</span>
-            <span style="font-size:11px;">打勾自動標記今日日期</span>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="font-size:11px;">點標題列可收合展開</span>
+              <button type="button" class="btn-batch-toggle-all" onclick="toggleAllBatchGroups(${anyExpanded ? "true" : "false"})">
+                ${anyExpanded ? "▲ 全部收合" : "▼ 全部展開"}
+              </button>
+            </div>
           </div>
         `;
 
-        getVisibleSheets().forEach(sh => {
+        activeSheets.forEach(sh => {
           const sRows = rows.filter(r => r.sheet.id === sh.id);
           if (sRows.length === 0) return;
           const sDone = sRows.filter(r => getRec(pKey, r.machine.uid, r.item.code)?.status === "ok").length;
+          const isCollapsed = !!appState.batchCollapsed[sh.id];
+
+          const nonBadRows = sRows.filter(r => getRec(pKey, r.machine.uid, r.item.code)?.status !== "bad");
+          const isAllChecked = nonBadRows.length > 0 && nonBadRows.every(r => getRec(pKey, r.machine.uid, r.item.code)?.status === "ok");
+
+          const batchBtnHtml = isAllChecked
+            ? `<button type="button" class="btn-batch-group-ok undo" onclick="toggleBatchSheetOk('${esc(sh.id)}')">↩️ 收回本類全勾</button>`
+            : `<button type="button" class="btn-batch-group-ok" onclick="toggleBatchSheetOk('${esc(sh.id)}')">⚡ 本類全勾正常</button>`;
 
           html += `
             <section class="batch-group-card">
-              <div class="batch-group-header">
+              <div class="batch-group-header ${isCollapsed ? "collapsed" : ""}" onclick="toggleBatchGroupExpand('${esc(sh.id)}')">
                 <div>
                   <h2 class="batch-group-title">${esc(sh.title)}</h2>
                   <p class="batch-group-sub">本表符合項目進度：${sDone} / ${sRows.length}</p>
                 </div>
-                <button type="button" class="btn-batch-group-ok" onclick="markBatchSheetOk('${esc(sh.id)}')">⚡ 本類全勾正常</button>
+                <div class="batch-group-actions" onclick="event.stopPropagation()">
+                  ${batchBtnHtml}
+                  <button type="button" class="btn-expand" title="${isCollapsed ? "展開清單" : "收合清單"}" onclick="toggleBatchGroupExpand('${esc(sh.id)}')">
+                    ${isCollapsed ? "▼" : "▲"}
+                  </button>
+                </div>
               </div>
-              <div class="items-container">
-                ${sRows.map(r => renderSubItemHtml(r.sheet, r.machine, r.item, true)).join("")}
-              </div>
+              ${isCollapsed ? "" : `
+                <div class="items-container">
+                  ${sRows.map(r => renderSubItemHtml(r.sheet, r.machine, r.item, true)).join("")}
+                </div>
+              `}
             </section>
           `;
         });
@@ -2652,8 +2741,9 @@
           <div>
             <label class="field-label">Google Apps Script 同步網址 (/exec)：</label>
             <input id="inp-script-url" class="text-input" type="text" value="${esc(currUrl)}" />
-            <div style="margin-top:6px; display:flex; gap:6px;">
-              <button type="button" class="btn-print" onclick="saveScriptUrl()">儲存網址並測試連線</button>
+            <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn-print" onclick="saveScriptUrl()">儲存網址並拉取雲端</button>
+              <button type="button" class="btn-dark" onclick="forcePushCloud()">⬆️ 強制上傳本機覆蓋雲端</button>
               <button type="button" class="btn-dark" onclick="restoreDefaultScriptUrl()">還原內建網址</button>
             </div>
           </div>
@@ -2681,6 +2771,14 @@
       localStorage.setItem(URL_STORAGE_KEY, val);
       closeModal();
       pullFromCloud(true);
+    }
+
+    function forcePushCloud() {
+      const val = document.getElementById("inp-script-url").value.trim();
+      localStorage.setItem(URL_STORAGE_KEY, val);
+      closeModal();
+      pushToCloud();
+      showToast("⬆️ 正在將本機資料強制上傳至雲端...");
     }
 
     function restoreDefaultScriptUrl() {
