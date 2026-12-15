@@ -4,3076 +4,1859 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>HTC-TPE1 器材小保養檢核表</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --bg-page: #f1f5f9;
-      --bg-card: #ffffff;
-      --bg-header: #0f172a;
-      --text-main: #0f172a;
-      --text-muted: #64748b;
-      --border-light: #e2e8f0;
-      --green-main: #10b981;
-      --green-dark: #059669;
-      --green-bg: #ecfdf5;
-      --teal-bg: #f0fdfa;
-      --teal-text: #0f766e;
-      --teal-border: #99f6e4;
-      --red-main: #ef4444;
-      --red-dark: #dc2626;
-      --red-bg: #fef2f2;
-      --blue-main: #2563eb;
-      --blue-bg: #eff6ff;
-      --gray-lock-bg: #cbd5e1;
-      --radius-lg: 14px;
-      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
-      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.14);
-    }
-
-    * {
-      box-sizing: border-box;
+    body {
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
       -webkit-tap-highlight-color: transparent;
     }
-
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
-      background-color: var(--bg-page);
-      color: var(--text-main);
-      line-height: 1.45;
-    }
-
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* ================= 頂部深色控制區 ================= */
-    .app-header {
-      background: var(--bg-header);
-      color: #fff;
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      box-shadow: var(--shadow-md);
-    }
-
-    .header-inner {
-      max-width: 1024px;
-      margin: 0 auto;
-      padding: 12px 12px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .top-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .brand-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .brand-badge {
-      background: var(--green-main);
-      color: #022c22;
-      font-weight: 800;
-      font-size: 12px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      letter-spacing: 0.4px;
-    }
-
-    .app-title {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 800;
-    }
-
-    .sync-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .sync-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(16, 185, 129, 0.16);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.4);
-    }
-
-    .sync-badge.syncing {
-      background: rgba(245, 158, 11, 0.18);
-      color: #fcd34d;
-      border-color: rgba(245, 158, 11, 0.45);
-    }
-
-    .sync-badge.offline {
-      background: rgba(239, 68, 68, 0.18);
-      color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.45);
-    }
-
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: currentColor;
-    }
-
-    .btn-dark {
-      background: #1e293b;
-      color: #f8fafc;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .btn-dark:active { transform: scale(0.96); }
-
-    .btn-edit-master {
-      background: #312e81;
-      color: #e0e7ff;
-      border: 1px solid #6366f1;
-      border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .btn-edit-master:active { transform: scale(0.96); }
-
-    .controls-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .period-selectors {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .select-dark {
-      background: #1e293b;
-      color: #fff;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 13px;
-      font-weight: 700;
-      outline: none;
-    }
-
-    .action-btns {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn-amber {
-      background: #1e293b;
-      color: #fcd34d;
-      border: 1px solid #475569;
-      border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .btn-amber:active { transform: scale(0.96); }
-
-    .btn-print {
-      background: var(--green-main);
-      color: #022c22;
-      border: none;
-      border-radius: 10px;
-      padding: 6px 12px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(16, 185, 129, 0.35);
-    }
-    .btn-print:active { transform: scale(0.96); }
-
-    /* 進度條 */
-    .progress-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .progress-labels {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      font-weight: 700;
-      color: #cbd5e1;
-    }
-    .progress-labels strong { color: #34d399; }
-    .progress-track {
-      width: 100%;
-      height: 8px;
-      background: #1e293b;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .progress-fill {
-      height: 100%;
-      background: var(--green-main);
-      border-radius: 999px;
-      transition: width 0.25s ease;
-    }
-
-    /* ================= 雙模式主切換分頁 ================= */
-    .mode-switcher-bar {
-      background: #0b1120;
-      border-top: 1px solid #1e293b;
-      padding: 6px 12px;
-    }
-    .mode-switcher-inner {
-      max-width: 1024px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .mode-tab {
-      border: none;
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-      background: #1e293b;
-      color: #cbd5e1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-    .mode-tab.active {
-      background: var(--green-main);
-      color: #022c22;
-      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);
-    }
-
-    /* ================= 次導覽列（篩選與分類） ================= */
-    .subnav-box {
-      background: #fff;
-      color: var(--text-main);
-      border-bottom: 1px solid var(--border-light);
-    }
-    .subnav-inner {
-      max-width: 1024px;
-      margin: 0 auto;
-    }
-
-    .status-tabs {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      border-bottom: 1px solid var(--border-light);
-    }
-    .status-tab {
-      background: transparent;
-      border: none;
-      border-bottom: 3px solid transparent;
-      padding: 10px 4px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-muted);
-      cursor: pointer;
-    }
-    .status-tab.active {
-      color: var(--green-dark);
-      border-bottom-color: var(--green-dark);
-      background: #f0fdf4;
-      font-weight: 800;
-    }
-
-    .pills-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 12px;
-      overflow-x: auto;
-      background: #f8fafc;
-    }
-
-    .pill-btn {
-      flex-shrink: 0;
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      color: #334155;
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .pill-btn.active {
-      background: #0f172a;
-      color: #fff;
-      border-color: #0f172a;
-    }
-    .pill-btn.done-cat {
-      background: var(--green-bg);
-      color: var(--green-dark);
-      border-color: #6ee7b7;
-    }
-    .pill-btn.batch-active {
-      background: var(--green-dark);
-      color: #fff;
-      border-color: var(--green-dark);
-    }
-
-    .batch-search-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      padding: 0 12px 10px;
-      background: #f8fafc;
-    }
-    .search-input-wrap {
-      position: relative;
-      flex: 1;
-      min-width: 180px;
-    }
-    .search-input {
-      width: 100%;
-      padding: 7px 28px 7px 30px;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      font-size: 13px;
-      background: #fff;
-      outline: none;
-    }
-    .search-input:focus { border-color: var(--green-dark); }
-    .search-icon {
-      position: absolute;
-      left: 9px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: 12px;
-      color: #94a3b8;
-    }
-    .search-clear {
-      position: absolute;
-      right: 8px;
-      top: 50%;
-      transform: translateY(-50%);
-      border: none;
-      background: transparent;
-      color: #64748b;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .chk-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 12px;
-      font-weight: 700;
-      background: #fff;
-      border: 1px solid #cbd5e1;
-      padding: 7px 10px;
-      border-radius: 10px;
-      flex-shrink: 0;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    /* ================= 主清單卡片區 ================= */
-    .main-container {
-      max-width: 1024px;
-      margin: 0 auto;
-      padding: 12px 12px 90px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .machine-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-light);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-sm);
-      overflow: hidden;
-    }
-    .machine-card.has-issue {
-      border-color: #fca5a5;
-      box-shadow: 0 0 0 1px #fecaca;
-    }
-    .machine-card.is-done {
-      border-color: #a7f3d0;
-    }
-    .machine-card.is-disabled {
-      background: #e2e8f0;
-      border-color: #94a3b8;
-    }
-
-    .machine-header {
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      cursor: pointer;
-      user-select: none;
-    }
-    .machine-header:active { background: #f8fafc; }
-
-    .machine-info {
-      min-width: 0;
-      flex: 1;
-    }
-    .machine-title-line {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .code-badge {
-      background: #0f172a;
-      color: #fff;
-      font-size: 12px;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 6px;
-    }
-    .machine-name {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 800;
-      color: #0f172a;
-    }
-    .machine-meta {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 5px;
-    }
-    .sheet-tag {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-    .st-pill {
-      font-size: 11px;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 6px;
-    }
-    .st-pill.done { background: #d1fae5; color: #065f46; }
-    .st-pill.issue { background: #fee2e2; color: #b91c1c; }
-    .st-pill.todo { background: #f1f5f9; color: #475569; }
-    .st-pill.repaired { background: #dbeafe; color: #1d4ed8; }
-    .st-pill.disabled { background: #64748b; color: #fff; }
-
-    /* 日期標記膠囊按鈕 */
-    .date-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      background: var(--teal-bg);
-      color: var(--teal-text);
-      border: 1px solid var(--teal-border);
-      border-radius: 999px;
-      padding: 2px 8px;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-      vertical-align: middle;
-      transition: transform 0.12s ease, background-color 0.15s ease;
-    }
-    .date-pill:hover {
-      background: #ccfbf1;
-    }
-    .date-pill:active {
-      transform: scale(0.94);
-    }
-
-    .machine-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-    .btn-all-ok {
-      background: var(--green-bg);
-      color: var(--green-dark);
-      border: 1px solid #a7f3d0;
-      border-radius: 10px;
-      padding: 7px 10px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .btn-all-ok:active { transform: scale(0.95); }
-
-    .btn-expand {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      color: #334155;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    /* ================= 細項檢核列 ================= */
-    .items-container {
-      border-top: 1px solid var(--border-light);
-      background: #f8fafc;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .items-toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11px;
-      color: var(--text-muted);
-      padding: 0 2px;
-    }
-    .link-lock-edit {
-      background: none;
-      border: none;
-      color: #b45309;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-      text-decoration: underline;
-    }
-
-    .sub-item-card {
-      background: #fff;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 10px 12px;
-    }
-    .sub-item-card.ok { border-color: #a7f3d0; }
-    .sub-item-card.bad {
-      background: var(--red-bg);
-      border-color: #fca5a5;
-    }
-    .sub-item-card.locked {
-      background: var(--gray-lock-bg);
-      border-color: #94a3b8;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .sub-item-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .sub-item-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: #1e293b;
-      flex: 1;
-      min-width: 0;
-    }
-    .sub-item-title-row {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .period-mini {
-      display: inline-block;
-      font-size: 10px;
-      font-weight: 800;
-      padding: 1px 6px;
-      border-radius: 4px;
-      vertical-align: middle;
-    }
-    .period-mini.q { background: #e0e7ff; color: #3730a3; }
-    .period-mini.s { background: #fef3c7; color: #92400e; }
-
-    .lock-badge {
-      background: #475569;
-      color: #fff;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 9px;
-      border-radius: 8px;
-      flex-shrink: 0;
-    }
-
-    .toggle-btns {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-    .btn-state {
-      border: 1px solid #cbd5e1;
-      background: #f1f5f9;
-      color: #475569;
-      border-radius: 10px;
-      padding: 7px 11px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .btn-state:active { transform: scale(0.95); }
-    .btn-state.active-ok {
-      background: var(--green-dark);
-      color: #fff;
-      border-color: var(--green-dark);
-    }
-    .btn-state.active-bad {
-      background: var(--red-dark);
-      color: #fff;
-      border-color: var(--red-dark);
-    }
-
-    /* 異常與後續維修填寫區 */
-    .issue-editor {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px dashed #fca5a5;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .field-label {
-      display: block;
-      font-size: 12px;
-      font-weight: 800;
-      margin-bottom: 4px;
-    }
-    .field-label.red { color: #b91c1c; }
-    .field-label.blue { color: #1d4ed8; }
-    .text-input {
-      width: 100%;
-      padding: 8px 10px;
-      border-radius: 10px;
-      border: 1px solid #cbd5e1;
-      font-size: 13px;
-      background: #fff;
-      outline: none;
-    }
-    .text-input.red-border { border-color: #fca5a5; }
-    .text-input.red-border:focus { border-color: #dc2626; }
-    .text-input.blue-border { border-color: #93c5fd; }
-    .text-input.blue-border:focus { border-color: #2563eb; }
-
-    .editor-footer {
-      display: flex;
-      justify-content: flex-end;
-    }
-    .btn-resolve {
-      background: var(--blue-main);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 7px 13px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .btn-resolve:active { transform: scale(0.96); }
-
-    /* 當月已維修完畢藍色歷程條 */
-    .repaired-banner {
-      margin-top: 8px;
-      background: var(--blue-bg);
-      border: 1px solid #bfdbfe;
-      color: #1e40af;
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .btn-reopen {
-      background: transparent;
-      border: 1px solid #93c5fd;
-      color: #1d4ed8;
-      border-radius: 6px;
-      padding: 2px 7px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    /* 批次模式分類群組卡片 */
-    .batch-summary-bar {
-      background: var(--green-bg);
-      border: 1px solid #a7f3d0;
-      color: #065f46;
-      border-radius: 12px;
-      padding: 10px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 13px;
-      font-weight: 700;
-    }
-    .batch-group-card {
-      background: #fff;
-      border: 1px solid var(--border-light);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      box-shadow: var(--shadow-sm);
-    }
-    .batch-group-header {
-      background: #f1f5f9;
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--border-light);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      cursor: pointer;
-      user-select: none;
-    }
-    .batch-group-header:active {
-      background: #e2e8f0;
-    }
-    .batch-group-header.collapsed {
-      border-bottom: none;
-    }
-    .batch-group-title {
-      margin: 0;
-      font-size: 14px;
-      font-weight: 800;
-      color: #0f172a;
-    }
-    .batch-group-sub {
-      margin: 2px 0 0;
-      font-size: 11px;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-    .batch-group-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-    .btn-batch-toggle-all {
-      background: #fff;
-      color: #065f46;
-      border: 1px solid #6ee7b7;
-      border-radius: 8px;
-      padding: 5px 10px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .btn-batch-toggle-all:active {
-      transform: scale(0.95);
-    }
-    .btn-batch-group-ok {
-      background: var(--green-dark);
-      color: #fff;
-      border: 1px solid var(--green-dark);
-      border-radius: 10px;
-      padding: 7px 12px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: all 0.15s ease;
-    }
-    .btn-batch-group-ok:active { transform: scale(0.95); }
-    .btn-batch-group-ok.undo {
-      background: #fff;
-      color: var(--red-dark);
-      border: 1.5px solid #fca5a5;
-    }
-    .btn-batch-group-ok.undo:hover {
-      background: var(--red-bg);
-    }
-
-    /* ================= 彈出視窗與集中式編輯名稱面板 ================= */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.7);
-      z-index: 60;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 10px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-box {
-      background: #fff;
-      border-radius: 16px;
-      max-width: 560px;
-      width: 100%;
-      max-height: 90vh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      box-shadow: 0 20px 35px rgba(0, 0, 0, 0.25);
-    }
-    .modal-box.wide {
-      max-width: 760px;
-      height: 90vh;
-    }
-    .modal-box.compact {
-      max-width: 380px;
-    }
-    .modal-head {
-      background: #0f172a;
-      color: #fff;
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-shrink: 0;
-    }
-    .modal-head h3 { margin: 0; font-size: 15px; }
-    .modal-close {
-      background: none;
-      border: none;
-      color: #94a3b8;
-      font-size: 18px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .modal-body {
-      padding: 14px 16px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      font-size: 13px;
-      flex: 1;
-    }
-    .modal-foot {
-      padding: 12px 16px;
-      background: #f8fafc;
-      border-top: 1px solid #e2e8f0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      flex-shrink: 0;
-    }
-
-    .edit-period-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-    .edit-period-btn {
-      padding: 8px;
-      border-radius: 10px;
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      font-size: 12px;
-      font-weight: 800;
-      color: #334155;
-      cursor: pointer;
-    }
-    .edit-period-btn.active {
-      background: #312e81;
-      color: #fff;
-      border-color: #312e81;
-    }
-    .edit-section-box {
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 12px;
-      background: #f8fafc;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .edit-section-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 800;
-      font-size: 13px;
-      color: #0f172a;
-    }
-    .edit-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .edit-input {
-      padding: 7px 9px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 13px;
-      background: #fff;
-      outline: none;
-    }
-    .edit-input:focus { border-color: #4f46e5; }
-    .btn-mini-add {
-      background: #e0e7ff;
-      color: #3730a3;
-      border: 1px solid #c7d2fe;
-      border-radius: 8px;
-      padding: 4px 10px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .btn-mini-del {
-      background: #fee2e2;
-      color: #b91c1c;
-      border: 1px solid #fecaca;
-      border-radius: 8px;
-      padding: 6px 9px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #0f172a;
-      color: #fff;
-      padding: 9px 18px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
-      z-index: 80;
-      display: none;
-      white-space: nowrap;
-    }
-
-    /* ================= A4 橫向成冊預覽與列印樣式 ================= */
-    #printView {
-      display: none;
-      background: #e2e8f0;
-      min-height: 100vh;
-    }
-    #printView.active {
-      display: block;
-    }
-    .print-toolbar {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: #0f172a;
-      color: #fff;
-      padding: 10px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-    }
-    .print-sheets-wrap {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-    .binder-sheet {
-      background: #fff;
-      padding: 12px;
-      border-radius: 8px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
-      overflow-x: auto;
-    }
-    .sheet-top-title {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      font-size: 13px;
-      font-weight: 800;
-      margin-bottom: 6px;
-      border-bottom: 1.5px solid #000;
-      padding-bottom: 4px;
-    }
-    table.binder-table {
-      width: 100%;
-      min-width: 720px;
-      border-collapse: collapse;
-      table-layout: fixed;
-      font-size: 11px;
-    }
-    table.binder-table th,
-    table.binder-table td {
-      border: 1px solid #1e293b;
-      padding: 3px 4px;
-      text-align: center;
-      vertical-align: middle;
-      word-wrap: break-word;
-    }
-    table.binder-table th {
-      background-color: #e2e8f0;
-      font-weight: 700;
-    }
-    td.item-name-cell {
-      text-align: left !important;
-      font-weight: 600;
-      padding-left: 6px !important;
-    }
-    td.gray-cell {
-      background-color: #94a3b8;
-      color: #000;
-      font-weight: 700;
-      font-size: 10px;
-    }
-    td.notes-cell {
-      text-align: left !important;
-      vertical-align: top !important;
-      padding: 5px 6px !important;
-      font-size: 11px;
-      line-height: 1.4;
-    }
-    .p-chk {
-      font-weight: 700;
-      line-height: 1.15;
-    }
-    .p-date {
-      display: block;
-      font-size: 8.5px;
-      font-weight: 600;
-      color: #0f766e;
-    }
-    .p-red { color: #dc2626; font-weight: 700; }
-    .p-blue { color: #1d4ed8; font-weight: 700; }
-
+    /* 列印專用樣式：A4 橫向成冊 */
     @media print {
       @page {
         size: A4 landscape;
         margin: 8mm;
       }
       body {
-        background: #fff !important;
-        color: #000 !important;
+        background: #ffffff !important;
+        color: #000000 !important;
       }
-      #app-root, #modal-backdrop, #toast, .no-print {
-        display: none !important;
-      }
-      #printView {
+      .no-print { display: none !important; }
+      #print-area {
         display: block !important;
-        background: #fff !important;
+        width: 100%;
       }
-      .print-sheets-wrap {
-        max-width: none !important;
-        padding: 0 !important;
-        gap: 0 !important;
-      }
-      .binder-sheet {
+      .print-sheet {
         page-break-after: always;
         break-after: page;
         width: 100%;
-        padding: 0 !important;
-        border-radius: 0 !important;
-        box-shadow: none !important;
-        overflow: visible !important;
+        margin-bottom: 0;
       }
-      .binder-sheet:last-child {
+      .print-sheet:last-child {
         page-break-after: auto;
         break-after: auto;
       }
-      .sheet-top-title {
-        font-size: 12pt !important;
-        margin-bottom: 4px !important;
-        padding-bottom: 3px !important;
+      .print-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 8.5pt;
+        table-layout: fixed;
       }
-      table.binder-table {
-        min-width: 0 !important;
-        font-size: 7.5pt !important;
+      .print-table th, .print-table td {
+        border: 1px solid #1e293b;
+        padding: 3px 2px;
+        text-align: center;
+        word-wrap: break-word;
       }
-      table.binder-table th,
-      table.binder-table td {
-        padding: 2px 2px !important;
-      }
-      table.binder-table th {
+      .print-table th {
         background-color: #e2e8f0 !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
+        font-weight: 700;
       }
-      td.item-name-cell {
-        padding-left: 5px !important;
-      }
-      td.gray-cell {
-        background-color: #94a3b8 !important;
+      .print-gray-cell {
+        background-color: #cbd5e1 !important;
+        color: #334155 !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
-        font-size: 7pt !important;
-      }
-      .p-date {
-        font-size: 6pt !important;
-        color: #0f766e !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-      td.notes-cell {
-        padding: 4px 6px !important;
-        font-size: 7.5pt !important;
-        line-height: 1.35 !important;
-      }
-      .p-red {
-        color: #dc2626 !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-      .p-blue {
-        color: #1d4ed8 !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
+        font-size: 7pt;
+        font-weight: 600;
       }
     }
   </style>
 </head>
-<body>
+<body class="min-h-screen pb-20">
 
-  <div id="app-root">
-    <!-- 頂部控制列 -->
-    <header class="app-header">
-      <div class="header-inner">
-        <div class="top-bar">
-          <div class="brand-group">
-            <span class="brand-badge">HTC-TPE1</span>
-            <h1 class="app-title">器材小保養檢核表</h1>
-          </div>
-          <div class="sync-group">
-            <span id="sync-badge" class="sync-badge">
-              <span class="dot"></span>
-              <span id="sync-text">雲端待命</span>
-            </span>
-            <button type="button" class="btn-edit-master" id="btn-open-master">✏️ 編輯名稱</button>
-            <button type="button" class="btn-dark" id="btn-manual-sync">🔄 同步</button>
-            <button type="button" class="btn-dark" id="btn-open-settings">☁️ 設定/備份</button>
-          </div>
+  <!-- 頂部深色主控列 -->
+  <header class="no-print bg-[#0f172a] text-white sticky top-0 z-30 shadow-lg">
+    <div class="max-w-6xl mx-auto px-3 py-3 space-y-2.5">
+      <!-- 第一排：標題與雲端功能鈕 -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="bg-emerald-500 text-slate-950 font-extrabold text-xs px-2.5 py-1 rounded-full tracking-wide">HTC-TPE1</span>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight">器材小保養檢核表</h1>
         </div>
-
-        <div class="controls-bar">
-          <div class="period-selectors">
-            <select id="sel-year" class="select-dark">
-              <option value="114">民國 114 年</option>
-              <option value="115" selected>民國 115 年</option>
-              <option value="116">民國 116 年</option>
-              <option value="117">民國 117 年</option>
-              <option value="118">民國 118 年</option>
-              <option value="119">民國 119 年</option>
-              <option value="120">民國 120 年</option>
-            </select>
-            <select id="sel-month" class="select-dark">
-              <option value="1">1 月 (月保養)</option>
-              <option value="2">2 月 (月保養)</option>
-              <option value="3">3 月 (月+季)</option>
-              <option value="4">4 月 (月保養)</option>
-              <option value="5">5 月 (月保養)</option>
-              <option value="6">6 月 (月+季+半年)</option>
-              <option value="7">7 月 (月保養)</option>
-              <option value="8">8 月 (月保養)</option>
-              <option value="9">9 月 (月+季)</option>
-              <option value="10">10 月 (月保養)</option>
-              <option value="11">11 月 (月保養)</option>
-              <option value="12" selected>12 月 (月+季+半年)</option>
-            </select>
-          </div>
-
-          <div class="action-btns">
-            <button type="button" class="btn-amber" id="btn-carry-over">🔄 帶入上月紅字</button>
-            <button type="button" class="btn-print" id="btn-print-booklet">🖨️ 印出成冊</button>
-          </div>
-        </div>
-
-        <div class="progress-wrap">
-          <div class="progress-labels">
-            <span>本月保養完成度 (不含停用機台)</span>
-            <strong id="progress-label">0 / 216 台 (0%)</strong>
-          </div>
-          <div class="progress-track">
-            <div id="progress-fill" class="progress-fill" style="width:0%"></div>
-          </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="sync-status-btn" onclick="manualSync()" class="flex items-center gap-1.5 bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 text-xs font-semibold px-2.5 py-1.5 rounded-full active:scale-95 transition">
+            <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="sync-status-text">雲端待命</span>
+          </button>
+          <button onclick="openEditNameModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl shadow-sm active:scale-95 transition">
+            ✏️ 編輯名稱
+          </button>
+          <button onclick="manualSync()" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-xs font-bold px-2.5 py-1.5 rounded-xl active:scale-95 transition">
+            🔄 同步
+          </button>
+          <button onclick="openSettingsModal()" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-xs font-bold px-2.5 py-1.5 rounded-xl active:scale-95 transition">
+            ☁️ 設定/備份
+          </button>
         </div>
       </div>
 
-      <!-- 雙模式主切換按鈕 -->
-      <div class="mode-switcher-bar">
-        <div class="mode-switcher-inner">
-          <button type="button" id="tab-mode-eq" class="mode-tab active">📋 依器材巡檢</button>
-          <button type="button" id="tab-mode-batch" class="mode-tab">⚡ 依項目批次 (同工種一次掃完)</button>
+      <!-- 第二排：年月選擇與成冊列印 -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <select id="select-year" onchange="changeYearMonth()" class="bg-slate-800 border border-slate-600 text-white text-xs sm:text-sm font-bold rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-emerald-400">
+            <option value="114">民國 114 年</option>
+            <option value="115" selected>民國 115 年</option>
+            <option value="116">民國 116 年</option>
+            <option value="117">民國 117 年</option>
+          </select>
+          <select id="select-month" onchange="changeYearMonth()" class="bg-slate-800 border border-slate-600 text-white text-xs sm:text-sm font-bold rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-emerald-400">
+            <option value="1">1 月 (月保養)</option>
+            <option value="2">2 月 (月保養)</option>
+            <option value="3">3 月 (月+季)</option>
+            <option value="4">4 月 (月保養)</option>
+            <option value="5">5 月 (月保養)</option>
+            <option value="6">6 月 (月+季+半年)</option>
+            <option value="7">7 月 (月保養)</option>
+            <option value="8">8 月 (月保養)</option>
+            <option value="9">9 月 (月+季)</option>
+            <option value="10">10 月 (月保養)</option>
+            <option value="11">11 月 (月保養)</option>
+            <option value="12" selected>12 月 (月+季+半年)</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="carryOverLastMonthIssues()" class="bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-amber-300 text-xs font-bold px-2.5 py-1.5 rounded-xl active:scale-95 transition">
+            🔄 帶入上月紅字
+          </button>
+          <button onclick="prepareAndPrint()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold px-3 py-1.5 rounded-xl shadow active:scale-95 transition">
+            🖨️ 印出成冊
+          </button>
         </div>
       </div>
 
-      <!-- 模式 1：依器材巡檢導覽 -->
-      <div id="subnav-eq" class="subnav-box">
-        <div class="subnav-inner">
-          <div class="status-tabs">
-            <button type="button" id="st-all" class="status-tab active" data-st="all">全部 (<span id="cnt-all">0</span>)</button>
-            <button type="button" id="st-todo" class="status-tab" data-st="todo">⬜ 未完成 (<span id="cnt-todo">0</span>)</button>
-            <button type="button" id="st-bad" class="status-tab" data-st="bad">⚠️ 異常 (<span id="cnt-bad">0</span>)</button>
-            <button type="button" id="st-done" class="status-tab" data-st="done">✅ 已完成 (<span id="cnt-done">0</span>)</button>
+      <!-- 第三排：總完成度進度條 -->
+      <div class="space-y-1">
+        <div class="flex justify-between items-center text-xs">
+          <span class="text-slate-300 font-medium">本月保養完成度 (不含停用機台)</span>
+          <span id="overall-progress-text" class="text-emerald-400 font-extrabold">0 / 216 台 (0%)</span>
+        </div>
+        <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+          <div id="overall-progress-bar" class="bg-emerald-500 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- 第四排：雙模式切換按鈕 -->
+      <div class="grid grid-cols-2 gap-2 pt-0.5">
+        <button id="mode-btn-equipment" onclick="switchMode('equipment')" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 bg-emerald-500 text-slate-950 shadow transition">
+          📋 依器材巡檢
+        </button>
+        <button id="mode-btn-batch" onclick="switchMode('batch')" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+          ⚡ 依項目批次 (同工種一次掃完)
+        </button>
+      </div>
+    </div>
+
+    <!-- 次導覽列：模式一（依器材巡檢） -->
+    <div id="subnav-equipment" class="bg-white text-slate-800 border-b border-slate-200">
+      <div class="max-w-6xl mx-auto">
+        <!-- 狀態頁籤 -->
+        <div class="grid grid-cols-4 border-b border-slate-200 text-xs sm:text-sm font-bold">
+          <button onclick="setStatusFilter('all')" id="tab-all" class="py-2.5 text-center border-b-2 border-emerald-600 text-emerald-700 bg-emerald-50/40">
+            全部 (<span id="count-all">218</span>)
+          </button>
+          <button onclick="setStatusFilter('pending')" id="tab-pending" class="py-2.5 text-center border-b-2 border-transparent text-slate-500 hover:text-slate-800">
+            ⬜ 未完成 (<span id="count-pending">216</span>)
+          </button>
+          <button onclick="setStatusFilter('issue')" id="tab-issue" class="py-2.5 text-center border-b-2 border-transparent text-slate-500 hover:text-slate-800">
+            ⚠️ 異常 (<span id="count-issue">0</span>)
+          </button>
+          <button onclick="setStatusFilter('done')" id="tab-done" class="py-2.5 text-center border-b-2 border-transparent text-slate-500 hover:text-slate-800">
+            ✅ 已完成 (<span id="count-done">0</span>)
+          </button>
+        </div>
+        <!-- 13張表格橫向快選膠囊 -->
+        <div id="category-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar px-3 py-2 bg-slate-50"></div>
+      </div>
+    </div>
+
+    <!-- 次導覽列：模式二（依項目批次） -->
+    <div id="subnav-batch" class="hidden bg-white text-slate-800 border-b border-slate-200">
+      <div class="max-w-6xl mx-auto px-3 py-2.5 space-y-2 bg-slate-50">
+        <!-- 工種分類膠囊 -->
+        <div id="worktype-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+        <!-- 關鍵字與未完成篩選 -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="relative flex-1 min-w-[200px]">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔍</span>
+            <input id="batch-keyword" type="text" oninput="renderMain()" placeholder="關鍵字篩選（如：潤滑、上油、上蠟、除(吸)塵、鋼索...）"
+              class="w-full pl-8 pr-7 py-1.5 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-emerald-500" />
+            <button onclick="clearBatchKeyword()" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs font-bold">✕</button>
           </div>
-          <div id="sheet-pills" class="pills-row no-scrollbar"></div>
+          <label class="flex items-center gap-1.5 bg-white border border-slate-300 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 cursor-pointer select-none">
+            <input id="batch-only-pending" type="checkbox" onchange="renderMain()" class="rounded text-emerald-600 focus:ring-0" />
+            <span>僅顯示未完成</span>
+          </label>
         </div>
       </div>
+    </div>
+  </header>
 
-      <!-- 模式 2：依項目批次導覽（保持乾淨：僅工種標籤 + 關鍵字 + 僅顯示未完成） -->
-      <div id="subnav-batch" class="subnav-box" style="display:none;">
-        <div class="subnav-inner">
-          <div id="batch-chips" class="pills-row no-scrollbar"></div>
-          <div class="batch-search-row">
-            <div class="search-input-wrap">
-              <span class="search-icon">🔍</span>
-              <input id="batch-kw" class="search-input" type="text" placeholder="關鍵字篩選（如：潤滑、上油、上蠟、除(吸)塵、鋼索...）" />
-              <button type="button" id="batch-kw-clear" class="search-clear" style="display:none;">✕</button>
-            </div>
-            <label class="chk-label">
-              <input type="checkbox" id="batch-only-todo" />
-              <span>僅顯示未完成</span>
+  <!-- 主內容區 -->
+  <main id="main-content" class="no-print max-w-6xl mx-auto px-3 pt-3 space-y-3"></main>
+
+  <!-- 列印專用隱藏區 -->
+  <div id="print-area" class="hidden"></div>
+
+  <!-- 通用 Toast 提示 -->
+  <div id="toast" class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-full shadow-xl transition-opacity"></div>
+
+  <!-- 彈窗 1：新增灰色免檢項目 -->
+  <div id="gray-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden border border-slate-200">
+      <div class="bg-slate-800 text-white px-4 py-3 flex items-center justify-between">
+        <h3 class="font-extrabold text-sm flex items-center gap-1.5">🔒 設為灰色免檢項目</h3>
+        <button onclick="closeModal('gray-modal')" class="text-slate-300 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div class="bg-slate-100 rounded-xl p-2.5 text-xs space-y-0.5">
+          <div id="gray-modal-machine" class="font-extrabold text-slate-800"></div>
+          <div id="gray-modal-item" class="text-slate-600 font-medium"></div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">快速選擇灰底顯示標籤：</label>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="setGrayPreset('故障')" class="px-2.5 py-1 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-lg text-xs font-bold">故障</button>
+            <button type="button" onclick="setGrayPreset('無此配備')" class="px-2.5 py-1 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-lg text-xs font-bold">無此配備</button>
+            <button type="button" onclick="setGrayPreset('免檢項目')" class="px-2.5 py-1 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-lg text-xs font-bold">免檢項目</button>
+            <button type="button" onclick="setGrayPreset('待料停用')" class="px-2.5 py-1 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-lg text-xs font-bold">待料停用</button>
+            <button type="button" onclick="setGrayPreset('無提供電視訊號設備')" class="px-2.5 py-1 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-lg text-xs font-bold">無提供電視訊號設備</button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">或自訂灰底標籤文字：</label>
+          <input id="gray-label-input" type="text" placeholder="例如：故障、無此功能、免檢..."
+            class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-slate-700 font-semibold" />
+        </div>
+        <p class="text-[11px] text-slate-500 leading-relaxed">
+          設定後此項目將變為灰底免檢，不計入該器材的應檢項目數，且印出成冊時會自動顯示為灰底格。日後可隨時點擊「🔓 解除灰底」刪除。
+        </p>
+        <div class="flex justify-end gap-2 pt-1">
+          <button onclick="closeModal('gray-modal')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">取消</button>
+          <button onclick="confirmAddGray()" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-800 text-white hover:bg-slate-700 shadow">確認設為灰底</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 2：確認解除（刪除）灰底 -->
+  <div id="unlock-gray-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden border border-slate-200">
+      <div class="bg-amber-600 text-white px-4 py-3 flex items-center justify-between">
+        <h3 class="font-extrabold text-sm">🔓 解除灰色免檢項目</h3>
+        <button onclick="closeModal('unlock-gray-modal')" class="text-amber-100 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div id="unlock-gray-desc" class="text-xs sm:text-sm text-slate-700 font-semibold leading-relaxed"></div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button onclick="closeModal('unlock-gray-modal')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">取消</button>
+          <button onclick="confirmUnlockGray()" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-amber-600 text-white hover:bg-amber-500 shadow">確認解除灰底</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 3：異常與後續維修紀錄 -->
+  <div id="issue-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden border border-slate-200">
+      <div class="bg-rose-600 text-white px-4 py-3 flex items-center justify-between">
+        <h3 class="font-extrabold text-sm">⚠️ 異常狀況與後續維修紀錄</h3>
+        <button onclick="closeModal('issue-modal')" class="text-rose-100 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div id="issue-modal-header" class="bg-rose-50 border border-rose-200 rounded-xl p-2.5 text-xs font-bold text-rose-900"></div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">異常情形說明 (將印在問題描述欄位)：</label>
+          <textarea id="issue-desc-input" rows="2" placeholder="請描述故障現象（例如：跑帶異音、插銷卡住、扶手鬆動...）"
+            class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-rose-500"></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">通報日期 (M/D)：</label>
+            <input id="issue-date-input" type="text" class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">104 報修單號 (選填)：</label>
+            <input id="issue-ticket-input" type="text" placeholder="例如：104-2026..." class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-xl" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">後續維修進度 / 完修說明 (選填)：</label>
+          <input id="issue-repair-input" type="text" placeholder="例如：已叫修待料、已更換零件完修..."
+            class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-xl" />
+        </div>
+        <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-slate-100">
+          <button onclick="clearIssueAndMarkOk()" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100">
+            ✓ 已修復改回正常
+          </button>
+          <div class="flex gap-2">
+            <button onclick="closeModal('issue-modal')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">取消</button>
+            <button onclick="saveIssueRecord()" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-rose-600 text-white hover:bg-rose-500 shadow">儲存異常</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 4：日期微調 -->
+  <div id="date-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xs w-full shadow-2xl overflow-hidden border border-slate-200">
+      <div class="bg-teal-700 text-white px-4 py-3 flex items-center justify-between">
+        <h3 class="font-extrabold text-sm">📅 修改完成日期</h3>
+        <button onclick="closeModal('date-modal')" class="text-teal-100 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div id="date-modal-title" class="text-xs font-bold text-slate-600"></div>
+        <input id="custom-date-input" type="text" placeholder="請輸入 月/日，例如 12/15"
+          class="w-full px-3 py-2 text-center text-base font-extrabold border border-slate-300 rounded-xl focus:outline-none focus:border-teal-600" />
+        <div class="flex justify-end gap-2">
+          <button onclick="closeModal('date-modal')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">取消</button>
+          <button onclick="saveCustomDate()" class="px-4 py-1.5 rounded-xl text-xs font-extrabold bg-teal-600 text-white hover:bg-teal-500">套用日期</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 5：編輯器材名稱 -->
+  <div id="edit-name-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
+      <div class="bg-indigo-700 text-white px-4 py-3 flex items-center justify-between">
+        <h3 class="font-extrabold text-sm">✏️ 編輯器材顯示名稱</h3>
+        <button onclick="closeModal('edit-name-modal')" class="text-indigo-200 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-3 bg-indigo-50 border-b border-indigo-100">
+        <select id="edit-name-cat-select" onchange="renderEditNameList()" class="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-white border border-indigo-200 rounded-xl"></select>
+      </div>
+      <div id="edit-name-list" class="p-3 overflow-y-auto space-y-2 flex-1"></div>
+      <div class="p-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button onclick="closeModal('edit-name-modal')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-200 text-slate-700">關閉</button>
+        <button onclick="saveCustomNames()" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white hover:bg-indigo-500 shadow">儲存名稱並同步</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 6：設定 / 備份 / 灰底免檢總管 -->
+  <div id="settings-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
+      <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
+        <h3 class="font-extrabold text-sm">☁️ 雲端設定、灰底免檢管理與備份</h3>
+        <button onclick="closeModal('settings-modal')" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-4 flex-1 text-xs">
+        <!-- Apps Script URL -->
+        <div class="space-y-1.5">
+          <label class="font-extrabold text-slate-800 block">Google Apps Script 同步網址：</label>
+          <input id="gas-url-input" type="text" placeholder="貼上 https://script.google.com/macros/s/.../exec"
+            class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono focus:outline-none focus:border-emerald-500" />
+          <div class="flex gap-2 pt-1">
+            <button onclick="saveGasUrl()" class="bg-emerald-600 text-white font-bold px-3 py-1.5 rounded-xl hover:bg-emerald-500">儲存網址並拉取雲端</button>
+            <button onclick="forcePushToCloud()" class="bg-slate-800 text-white font-bold px-3 py-1.5 rounded-xl hover:bg-slate-700">⬆️ 強制上傳本機覆蓋雲端</button>
+          </div>
+        </div>
+
+        <!-- 自訂灰底免檢項目總管 -->
+        <div class="border-t border-slate-200 pt-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-slate-800">🔒 灰底免檢自訂管理清單</span>
+            <span id="gray-manage-count" class="text-[11px] font-bold text-slate-500"></span>
+          </div>
+          <div id="gray-manage-list" class="max-h-44 overflow-y-auto space-y-1.5 bg-slate-50 p-2 rounded-xl border border-slate-200"></div>
+        </div>
+
+        <!-- JSON 匯出與匯入 -->
+        <div class="border-t border-slate-200 pt-3 space-y-2">
+          <div class="font-extrabold text-slate-800">💾 本機 JSON 備份檔：</div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="exportBackupJson()" class="bg-blue-600 text-white font-bold px-3 py-1.5 rounded-xl hover:bg-blue-500">⬇️ 下載備份 JSON</button>
+            <label class="bg-slate-200 text-slate-800 font-bold px-3 py-1.5 rounded-xl hover:bg-slate-300 cursor-pointer">
+              ⬆️ 匯入還原 JSON
+              <input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden" />
             </label>
           </div>
         </div>
       </div>
-    </header>
-
-    <!-- 主內容列表 -->
-    <main id="main-list" class="main-container"></main>
-  </div>
-
-  <!-- 彈出視窗（集中式編輯名稱 / 設定備份 / 底稿鎖定 / 修改日期） -->
-  <div id="modal-backdrop" class="modal-backdrop">
-    <div id="modal-box" class="modal-box"></div>
-  </div>
-
-  <!-- 提示訊息 -->
-  <div id="toast" class="toast"></div>
-
-  <!-- A4 橫向成冊預覽與列印容器 -->
-  <div id="printView">
-    <div class="print-toolbar no-print">
-      <button type="button" class="btn-dark" id="btn-close-print">← 返回檢核表</button>
-      <div style="font-size:13px; font-weight:800;">A4 橫向成冊預覽（共 <span id="print-sheet-count">0</span> 張）</div>
-      <button type="button" class="btn-print" id="btn-trigger-print">🖨️ 呼叫列印 / 存成 PDF</button>
+      <div class="p-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+        <button onclick="closeModal('settings-modal')" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-white">完成</button>
+      </div>
     </div>
-    <div id="print-sheets-wrap" class="print-sheets-wrap"></div>
   </div>
 
   <script>
     // =========================================================================
-    // 1. 雲端設定與儲存鍵值
+    // 1. 完整 13 張紙本檢核表與 218 台器材定義 (216 運作 + 2 停用/H-12)
     // =========================================================================
-    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwFYGg6MuUEInPmSE3I7u6BcWPDgwo_n8n1GLzPlsYiBFxkJhdQj0CwmlAoxIhWIPoE/exec";
-    const STORAGE_KEY = "HTC_TPE1_GYM_STATE_V5";
-    const LEGACY_STORAGE_KEY = "HTC_TPE1_GYM_STATE_V4";
-    const URL_STORAGE_KEY = "HTC_TPE1_GYM_SCRIPT_URL";
-
-    // =========================================================================
-    // 2. 完整 13 張紙本檢核表資料庫 (218 台總數，扣除 2 台停用 = 216 台運作機台)
-    // =========================================================================
-    function buildDefaultSchema() {
-      const m1_items = [
-        { code: "i1", text: "1.外殼(皮)完整、結構穩定" },
-        { code: "i2", text: "2.握把完整、結構穩定" },
-        { code: "i3", text: "3.電腦面板、按鍵正常" },
-        { code: "i4", text: "4.心跳感應器正常 (已無料可換)" },
-        { code: "i5", text: "5.電視機畫面、按鍵正常" },
-        { code: "i6", text: "6.操作時聲音正常" },
-        { code: "i7", text: "7.出風口風扇正常" },
-        { code: "i8", text: "8.緊急停止按鈕、拉繩功能正常" },
-        { code: "i9", text: "9.跑帶轉動順暢" },
-        { code: "i10", text: "10.坡度升降正常" },
-        { code: "i11", text: "11.跑帶完整、潔淨、左右間隙均等" },
-        { code: "i12", text: "12.未詳列之其他檢查項目正常" }
-      ];
-      const m1_machines = [];
-      for (let i = 1; i <= 10; i++) {
-        const c = "C-" + String(i).padStart(2, "0");
-        m1_machines.push({ uid: "m1_" + c, code: c, name: "MATRIX 跑步機 T7xe" });
-      }
-
-      const m2_items = [
-        { code: "i1", text: "1.外殼(皮)完整、結構穩定" },
-        { code: "i2", text: "2.握把完整、結構穩定" },
-        { code: "i3", text: "3.電腦面板、按鍵正常" },
-        { code: "i4", text: "4.心跳感應器正常" },
-        { code: "i5", text: "5.電視機畫面、按鍵正常" },
-        { code: "i6", text: "6.操作時聲音正常" },
-        { code: "i7", text: "7.出風口風扇正常" },
-        { code: "i8", text: "8.踏板完整、結構穩定" },
-        { code: "i9", text: "9.操作時左右兩側受力平均" },
-        { code: "i10", text: "10.未詳列之其他檢查項目正常" },
-        { code: "i11", text: "11.除(吸)塵" }
-      ];
-      const m2_machines = [];
-      for (let i = 1; i <= 8; i++) {
-        const c = "H-" + String(i).padStart(2, "0");
-        m2_machines.push({ uid: "m2_" + c, code: c, name: "MATRIX 交叉訓練 E7xe" });
-      }
-      m2_machines.push({ uid: "m2_H-12", code: "H-12", name: "MATRIX 交叉訓練 E7xe" });
-
-      const m3_items = [
-        { code: "i1", text: "1.外殼(皮)完整、結構穩定" },
-        { code: "i2", text: "2.握把完整、結構穩定" },
-        { code: "i3", text: "3.電腦面板、按鍵正常" },
-        { code: "i4", text: "4.心跳感應器正常" },
-        { code: "i5", text: "5.電視機畫面、按鍵正常" },
-        { code: "i6", text: "6.操作時聲音正常" },
-        { code: "i7", text: "7.出風口風扇正常" },
-        { code: "i8", text: "8.踏板完整、結構穩定" },
-        { code: "i9", text: "9.操作時左右兩側受力平均" },
-        { code: "i10", text: "10.未詳列之其他檢查項目正常" },
-        { code: "i11", text: "11.除(吸)塵" },
-        { code: "i12", text: "12.椅(靠)墊上蠟" }
-      ];
-      const m3_machines = [
-        { uid: "m3_D-01", code: "D-01", name: "登山踏步機 型號:S7xe" },
-        { uid: "m3_D-02", code: "D-02", name: "登山踏步機 型號:S7xe" },
-        { uid: "m3_E-01", code: "E-01", name: "直立式健身車 型號:U7xe" },
-        { uid: "m3_E-02", code: "E-02", name: "直立式健身車 型號:U7xe" },
-        { uid: "m3_E-03", code: "E-03", name: "直立式健身車 型號:U7xe" },
-        { uid: "m3_G-01", code: "G-01", name: "坐式健身車 型號:R7xe" },
-        { uid: "m3_G-02", code: "G-02", name: "坐式健身車 型號:R7xe" },
-        { uid: "m3_G-03", code: "G-03", name: "坐式健身車 型號:R7xe" }
-      ];
-
-      const m4_items = [
-        { code: "i1", text: "1.外殼(皮)完整、結構穩定" },
-        { code: "i2", text: "2.握把完整、結構穩定" },
-        { code: "i3", text: "3.龍頭卡榫調整順暢" },
-        { code: "i4", text: "4.座椅(卡榫)調整順暢" },
-        { code: "i5", text: "5.踏板(腳束套、卡踏)完整、結構穩定" },
-        { code: "i6", text: "6.操作時聲音正常" },
-        { code: "i7", text: "7.操作時左右兩側受力平均" },
-        { code: "i8", text: "8.阻力調整鈕功能正常" },
-        { code: "i9", text: "9.電腦面板正常" },
-        { code: "i10", text: "10.未詳列之其他檢查項目正常" },
-        { code: "i11", text: "11.除(吸)塵" },
-        { code: "i12", text: "12.椅(靠)墊上蠟" }
-      ];
-      const m4_machines = [];
-      for (let i = 1; i <= 15; i++) {
-        const c = "J-" + String(i).padStart(2, "0");
-        m4_machines.push({ uid: "m4_" + c, code: c, name: "KEISER 飛輪腳踏車" });
-      }
-
-      const m5_items = [
-        { code: "i1", text: "1.外殼(皮)完整" },
-        { code: "i2", text: "2.結構穩定" },
-        { code: "i3", text: "3.操作時聲音正常" },
-        { code: "i4", text: "4.卡榫(插銷)調整順暢" },
-        { code: "i5", text: "5.次數、秒數顯示功能正常" },
-        { code: "i6", text: "6.未詳列之其他檢查項目正常" },
-        { code: "i7", text: "7.除(吸)塵" },
-        { code: "i8", text: "8.傳動鋼索清潔、順暢" },
-        { code: "i9", text: "9.卡榫(插銷)上油潤滑" },
-        { code: "i10", text: "10.椅(靠)墊上蠟" }
-      ];
-      const m5_names = [
-        "Abdominal Crunch", "Rotary torso", "Chest press", "Pectoral fly", "Shoulder press",
-        "Seated Row", "Lat pulldown", "Leg press", "Leg extension", "Hip adductor",
-        "Hip abductor", "Smith", "Lateral raise", "Dip(Triceps press)", "Back extension",
-        "Glute", "Leg curl", "biceps Preacher", "Cable", "Power Rack", "單槓/抬腿訓練架"
-      ];
-      const m5_machines_1_10 = m5_names.slice(0, 10).map((nm, idx) => {
-        const num = String(idx + 1);
-        return { uid: "m5_" + num, code: num, name: nm };
-      });
-      const m5_machines_11_21 = m5_names.slice(10).map((nm, idx) => {
-        const num = String(idx + 11);
-        return { uid: "m5_" + num, code: num, name: nm };
-      });
-
-      const m6_items = [
-        { code: "i1", text: "1.外殼(皮)完整" },
-        { code: "i2", text: "2.結構穩定" },
-        { code: "i3", text: "3.操作時聲音正常" },
-        { code: "i4", text: "4.卡榫(插銷)調整順暢" },
-        { code: "i5", text: "5.未詳列之其他檢查項目正常" },
-        { code: "i6", text: "6.除(吸)塵" },
-        { code: "i7", text: "7.卡榫(插銷)上油潤滑" },
-        { code: "i8", text: "8.椅(靠)墊上蠟" }
-      ];
-      const m6_machines = [];
-      for (let i = 1; i <= 9; i++) {
-        const c = "k-" + String(i).padStart(2, "0");
-        m6_machines.push({ uid: "m6_" + c, code: c, name: "可調式、平板式訓練椅 (Bench)" });
-      }
-      m6_machines.push({ uid: "m6_L-01", code: "L-01", name: "斜板式訓練椅" });
-      m6_machines.push({ uid: "m6_L-02", code: "L-02", name: "斜板式訓練椅" });
-      m6_machines.push({ uid: "m6_N01", code: "N01", name: "羅馬椅" });
-
-      const db_items = [
-        { code: "i1", text: "1.外殼(皮)完整" },
-        { code: "i2", text: "2.結構穩定" },
-        { code: "i3", text: "3.操作時聲音正常" },
-        { code: "i4", text: "4.未詳列之其他檢查項目正常" },
-        { code: "i5", text: "5.除(吸)塵" }
-      ];
-
-      const m7_machines = [];
-      for (let w = 1; w <= 10; w++) {
-        m7_machines.push({ uid: `m7_${w}KG-1`, code: `${w}KG-1`, name: "Alex 電鍍啞鈴" });
-        m7_machines.push({ uid: `m7_${w}KG-2`, code: `${w}KG-2`, name: "Alex 電鍍啞鈴" });
-      }
-
-      const m8_machines = [];
-      for (let w = 2; w <= 20; w += 2) {
-        m8_machines.push({ uid: `z1_${w}KG-1`, code: `${w}KG-1`, name: "ZIVA啞鈴 Dumbbell" });
-        m8_machines.push({ uid: `z1_${w}KG-2`, code: `${w}KG-2`, name: "ZIVA啞鈴 Dumbbell" });
-      }
-
-      const m9_machines = [];
-      for (let w = 18; w <= 36; w += 2) {
-        const suffix = w <= 20 ? " (表2)" : "";
-        m9_machines.push({ uid: `z2_${w}KG-1`, code: `${w}KG-1${suffix}`, name: "ZIVA啞鈴 Dumbbell" });
-        m9_machines.push({ uid: `z2_${w}KG-2`, code: `${w}KG-2${suffix}`, name: "ZIVA啞鈴 Dumbbell" });
-      }
-
-      const m10_items = [
-        { code: "i1", text: "1.外殼(皮)完整" },
-        { code: "i2", text: "2.結構穩定" },
-        { code: "i3", text: "3.操作時聲音正常" },
-        { code: "i4", text: "4.未詳列之其他檢查項目正常" },
-        { code: "i5", text: "5.除(吸)塵" },
-        { code: "i6", text: "6.椅(靠)墊上蠟" },
-        { code: "i7", text: "7.酒精擦拭安全手環" }
-      ];
-      const m10_machines = [
-        { uid: "m10_M01", code: "M01", name: "啞鈴架" },
-        { uid: "m10_M02", code: "M02", name: "啞鈴架" },
-        { uid: "m10_M03", code: "M03", name: "啞鈴架" },
-        { uid: "m10_M04", code: "M04", name: "壺鈴架" },
-        { uid: "m10_M05", code: "M05", name: "EZ Bar架" },
-        { uid: "m10_W01", code: "W01", name: "EZ Bar槓" },
-        { uid: "m10_W02", code: "W02", name: "EZ Bar槓" },
-        { uid: "m10_W03", code: "W03", name: "Long Bar" },
-        { uid: "m10_W04", code: "W04", name: "六角槓" },
-        { uid: "m10_I01", code: "I01", name: "伸展機" },
-        { uid: "m10_I02", code: "I02", name: "伸展機" },
-        { uid: "m10_I03", code: "I03", name: "伸展機" }
-      ];
-
-      // 季保養 (3, 6, 9, 12月)
-      const q1_machines = [];
-      for (let i = 1; i <= 10; i++) {
-        const c = "C-" + String(i).padStart(2, "0");
-        q1_machines.push({ uid: "q1_" + c, code: c, name: "跑步機 (季保養)" });
-      }
-
-      const q2_machines = [];
-      for (let i = 1; i <= 8; i++) {
-        const c = "H-" + String(i).padStart(2, "0");
-        q2_machines.push({ uid: "q2_" + c, code: c, name: "交叉訓練機 (季保養)" });
-      }
-      q2_machines.push({ uid: "q2_H12", code: "H12", name: "交叉訓練機 (季保養)" });
-
-      const q3_machines = [
-        { uid: "q3_E-01", code: "E-01", name: "直立式健身車 (季保養)" },
-        { uid: "q3_E-02", code: "E-02", name: "直立式健身車 (季保養)" },
-        { uid: "q3_E-03", code: "E-03", name: "直立式健身車 (季保養)" },
-        { uid: "q3_G-01", code: "G-01", name: "座式健身車 (季保養)" },
-        { uid: "q3_G-02", code: "G-02", name: "座式健身車 (季保養)" },
-        { uid: "q3_G-03", code: "G-03", name: "座式健身車 (季保養)" }
-      ];
-
-      const q4_machines = [];
-      for (let i = 1; i <= 15; i++) {
-        const c = "J-" + String(i).padStart(2, "0");
-        q4_machines.push({ uid: "q4_" + c, code: c, name: "飛輪腳踏車 (季保養)" });
-      }
-
-      // 半年保養 (6, 12月)
-      const s1_machines = m5_names.map((nm, idx) => {
-        const num = String(idx + 1);
-        return { uid: "s1_" + num, code: num, name: `${nm} (半年保養)` };
-      });
-
-      const s2_machines = [];
-      for (let i = 1; i <= 10; i++) {
-        const c = "C" + String(i).padStart(2, "0");
-        s2_machines.push({ uid: "s2_" + c, code: c, name: "跑步機 (半年保養)" });
-      }
-
-      return [
-        { id: "m1", period: "monthly", short: "1.跑步機 T7xe", title: "MATRIX 跑步機 T7xe", subtitle: "", items: m1_items, machines: m1_machines },
-        { id: "m2", period: "monthly", short: "2.交叉訓練 E7xe", title: "MATRIX 交叉訓練 E7xe", subtitle: "型號:MX-15X", items: m2_items, machines: m2_machines },
-        { id: "m3", period: "monthly", short: "3.踏步機/健身車", title: "登山踏步機 / 直立式健身車 / 坐式健身車", subtitle: "S7xe / U7xe / R7xe", items: m3_items, machines: m3_machines },
-        { id: "m4", period: "monthly", short: "4.飛輪腳踏車", title: "KEISER 飛輪腳踏車", subtitle: "", items: m4_items, machines: m4_machines },
-        { id: "m5a", period: "monthly", short: "5.重量訓練機 (1-10)", title: "重量訓練機 (1-10)", subtitle: "", items: m5_items, machines: m5_machines_1_10 },
-        { id: "m5b", period: "monthly", short: "6.重量訓練機 (11-21)", title: "重量訓練機 (11-21)", subtitle: "", items: m5_items, machines: m5_machines_11_21 },
-        { id: "m6", period: "monthly", short: "7.訓練椅/羅馬椅", title: "可調式、平板式訓練椅 (Bench) / 斜板式訓練椅 / 羅馬椅", subtitle: "", items: m6_items, machines: m6_machines },
-        { id: "m7", period: "monthly", short: "8.Alex 電鍍啞鈴", title: "Alex 電鍍啞鈴", subtitle: "", items: db_items, machines: m7_machines },
-        { id: "m8", period: "monthly", short: "9.ZIVA 啞鈴 (2-20KG)", title: "ZIVA啞鈴 Dumbbell (2-20KG)", subtitle: "", items: db_items, machines: m8_machines },
-        { id: "m9", period: "monthly", short: "10.ZIVA 啞鈴 (18-36KG)", title: "ZIVA啞鈴 Dumbbell (18-36KG)", subtitle: "", items: db_items, machines: m9_machines },
-        { id: "m10", period: "monthly", short: "11.架類/槓鈴/伸展機", title: "啞鈴架 / 壺鈴架 / EZ Bar架 / EZ Bar槓 / Long Bar / 六角槓 / 伸展機", subtitle: "", items: m10_items, machines: m10_machines },
-
-        { id: "q1", period: "quarterly", short: "季-跑步機", title: "季保養 - 跑步機", subtitle: "", items: [{ code: "i1", text: "1.後滾輪除(吸)塵" }, { code: "i2", text: "2.前方馬達除(吸)塵" }], machines: q1_machines },
-        { id: "q2", period: "quarterly", short: "季-交叉訓練機", title: "季保養 - 交叉訓練機", subtitle: "", items: [{ code: "i1", text: "1.腳踏墊除(吸)塵" }, { code: "i2", text: "2.軌道清潔" }], machines: q2_machines },
-        { id: "q3", period: "quarterly", short: "季-健身車", title: "季保養 - 直立式健身車、座式健身車", subtitle: "", items: [{ code: "i1", text: "1.座椅(卡榫、軌道)清潔" }], machines: q3_machines },
-        { id: "q4", period: "quarterly", short: "季-飛輪腳踏車", title: "季保養 - 飛輪腳踏車", subtitle: "", items: [{ code: "i1", text: "1.除鏽" }, { code: "i2", text: "2.除(吸)塵" }], machines: q4_machines },
-
-        { id: "s1", period: "semiannual", short: "半年-重量訓練機", title: "半年保養 - 重量訓練機", subtitle: "", items: [{ code: "i1", text: "1.平行滑軌外觀光亮、上油潤滑" }, { code: "i2", text: "2.槓片表面、內面清潔" }], machines: s1_machines },
-        { id: "s2", period: "semiannual", short: "半年-跑步機", title: "半年保養 - 跑步機", subtitle: "", items: [{ code: "i1", text: "1.前方馬達除(吸)塵" }], machines: s2_machines }
-      ];
-    }
-
-    function buildDefaultLocks() {
-      const locks = {};
-      const setLock = (uid, itemCode, reason) => {
-        if (!locks[uid]) locks[uid] = {};
-        locks[uid][itemCode] = reason;
-      };
-
-      // 1. 跑步機
-      ["C-01", "C-03", "C-05", "C-06", "C-07"].forEach(c => setLock("m1_" + c, "i4", "故障"));
-      for (let i = 1; i <= 10; i++) {
-        setLock("m1_C-" + String(i).padStart(2, "0"), "i5", "無提供電視訊號設備");
-      }
-
-      // 2. 交叉訓練
-      ["H-03", "H-05", "H-08"].forEach(c => setLock("m2_" + c, "i4", "故障"));
-      for (let i = 1; i <= 8; i++) {
-        setLock("m2_H-" + String(i).padStart(2, "0"), "i5", "無提供電視訊號設備");
-      }
-      for (let k = 1; k <= 11; k++) {
-        setLock("m2_H-12", "i" + k, "停用");
-      }
-
-      // 3. 踏步機 / 健身車
-      ["D-01", "D-02", "E-01", "E-02", "E-03", "G-01", "G-02", "G-03"].forEach(c => {
-        setLock("m3_" + c, "i5", "無提供電視訊號設備");
-      });
-      ["D-01", "D-02"].forEach(c => setLock("m3_" + c, "i12", "免檢"));
-      ["G-01", "G-02", "G-03"].forEach(c => setLock("m3_" + c, "i1", "坐墊破損，無料可換"));
-
-      // 5 & 6. 重量訓練機 (1-21)
-      ["i5", "i10"].forEach(ic => setLock("m5_12", ic, "免檢"));
-      ["i5", "i8"].forEach(ic => setLock("m5_18", ic, "免檢"));
-      ["i5", "i10"].forEach(ic => setLock("m5_19", ic, "免檢"));
-      ["i5", "i8", "i10"].forEach(ic => setLock("m5_20", ic, "免檢"));
-      ["i4", "i5", "i8", "i9"].forEach(ic => setLock("m5_21", ic, "免檢"));
-
-      // 7. 訓練椅 / 羅馬椅
-      setLock("m6_L-02", "i5", "*免檢");
-      ["i4", "i7"].forEach(ic => setLock("m6_N01", ic, "免檢"));
-
-      // 11. 架類/槓鈴
-      ["M01", "M02", "M03", "M04", "M05", "W01", "W02", "W03", "W04"].forEach(c => {
-        setLock("m10_" + c, "i6", "免檢");
-        setLock("m10_" + c, "i7", "免檢");
-      });
-
-      // 季保養交叉訓練 H12 停用
-      setLock("q2_H12", "i1", "停用");
-      setLock("q2_H12", "i2", "停用");
-
-      // 半年保養重量訓練機 12, 18, 20, 21 第2項免檢
-      ["12", "18", "20", "21"].forEach(num => setLock("s1_" + num, "i2", "免檢"));
-
-      return locks;
-    }
-
-    const BATCH_GROUPS = [
-      { id: "all", label: "全部工作項目", keys: [] },
-      { id: "lube", label: "🛢️ 潤滑/上油", keys: ["潤滑", "上油"] },
-      { id: "clean", label: "🧽 除(吸)塵/清潔", keys: ["除(吸)塵", "清潔", "擦拭", "除鏽"] },
-      { id: "wax", label: "🕯️ 椅(靠)墊上蠟", keys: ["上蠟"] },
-      { id: "mech", label: "🔩 螺絲/卡榫/結構", keys: ["卡榫", "鋼索", "結構穩定", "握把"] }
+    const ITEMS_TREADMILL = [
+      { code: 'i1', text: '1.外殼(皮)完整、結構穩定' },
+      { code: 'i2', text: '2.握把完整、結構穩定' },
+      { code: 'i3', text: '3.電腦面板、按鍵正常' },
+      { code: 'i4', text: '4.心跳感應器正常 (已無料可換)' },
+      { code: 'i5', text: '5.電視機畫面、按鍵正常' },
+      { code: 'i6', text: '6.操作時聲音正常' },
+      { code: 'i7', text: '7.出風口風扇正常' },
+      { code: 'i8', text: '8.緊急停止按鈕、拉繩功能正常' },
+      { code: 'i9', text: '9.跑帶轉動順暢、無偏移' },
+      { code: 'i10', text: '10.除(吸)塵' }
     ];
 
+    const ITEMS_ELLIPTICAL = [
+      { code: 'i1', text: '1.外殼(皮)完整、結構穩定' },
+      { code: 'i2', text: '2.握把完整、結構穩定' },
+      { code: 'i3', text: '3.電腦面板、按鍵正常' },
+      { code: 'i4', text: '4.心跳感應器正常' },
+      { code: 'i5', text: '5.電視機畫面、按鍵正常' },
+      { code: 'i6', text: '6.操作時聲音正常' },
+      { code: 'i7', text: '7.出風口風扇正常' },
+      { code: 'i8', text: '8.踏板完整、結構穩定' },
+      { code: 'i9', text: '9.軌道清潔、潤滑順暢' },
+      { code: 'i10', text: '10.除(吸)塵' }
+    ];
+
+    const ITEMS_BIKE_STEPPER = [
+      { code: 'i1', text: '1.外殼(皮)完整、結構穩定' },
+      { code: 'i2', text: '2.握把完整、結構穩定' },
+      { code: 'i3', text: '3.電腦面板、按鍵正常' },
+      { code: 'i4', text: '4.心跳感應器正常' },
+      { code: 'i5', text: '5.電視機畫面、按鍵正常' },
+      { code: 'i6', text: '6.操作時聲音正常' },
+      { code: 'i7', text: '7.座椅調整卡榫正常' },
+      { code: 'i8', text: '8.踏板綁帶完整' },
+      { code: 'i9', text: '9.椅(靠)墊上蠟、除(吸)塵' }
+    ];
+
+    const ITEMS_SPIN_BIKE = [
+      { code: 'i1', text: '1.車架外殼完整、結構穩定' },
+      { code: 'i2', text: '2.握把完整、固定旋鈕正常' },
+      { code: 'i3', text: '3.座椅調整卡榫、滑軌正常' },
+      { code: 'i4', text: '4.阻力調整旋鈕、煞車正常' },
+      { code: 'i5', text: '5.踏板與狗嘴套完整' },
+      { code: 'i6', text: '6.飛輪轉動順暢、操作時聲音正常' },
+      { code: 'i7', text: '7.椅(靠)墊上蠟' },
+      { code: 'i8', text: '8.除(吸)塵、擦拭汗漬' }
+    ];
+
+    const ITEMS_STRENGTH = [
+      { code: 'i1', text: '1.外殼(皮)完整、結構穩定' },
+      { code: 'i2', text: '2.握把完整、結構穩定' },
+      { code: 'i3', text: '3.椅(靠)墊完整、無破損' },
+      { code: 'i4', text: '4.座椅/靠墊調整卡榫(插銷)正常' },
+      { code: 'i5', text: '5.配重插銷完整、調整順暢' },
+      { code: 'i6', text: '6.鋼索/皮帶無磨損、張力正常' },
+      { code: 'i7', text: '7.滑輪轉動順暢、無異音' },
+      { code: 'i8', text: '8.導桿上油潤滑' },
+      { code: 'i9', text: '9.椅(靠)墊上蠟' },
+      { code: 'i10', text: '10.除(吸)塵' }
+    ];
+
+    const ITEMS_BENCH_RACK = [
+      { code: 'i1', text: '1.主體結構穩定、螺絲無鬆動' },
+      { code: 'i2', text: '2.椅(靠)墊完整、無破損' },
+      { code: 'i3', text: '3.調整卡榫(插銷)順暢穩固' },
+      { code: 'i4', text: '4.護槓/掛鉤橡膠墊完整' },
+      { code: 'i5', text: '5.椅(靠)墊上蠟' },
+      { code: 'i6', text: '6.除(吸)塵' }
+    ];
+
+    const ITEMS_FREE_WEIGHT = [
+      { code: 'i1', text: '1.外觀完整、包膠無破損脫落' },
+      { code: 'i2', text: '2.握把滾花清潔、無鬆動' },
+      { code: 'i3', text: '3.置放架結構穩定、護墊完整' },
+      { code: 'i4', text: '4.擦拭清潔、除(吸)塵' }
+    ];
+
+    const ITEMS_CABLE_MULTI = [
+      { code: 'i1', text: '1.主體結構穩定、螺絲無鬆動' },
+      { code: 'i2', text: '2.滑輪組升降卡榫順暢' },
+      { code: 'i3', text: '3.鋼索無起毛磨損、張力正常' },
+      { code: 'i4', text: '4.導桿上油潤滑' },
+      { code: 'i5', text: '5.配件扣環(D型環)與握把完整' },
+      { code: 'i6', text: '6.除(吸)塵' }
+    ];
+
+    const ITEMS_STRETCH_CORE = [
+      { code: 'i1', text: '1.外觀完整、無破損漏氣' },
+      { code: 'i2', text: '2.結構穩定、無裂痕' },
+      { code: 'i3', text: '3.表面清潔消毒、除(吸)塵' }
+    ];
+
+    const ITEMS_QUARTERLY_CARDIO = [
+      { code: 'q1', text: '1.打開馬達蓋內部除(吸)塵' },
+      { code: 'q2', text: '2.跑帶/傳動皮帶張力與置中校正' },
+      { code: 'q3', text: '3.跑板矽油潤滑/傳動軸承檢查' },
+      { code: 'q4', text: '4.電源線與接地插頭穩固檢查' }
+    ];
+
+    const ITEMS_QUARTERLY_STRENGTH = [
+      { code: 'q1', text: '1.鋼索全段細部檢查與接頭鎖固' },
+      { code: 'q2', text: '2.配重片導桿徹底清潔並重新上油潤滑' },
+      { code: 'q3', text: '3.全機結構螺栓扭力緊固檢查' }
+    ];
+
+    const ITEMS_SEMIANNUAL = [
+      { code: 'h1', text: '1.全機主結構焊道與地腳螺絲安全總檢' },
+      { code: 'h2', text: '2.電氣絕緣、漏電斷路與緊急停止測試' },
+      { code: 'h3', text: '3.全機深層清潔保養與上蠟養護' }
+    ];
+
+    // 建立完整 13 張檢核表與 218 台清單（216 台運作 + H-12 等 2 台停用）
+    function buildDefaultSchema() {
+      const schema = [
+        {
+          id: 'm1', period: 'monthly', short: '1.跑步機 T7xe', title: 'MATRIX 跑步機 T7xe',
+          items: ITEMS_TREADMILL,
+          machines: Array.from({ length: 10 }, (_, i) => ({
+            id: `C-${String(i + 1).padStart(2, '0')}`,
+            name: 'MATRIX 跑步機 T7xe'
+          }))
+        },
+        {
+          id: 'm2', period: 'monthly', short: '2.交叉訓練 E7xe', title: 'MATRIX 交叉訓練機 E7xe',
+          items: ITEMS_ELLIPTICAL,
+          machines: Array.from({ length: 8 }, (_, i) => ({
+            id: `C-${String(i + 11).padStart(2, '0')}`,
+            name: 'MATRIX 交叉訓練機 E7xe'
+          }))
+        },
+        {
+          id: 'm3', period: 'monthly', short: '3.踏步機/健身車', title: 'MATRIX 踏步機 / 直立與臥式健身車',
+          items: ITEMS_BIKE_STEPPER,
+          machines: [
+            { id: 'C-19', name: 'MATRIX 階梯踏步機 C7xe' },
+            { id: 'C-20', name: 'MATRIX 直立式健身車 U7xe' },
+            { id: 'C-21', name: 'MATRIX 直立式健身車 U7xe' },
+            { id: 'C-22', name: 'MATRIX 直立式健身車 U7xe' },
+            { id: 'C-23', name: 'MATRIX 臥式健身車 R7xe' },
+            { id: 'C-24', name: 'MATRIX 臥式健身車 R7xe' },
+            { id: 'C-25', name: 'MATRIX 臥式健身車 R7xe' },
+            { id: 'C-26', name: 'MATRIX 臥式健身車 R7xe' }
+          ]
+        },
+        {
+          id: 'm4', period: 'monthly', short: '4.飛輪腳踏車', title: '室內飛輪腳踏車',
+          items: ITEMS_SPIN_BIKE,
+          machines: Array.from({ length: 15 }, (_, i) => ({
+            id: `C-${String(i + 27).padStart(2, '0')}`,
+            name: '室內飛輪腳踏車'
+          }))
+        },
+        {
+          id: 'm5', period: 'monthly', short: '5.重量訓練機 (1-10)', title: '重量訓練機 (1-10)',
+          items: ITEMS_STRENGTH,
+          machines: [
+            { id: '1', name: 'Abdominal Crunch' },
+            { id: '2', name: 'Rotary torso' },
+            { id: '3', name: 'Chest press' },
+            { id: '4', name: 'Pectoral fly' },
+            { id: '5', name: 'Shoulder press' },
+            { id: '6', name: 'Seated Row' },
+            { id: '7', name: 'Lat pulldown' },
+            { id: '8', name: 'Leg press' },
+            { id: '9', name: 'Leg extension' },
+            { id: '10', name: 'Hip adductor' }
+          ]
+        },
+        {
+          id: 'm6', period: 'monthly', short: '6.重量訓練機 (11-21)', title: '重量訓練機 (11-21)',
+          items: ITEMS_STRENGTH,
+          machines: [
+            { id: '11', name: 'Hip abductor' },
+            { id: '12', name: 'Smith' },
+            { id: '13', name: 'Lateral raise' },
+            { id: '14', name: 'Dip(Triceps press)' },
+            { id: '15', name: 'Back extension' },
+            { id: '16', name: 'Seated Leg Curl' },
+            { id: '17', name: 'Prone Leg Curl' },
+            { id: '18', name: 'Biceps Curl' },
+            { id: '19', name: 'Calf Raise' },
+            { id: '20', name: 'Glute Trainer' },
+            { id: '21', name: '單槓抬腿/雙槓訓練架' }
+          ]
+        },
+        {
+          id: 'm7', period: 'monthly', short: '7.訓練椅/深蹲架', title: '重訓椅 / 深蹲架 / 舉重台',
+          items: ITEMS_BENCH_RACK,
+          machines: [
+            ...Array.from({ length: 18 }, (_, i) => ({
+              id: `B-${String(i + 1).padStart(2, '0')}`,
+              name: i < 12 ? '可調式重訓椅' : '平躺/羅馬重訓椅'
+            })),
+            ...Array.from({ length: 6 }, (_, i) => ({
+              id: `R-${String(i + 1).padStart(2, '0')}`,
+              name: '全框式深蹲架 (Power Rack)'
+            })),
+            ...Array.from({ length: 4 }, (_, i) => ({
+              id: `P-${String(i + 1).padStart(2, '0')}`,
+              name: '奧林匹克舉重台'
+            }))
+          ]
+        },
+        {
+          id: 'm8', period: 'monthly', short: '8.啞鈴/槓片/壺鈴', title: '自由重量 啞鈴 / 槓片 / 壺鈴區',
+          items: ITEMS_FREE_WEIGHT,
+          machines: [
+            ...Array.from({ length: 30 }, (_, i) => ({
+              id: `D-${String(i + 1).padStart(2, '0')}`,
+              name: `包膠啞鈴組 (${(i + 1) * 2}kg 對)`
+            })),
+            ...Array.from({ length: 16 }, (_, i) => ({
+              id: `K-${String(i + 1).padStart(2, '0')}`,
+              name: `競技壺鈴 (${4 + i * 2}kg)`
+            })),
+            ...Array.from({ length: 14 }, (_, i) => ({
+              id: `PL-${String(i + 1).padStart(2, '0')}`,
+              name: `奧林匹克槓鈴與槓片組 #${i + 1}`
+            }))
+          ]
+        },
+        {
+          id: 'm9', period: 'monthly', short: '9.多功能纜繩架', title: '多功能訓練架 / 雙滑輪纜繩機',
+          items: ITEMS_CABLE_MULTI,
+          machines: [
+            ...Array.from({ length: 8 }, (_, i) => ({
+              id: `F-${String(i + 1).padStart(2, '0')}`,
+              name: '雙滑輪可調式纜繩機 (DAP)'
+            })),
+            ...Array.from({ length: 4 }, (_, i) => ({
+              id: `FX-${String(i + 1).padStart(2, '0')}`,
+              name: '八站式多功能交叉訓練架'
+            }))
+          ]
+        },
+        {
+          id: 'm10', period: 'monthly', short: '10.伸展核心器材', title: '伸展機與核心輔助器材',
+          items: ITEMS_STRETCH_CORE,
+          machines: [
+            ...Array.from({ length: 4 }, (_, i) => ({
+              id: `ST-${String(i + 1).padStart(2, '0')}`,
+              name: '全身伸展訓練機'
+            })),
+            ...Array.from({ length: 16 }, (_, i) => ({
+              id: `S-${String(i + 1).padStart(2, '0')}`,
+              name: i < 8 ? '抗力球 / BOSU 平衡球組' : '滾筒 / 瑜珈墊 / 核心輔助組'
+            }))
+          ]
+        },
+        {
+          id: 'q1', period: 'quarterly', short: '11.季保養(有氧內部)', title: '季保養 - 有氧器材內部除塵與皮帶校正',
+          items: ITEMS_QUARTERLY_CARDIO,
+          machines: Array.from({ length: 18 }, (_, i) => ({
+            id: `Q-C${String(i + 1).padStart(2, '0')}`,
+            name: i < 10 ? `跑步機 C-${String(i + 1).padStart(2, '0')} 季保養` : `交叉訓練機 C-${String(i + 1).padStart(2, '0')} 季保養`
+          }))
+        },
+        {
+          id: 'q2', period: 'quarterly', short: '12.季保養(重訓鋼索)', title: '季保養 - 重訓機鋼索與導桿深度檢修',
+          items: ITEMS_QUARTERLY_STRENGTH,
+          machines: Array.from({ length: 21 }, (_, i) => ({
+            id: `Q-M${String(i + 1).padStart(2, '0')}`,
+            name: `重量訓練機 #${i + 1} 季保養`
+          }))
+        },
+        {
+          id: 'h1', period: 'semiannual', short: '13.半年保養(全館總檢)', title: '半年保養 - 全館結構安全與電氣總檢',
+          items: ITEMS_SEMIANNUAL,
+          machines: [
+            ...Array.from({ length: 15 }, (_, i) => ({
+              id: `H-${String(i + 1).padStart(2, '0')}`,
+              name: i === 11 ? 'H-12 舊型訓練機 (已停用)' : `分區安全總檢 #${i + 1}`,
+              disabled: i === 11
+            })),
+            { id: 'H-16', name: '全館緊急斷電與地線總檢 (停用備品)', disabled: true }
+          ]
+        }
+      ];
+      return schema;
+    }
+
+    // 內建紙本灰底免檢規則
+    const BUILTIN_GRAY_RULES = (() => {
+      const rules = {};
+      // 跑步機 C-01~C-10 第5項無電視訊號；指定機台第4項心跳故障
+      for (let i = 1; i <= 10; i++) {
+        const cid = `C-${String(i).padStart(2, '0')}`;
+        rules[`${cid}__i5`] = '無提供電視訊號設備';
+        if ([3, 7, 9].includes(i)) {
+          rules[`${cid}__i4`] = '故障';
+        }
+      }
+      // 交叉訓練機 C-11~C-18 第5項無電視訊號
+      for (let i = 11; i <= 18; i++) {
+        rules[`C-${String(i).padStart(2, '0')}__i5`] = '無提供電視訊號設備';
+      }
+      // 踏步機/健身車 C-19~C-26 第5項無電視訊號，C-19 無座椅
+      for (let i = 19; i <= 26; i++) {
+        rules[`C-${String(i).padStart(2, '0')}__i5`] = '無提供電視訊號設備';
+      }
+      rules['C-19__i7'] = '無座椅設計';
+      // 12號 Smith 機：無鋼索(i6)、無滑輪(i7)
+      rules['12__i6'] = '免檢';
+      rules['12__i7'] = '免檢';
+      // 19號 Calf Raise：椅墊上蠟免檢(i9)
+      rules['19__i9'] = '免檢';
+      // 21號 單槓抬腿：卡榫插銷(i4)、配重插銷(i5)、鋼索(i6)、滑輪(i7)、導桿(i8) 免檢
+      ['i4', 'i5', 'i6', 'i7', 'i8'].forEach(ic => {
+        rules[`21__${ic}`] = '免檢';
+      });
+      return rules;
+    })();
+
     // =========================================================================
-    // 3. 應用程式狀態與儲存管理
+    // 2. 全域狀態管理
     // =========================================================================
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbx_HTC_TPE1_GYM_SYNC/exec';
+    const STORAGE_KEY = 'HTC_TPE1_GYM_MAINT_V4';
+
     let appState = {
-      year: "115",
-      month: "12",
-      mode: "eq",
-      statusFilter: "all",
-      sheetFilter: "all",
-      batchGroup: "all",
-      batchKw: "",
-      batchOnlyTodo: false,
-      expanded: {},
-      batchCollapsed: {},
-      schema: buildDefaultSchema(),
-      baseLocks: buildDefaultLocks(),
-      records: {},
-      dates: {}
+      year: '115',
+      month: '12',
+      mode: 'equipment', // 'equipment' | 'batch'
+      statusFilter: 'all', // 'all' | 'pending' | 'issue' | 'done'
+      selectedCatId: 'all',
+      selectedWorkType: 'all',
+      expandedMachines: {},
+      collapsedBatchCats: {},
+      records: {},            // key: "115-12__C-01__i1" => { status: 'ok'|'issue', date: '12/15', issueDesc, ticket, repairNote }
+      customNames: {},        // key: "C-01" => "自訂名稱"
+      customGrayRules: {},    // key: "C-01__i2" => "故障" (使用者新增的灰底)
+      removedBuiltInGray: {}, // key: "C-03__i4" => true (使用者刪除的內建灰底)
+      gasUrl: ''
     };
 
-    let syncTimer = null;
+    let activeModalTarget = null; // 暫存目前彈窗操作目標
 
-    function getScriptUrl() {
-      return localStorage.getItem(URL_STORAGE_KEY) || DEFAULT_SCRIPT_URL;
+    // 取得某機台某項目的灰底標籤（若無則回傳 null）
+    function getGrayLabel(machineId, itemCode) {
+      const key = `${machineId}__${itemCode}`;
+      if (appState.customGrayRules && appState.customGrayRules[key]) {
+        return appState.customGrayRules[key];
+      }
+      if (BUILTIN_GRAY_RULES[key] && !(appState.removedBuiltInGray && appState.removedBuiltInGray[key])) {
+        return BUILTIN_GRAY_RULES[key];
+      }
+      return null;
     }
 
-    function getPeriodKey(y = appState.year, m = appState.month) {
-      return `${y}-${m}`;
+    function getMachineDisplayName(machine) {
+      return (appState.customNames && appState.customNames[machine.id]) || machine.name;
     }
 
-    function getTodayShortDate() {
-      const now = new Date();
-      return `${now.getMonth() + 1}/${now.getDate()}`;
+    function getActiveSchema() {
+      const m = parseInt(appState.month, 10);
+      const showQuarterly = [3, 6, 9, 12].includes(m);
+      const showSemiannual = [6, 12].includes(m);
+      return buildDefaultSchema().filter(cat => {
+        if (cat.period === 'monthly') return true;
+        if (cat.period === 'quarterly') return showQuarterly;
+        if (cat.period === 'semiannual') return showSemiannual;
+        return true;
+      });
     }
 
-    function makeItemKey(uid, itemCode) {
-      return `${uid}__${itemCode}`;
+    function getRecordKey(machineId, itemCode) {
+      return `${appState.year}-${appState.month}__${machineId}__${itemCode}`;
     }
 
-    function esc(str) {
-      if (str === null || str === undefined) return "";
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+    function getTodayMD() {
+      const d = new Date();
+      return `${d.getMonth() + 1}/${d.getDate()}`;
     }
 
     function showToast(msg) {
-      const el = document.getElementById("toast");
+      const el = document.getElementById('toast');
       el.textContent = msg;
-      el.style.display = "block";
-      clearTimeout(el._t);
-      el._t = setTimeout(() => { el.style.display = "none"; }, 2600);
-    }
-
-    function setSyncStatus(type, text) {
-      const badge = document.getElementById("sync-badge");
-      const label = document.getElementById("sync-text");
-      badge.className = "sync-badge " + (type === "syncing" ? "syncing" : type === "offline" ? "offline" : "");
-      label.textContent = text;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 2400);
     }
 
     function saveLocal() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          schema: appState.schema,
-          baseLocks: appState.baseLocks,
+          year: appState.year,
+          month: appState.month,
           records: appState.records,
-          dates: appState.dates
+          customNames: appState.customNames,
+          customGrayRules: appState.customGrayRules,
+          removedBuiltInGray: appState.removedBuiltInGray,
+          gasUrl: appState.gasUrl
         }));
       } catch (e) {
-        console.warn("Local save error:", e);
+        console.error('Local save failed', e);
       }
     }
 
     function loadLocal() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
-        if (!raw) return;
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed.schema) && parsed.schema.length > 0) {
-          appState.schema = parsed.schema;
-        }
-        if (parsed.baseLocks && typeof parsed.baseLocks === "object") {
-          appState.baseLocks = parsed.baseLocks;
-        }
-        if (parsed.records && typeof parsed.records === "object") {
-          appState.records = parsed.records;
-        }
-        if (parsed.dates && typeof parsed.dates === "object") {
-          appState.dates = parsed.dates;
-        }
+        if (parsed.year) appState.year = parsed.year;
+        if (parsed.month) appState.month = parsed.month;
+        if (parsed.records) appState.records = parsed.records;
+        if (parsed.customNames) appState.customNames = parsed.customNames;
+        if (parsed.customGrayRules) appState.customGrayRules = parsed.customGrayRules;
+        if (parsed.removedBuiltInGray) appState.removedBuiltInGray = parsed.removedBuiltInGray;
+        if (parsed.gasUrl) appState.gasUrl = parsed.gasUrl;
+        return true;
       } catch (e) {
-        console.warn("Local load error:", e);
+        return false;
       }
     }
 
-    function buildSummaryPayload() {
-      const pKey = getPeriodKey();
-      const vis = getVisibleSheets();
-      let total = 0, done = 0, bad = 0;
-      vis.forEach(sh => {
-        sh.machines.forEach(mc => {
-          const st = evalMachine(sh, mc);
-          if (st === "disabled") return;
-          total++;
-          if (st === "done") done++;
-          if (st === "bad") bad++;
-        });
-      });
-      return {
-        period: pKey,
-        total,
-        done,
-        bad,
-        updatedAt: new Date().toLocaleString("zh-TW")
-      };
-    }
-
-    function scheduleCloudSave() {
-      saveLocal();
-      clearTimeout(syncTimer);
-      setSyncStatus("syncing", "🔄 同步中...");
-      syncTimer = setTimeout(() => {
-        pushToCloud();
-      }, 650);
-    }
-
-    async function pushToCloud() {
-      const url = getScriptUrl();
-      if (!url) {
-        setSyncStatus("offline", "⚠️ 未設網址");
-        return;
+    // =========================================================================
+    // 3. 雲端雙向同步（防空白覆蓋保護）
+    // =========================================================================
+    function setSyncUI(state, text) {
+      const dot = document.getElementById('sync-dot');
+      const label = document.getElementById('sync-status-text');
+      const btn = document.getElementById('sync-status-btn');
+      label.textContent = text;
+      if (state === 'ok') {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        btn.className = 'flex items-center gap-1.5 bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 text-xs font-semibold px-2.5 py-1.5 rounded-full active:scale-95 transition';
+      } else if (state === 'syncing') {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
+        btn.className = 'flex items-center gap-1.5 bg-amber-950/80 border border-amber-500/40 text-amber-300 text-xs font-semibold px-2.5 py-1.5 rounded-full transition';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+        btn.className = 'flex items-center gap-1.5 bg-rose-950/80 border border-rose-500/40 text-rose-300 text-xs font-semibold px-2.5 py-1.5 rounded-full active:scale-95 transition';
       }
-      setSyncStatus("syncing", "🔄 同步中...");
+    }
+
+    async function pullFromCloud(silent = false) {
+      const url = (appState.gasUrl || '').trim();
+      if (!url || url.includes('AKfycbx_HTC_TPE1_GYM_SYNC')) {
+        setSyncUI('ok', '本機模式');
+        return false;
+      }
+      setSyncUI('syncing', '同步讀取中...');
       try {
-        const payload = {
-          action: "save",
-          data: {
-            schema: appState.schema,
-            baseLocks: appState.baseLocks,
-            records: appState.records,
-            dates: appState.dates
-          },
-          summary: buildSummaryPayload()
-        };
-        const res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const now = new Date();
-        const hhmm = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
-        setSyncStatus("ok", `☁️ 雲端已同步 ${hhmm}`);
-      } catch (err) {
-        console.warn("Cloud save failed:", err);
-        setSyncStatus("offline", "⚠️ 離線暫存");
-      }
-    }
-
-    async function pullFromCloud(isManual = false) {
-      const url = getScriptUrl();
-      if (!url) return;
-      setSyncStatus("syncing", "🔄 讀取雲端...");
-      try {
-        const sep = url.includes("?") ? "&" : "?";
-        const res = await fetch(`${url}${sep}action=load&t=${Date.now()}`);
-        if (!res.ok) throw new Error("HTTP " + res.status);
+        const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}t=${Date.now()}`);
         const json = await res.json();
-        let remote = json && (json.data || json.state || json);
-        if (remote && remote.data) remote = remote.data;
-        if (remote && typeof remote === "object") {
-          if (Array.isArray(remote.schema) && remote.schema.length > 0) {
-            appState.schema = remote.schema;
+        const cloudData = json.data || json.state || {};
+        if (cloudData && typeof cloudData === 'object') {
+          if (cloudData.records && Object.keys(cloudData.records).length > 0) {
+            appState.records = { ...cloudData.records, ...appState.records };
           }
-          if (remote.baseLocks && typeof remote.baseLocks === "object") {
-            appState.baseLocks = remote.baseLocks;
+          if (cloudData.customNames) {
+            appState.customNames = { ...cloudData.customNames, ...appState.customNames };
           }
-          if (remote.records && typeof remote.records === "object") {
-            appState.records = remote.records;
+          if (cloudData.customGrayRules) {
+            appState.customGrayRules = { ...cloudData.customGrayRules, ...appState.customGrayRules };
           }
-          if (remote.dates && typeof remote.dates === "object") {
-            appState.dates = remote.dates;
+          if (cloudData.removedBuiltInGray) {
+            appState.removedBuiltInGray = { ...cloudData.removedBuiltInGray, ...appState.removedBuiltInGray };
           }
           saveLocal();
           renderAll();
         }
         const now = new Date();
-        const hhmm = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
-        setSyncStatus("ok", `☁️ 雲端已同步 ${hhmm}`);
-        if (isManual) showToast("✅ 已從 Google 試算表同步最新進度");
-      } catch (err) {
-        console.warn("Cloud load failed:", err);
-        setSyncStatus("offline", "⚠️ 離線模式");
-        if (isManual) showToast("⚠️ 無法連線雲端，目前使用本機資料");
-      }
-    }
-
-    // =========================================================================
-    // 4. 日期存取輔助函式
-    // =========================================================================
-    function getItemDate(pKey, uid, itemCode) {
-      const ik = makeItemKey(uid, itemCode);
-      if (appState.dates?.[pKey]?.[ik]) {
-        return appState.dates[pKey][ik];
-      }
-      const r = getRec(pKey, uid, itemCode);
-      return r?.completedDate || "";
-    }
-
-    function setItemDate(pKey, uid, itemCode, dateStr) {
-      if (!appState.dates[pKey]) appState.dates[pKey] = {};
-      const ik = makeItemKey(uid, itemCode);
-      if (dateStr) {
-        appState.dates[pKey][ik] = dateStr;
-      } else {
-        delete appState.dates[pKey][ik];
-      }
-      const r = getRec(pKey, uid, itemCode);
-      if (r) {
-        if (dateStr) r.completedDate = dateStr;
-        else delete r.completedDate;
-      }
-    }
-
-    function getMachineLatestDate(pKey, sheet, machine) {
-      const locks = appState.baseLocks[machine.uid] || {};
-      let latest = "";
-      let latestScore = -1;
-      (sheet.items || []).forEach(it => {
-        if (locks[it.code]) return;
-        const r = getRec(pKey, machine.uid, it.code);
-        if (r?.status !== "ok") return;
-        const dStr = getItemDate(pKey, machine.uid, it.code);
-        if (!dStr) return;
-        const parts = dStr.split("/");
-        const score = parts.length === 2 ? parseInt(parts[0], 10) * 100 + parseInt(parts[1], 10) : 0;
-        if (score >= latestScore) {
-          latestScore = score;
-          latest = dStr;
-        }
-      });
-      return latest;
-    }
-
-    // =========================================================================
-    // 5. 資料查詢與狀態計算
-    // =========================================================================
-    function getVisibleSheets() {
-      const m = parseInt(appState.month, 10);
-      const hasQuarterly = [3, 6, 9, 12].includes(m);
-      const hasSemiannual = [6, 12].includes(m);
-      return appState.schema.filter(sh => {
-        if (sh.period === "monthly") return true;
-        if (sh.period === "quarterly") return hasQuarterly;
-        if (sh.period === "semiannual") return hasSemiannual;
+        const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        setSyncUI('ok', `雲端已同步 ${hhmm}`);
+        if (!silent) showToast('☁️ 已從雲端同步最新紀錄');
         return true;
-      });
-    }
-
-    function getRec(pKey, uid, itemCode) {
-      return appState.records?.[pKey]?.[uid]?.[itemCode] || null;
-    }
-
-    function ensureRec(pKey, uid, itemCode) {
-      if (!appState.records[pKey]) appState.records[pKey] = {};
-      if (!appState.records[pKey][uid]) appState.records[pKey][uid] = {};
-      if (!appState.records[pKey][uid][itemCode]) {
-        appState.records[pKey][uid][itemCode] = {
-          status: null,
-          issueText: "",
-          repairText: "",
-          historyLog: []
-        };
+      } catch (err) {
+        setSyncUI('err', '離線暫存');
+        if (!silent) showToast('⚠️ 雲端連線失敗，已先儲存於本機');
+        return false;
       }
-      return appState.records[pKey][uid][itemCode];
     }
 
-    function evalMachine(sheet, machine) {
-      const locks = appState.baseLocks[machine.uid] || {};
-      const items = sheet.items || [];
-      if (items.length === 0) return "todo";
-
-      const isAllDisabled = items.every(it => locks[it.code] === "停用");
-      if (isAllDisabled) return "disabled";
-
-      const pKey = getPeriodKey();
-      let activeCount = 0;
-      let okCount = 0;
-      let hasBad = false;
-
-      items.forEach(it => {
-        if (locks[it.code]) return;
-        activeCount++;
-        const r = getRec(pKey, machine.uid, it.code);
-        if (r?.status === "bad") hasBad = true;
-        else if (r?.status === "ok") okCount++;
-      });
-
-      if (hasBad) return "bad";
-      if (activeCount > 0 && okCount === activeCount) return "done";
-      return "todo";
+    let pushTimer = null;
+    function schedulePushToCloud() {
+      saveLocal();
+      clearTimeout(pushTimer);
+      pushTimer = setTimeout(() => pushToCloud(true), 800);
     }
 
-    // =========================================================================
-    // 6. 巡檢操作與異常/維修/日期追蹤
-    // =========================================================================
-    function toggleItemState(uid, itemCode, targetState) {
-      const pKey = getPeriodKey();
-      const rec = ensureRec(pKey, uid, itemCode);
-      const nextState = rec.status === targetState ? null : targetState;
-      rec.status = nextState;
-
-      if (nextState === "ok") {
-        setItemDate(pKey, uid, itemCode, getTodayShortDate());
-      } else {
-        setItemDate(pKey, uid, itemCode, "");
-      }
-
-      scheduleCloudSave();
-      renderAll();
-    }
-
-    function onIssueInput(uid, itemCode, val) {
-      const pKey = getPeriodKey();
-      const rec = ensureRec(pKey, uid, itemCode);
-      rec.issueText = val;
-      scheduleCloudSave();
-    }
-
-    function onRepairInput(uid, itemCode, val) {
-      const pKey = getPeriodKey();
-      const rec = ensureRec(pKey, uid, itemCode);
-      rec.repairText = val;
-      scheduleCloudSave();
-    }
-
-    function resolveRepair(uid, itemCode) {
-      const pKey = getPeriodKey();
-      const rec = ensureRec(pKey, uid, itemCode);
-      const issueStr = (rec.issueText || "").trim() || "異常項目";
-      const repairStr = (rec.repairText || "").trim() || "已維修完畢";
-      const dateTag = getTodayShortDate();
-
-      if (!Array.isArray(rec.historyLog)) rec.historyLog = [];
-      rec.historyLog.push({
-        time: dateTag,
-        issueText: issueStr,
-        repairText: repairStr
-      });
-
-      rec.status = "ok";
-      rec.issueText = "";
-      rec.repairText = "";
-      setItemDate(pKey, uid, itemCode, dateTag);
-
-      scheduleCloudSave();
-      renderAll();
-      showToast(`✅ 已標記維修完畢 (${dateTag})，狀態恢復正常並保留本月歷程`);
-    }
-
-    function reopenAsBad(uid, itemCode) {
-      const pKey = getPeriodKey();
-      const rec = ensureRec(pKey, uid, itemCode);
-      if (Array.isArray(rec.historyLog) && rec.historyLog.length > 0) {
-        const last = rec.historyLog.pop();
-        rec.issueText = last.issueText || "";
-        rec.repairText = last.repairText || "";
-      }
-      rec.status = "bad";
-      setItemDate(pKey, uid, itemCode, "");
-      scheduleCloudSave();
-      renderAll();
-    }
-
-    function markMachineAllOk(sheetId, uid) {
-      const sh = appState.schema.find(s => s.id === sheetId);
-      if (!sh) return;
-      const pKey = getPeriodKey();
-      const locks = appState.baseLocks[uid] || {};
-      const todayStr = getTodayShortDate();
-
-      sh.items.forEach(it => {
-        if (locks[it.code]) return;
-        const rec = ensureRec(pKey, uid, it.code);
-        if (rec.status !== "bad") {
-          rec.status = "ok";
-          if (!getItemDate(pKey, uid, it.code)) {
-            setItemDate(pKey, uid, it.code, todayStr);
-          }
-        }
-      });
-
-      scheduleCloudSave();
-      renderAll();
-      showToast(`✅ 已標記全正常並記錄日期 (${todayStr})`);
-    }
-
-    // 批次模式：雙向切換「本類全勾正常 / 收回本類全勾」
-    function toggleBatchSheetOk(sheetId) {
-      const rows = getBatchFilteredRows().filter(r => r.sheet.id === sheetId);
-      if (rows.length === 0) return;
-      const pKey = getPeriodKey();
-      const todayStr = getTodayShortDate();
-
-      const nonBadRows = rows.filter(r => getRec(pKey, r.machine.uid, r.item.code)?.status !== "bad");
-      if (nonBadRows.length === 0) {
-        showToast("ℹ️ 本類目前皆為異常待修項目，未變更");
+    async function pushToCloud(silent = true) {
+      const url = (appState.gasUrl || '').trim();
+      if (!url || url.includes('AKfycbx_HTC_TPE1_GYM_SYNC')) {
+        setSyncUI('ok', '本機已儲存');
         return;
       }
-
-      const isAllNonBadDone = nonBadRows.every(r => getRec(pKey, r.machine.uid, r.item.code)?.status === "ok");
-
-      if (isAllNonBadDone) {
-        nonBadRows.forEach(r => {
-          const rec = ensureRec(pKey, r.machine.uid, r.item.code);
-          rec.status = null;
-          setItemDate(pKey, r.machine.uid, r.item.code, "");
-        });
-        scheduleCloudSave();
-        renderAll();
-        showToast(`↩️ 已收回本類 ${nonBadRows.length} 項正常勾選`);
-      } else {
-        let newlyChecked = 0;
-        nonBadRows.forEach(r => {
-          const rec = ensureRec(pKey, r.machine.uid, r.item.code);
-          if (rec.status !== "ok") newlyChecked++;
-          rec.status = "ok";
-          if (!getItemDate(pKey, r.machine.uid, r.item.code)) {
-            setItemDate(pKey, r.machine.uid, r.item.code, todayStr);
+      setSyncUI('syncing', '上傳同步中...');
+      try {
+        const payload = {
+          action: 'save',
+          data: {
+            records: appState.records,
+            customNames: appState.customNames,
+            customGrayRules: appState.customGrayRules,
+            removedBuiltInGray: appState.removedBuiltInGray
           }
+        };
+        await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
         });
-        scheduleCloudSave();
-        renderAll();
-        showToast(`✅ 已批次完成 ${newlyChecked} 項檢查 (${todayStr})`);
+        const now = new Date();
+        const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        setSyncUI('ok', `雲端已同步 ${hhmm}`);
+        if (!silent) showToast('☁️ 雲端雙向同步完成');
+      } catch (err) {
+        setSyncUI('err', '同步失敗(已存本機)');
       }
     }
 
-    function carryOverUnresolved() {
+    async function manualSync() {
+      const hasLocalData = Object.keys(appState.records).length > 0 ||
+        Object.keys(appState.customGrayRules).length > 0 ||
+        Object.keys(appState.removedBuiltInGray).length > 0;
+      await pullFromCloud(true);
+      if (hasLocalData) {
+        await pushToCloud(false);
+      } else {
+        showToast('☁️ 已完成雲端檢查');
+      }
+    }
+
+    // =========================================================================
+    // 4. 自訂新增與刪除灰色免檢項目邏輯
+    // =========================================================================
+    function openAddGrayModal(machineId, machineName, itemCode, itemText) {
+      activeModalTarget = { machineId, machineName, itemCode, itemText };
+      document.getElementById('gray-modal-machine').textContent = `[${machineId}] ${machineName}`;
+      document.getElementById('gray-modal-item').textContent = itemText;
+      document.getElementById('gray-label-input').value = '';
+      document.getElementById('gray-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('gray-label-input').focus(), 80);
+    }
+
+    function setGrayPreset(text) {
+      document.getElementById('gray-label-input').value = text;
+    }
+
+    function confirmAddGray() {
+      if (!activeModalTarget) return;
+      const { machineId, itemCode } = activeModalTarget;
+      const label = (document.getElementById('gray-label-input').value || '').trim() || '免檢項目';
+      const key = `${machineId}__${itemCode}`;
+
+      appState.customGrayRules[key] = label;
+      if (appState.removedBuiltInGray[key]) {
+        delete appState.removedBuiltInGray[key];
+      }
+      // 清除該格當月原有的正常/異常勾選，避免統計混淆
+      const rKey = getRecordKey(machineId, itemCode);
+      if (appState.records[rKey]) {
+        delete appState.records[rKey];
+      }
+
+      closeModal('gray-modal');
+      renderAll();
+      schedulePushToCloud();
+      showToast(`🔒 已將此項目設為灰底（${label}）`);
+    }
+
+    function openUnlockGrayModal(machineId, machineName, itemCode, itemText, currentLabel) {
+      activeModalTarget = { machineId, machineName, itemCode, itemText, currentLabel };
+      document.getElementById('unlock-gray-desc').innerHTML =
+        `確定要刪除 <span class="text-slate-900 font-extrabold">[${machineId}] ${machineName}</span> 的「<span class="text-amber-700 font-extrabold">${itemText}</span>」灰底設定（目前標籤：${currentLabel}）並恢復為正常可檢核項目嗎？`;
+      document.getElementById('unlock-gray-modal').classList.remove('hidden');
+    }
+
+    function confirmUnlockGray() {
+      if (!activeModalTarget) return;
+      const { machineId, itemCode } = activeModalTarget;
+      const key = `${machineId}__${itemCode}`;
+
+      if (appState.customGrayRules[key]) {
+        delete appState.customGrayRules[key];
+      }
+      if (BUILTIN_GRAY_RULES[key]) {
+        appState.removedBuiltInGray[key] = true;
+      }
+
+      closeModal('unlock-gray-modal');
+      renderAll();
+      schedulePushToCloud();
+      showToast('🔓 已解除灰底，恢復為可檢核項目');
+    }
+
+    // =========================================================================
+    // 5. 巡檢打勾、全正常、批次全勾與異常處理
+    // =========================================================================
+    function getMachineStats(machine, items) {
+      if (machine.disabled) {
+        return { disabled: true, total: 0, okCount: 0, issueCount: 0, isDone: false };
+      }
+      let total = 0;
+      let okCount = 0;
+      let issueCount = 0;
+      items.forEach(it => {
+        if (getGrayLabel(machine.id, it.code)) return; // 灰底不計入應檢分母
+        total++;
+        const rec = appState.records[getRecordKey(machine.id, it.code)];
+        if (rec) {
+          if (rec.status === 'ok') okCount++;
+          if (rec.status === 'issue') issueCount++;
+        }
+      });
+      const isDone = total > 0 && okCount === total && issueCount === 0;
+      return { disabled: false, total, okCount, issueCount, isDone };
+    }
+
+    function toggleItemOk(machineId, itemCode) {
+      const rKey = getRecordKey(machineId, itemCode);
+      const curr = appState.records[rKey];
+      if (curr && curr.status === 'ok') {
+        delete appState.records[rKey];
+      } else {
+        appState.records[rKey] = {
+          status: 'ok',
+          date: getTodayMD()
+        };
+      }
+      renderAll();
+      schedulePushToCloud();
+    }
+
+    function toggleMachineAllOk(machineId, catId, event) {
+      if (event) event.stopPropagation();
+      const cat = getActiveSchema().find(c => c.id === catId);
+      if (!cat) return;
+      const machine = cat.machines.find(m => m.id === machineId);
+      if (!machine || machine.disabled) return;
+
+      const stats = getMachineStats(machine, cat.items);
+      const today = getTodayMD();
+
+      if (stats.isDone) {
+        // 已全正常則收回全勾
+        cat.items.forEach(it => {
+          if (getGrayLabel(machine.id, it.code)) return;
+          const rKey = getRecordKey(machine.id, it.code);
+          if (appState.records[rKey] && appState.records[rKey].status === 'ok') {
+            delete appState.records[rKey];
+          }
+        });
+        showToast(`↩️ 已收回 [${machine.id}] 全部正常勾選`);
+      } else {
+        // 標記所有非灰底、非異常項目為正常
+        cat.items.forEach(it => {
+          if (getGrayLabel(machine.id, it.code)) return;
+          const rKey = getRecordKey(machine.id, it.code);
+          const curr = appState.records[rKey];
+          if (!curr || curr.status !== 'issue') {
+            appState.records[rKey] = { status: 'ok', date: today };
+          }
+        });
+        showToast(`✅ [${machine.id}] 已全勾正常 (${today})`);
+      }
+      renderAll();
+      schedulePushToCloud();
+    }
+
+    // 批次模式：本類全勾正常 <-> 收回本類全勾
+    function toggleBatchCategoryAllOk(catId, filteredPairs, event) {
+      if (event) event.stopPropagation();
+      const nonIssuePairs = filteredPairs.filter(p => {
+        const r = appState.records[getRecordKey(p.machine.id, p.item.code)];
+        return !r || r.status !== 'issue';
+      });
+      if (nonIssuePairs.length === 0) {
+        showToast('⚠️ 本類篩選項目目前皆為異常待修');
+        return;
+      }
+      const allChecked = nonIssuePairs.every(p => {
+        const r = appState.records[getRecordKey(p.machine.id, p.item.code)];
+        return r && r.status === 'ok';
+      });
+
+      if (allChecked) {
+        nonIssuePairs.forEach(p => {
+          delete appState.records[getRecordKey(p.machine.id, p.item.code)];
+        });
+        showToast(`↩️ 已收回本類 ${nonIssuePairs.length} 項正常勾選`);
+      } else {
+        const today = getTodayMD();
+        nonIssuePairs.forEach(p => {
+          appState.records[getRecordKey(p.machine.id, p.item.code)] = { status: 'ok', date: today };
+        });
+        showToast(`⚡ 本類 ${nonIssuePairs.length} 項已全勾正常 (${today})`);
+      }
+      renderAll();
+      schedulePushToCloud();
+    }
+
+    function openIssueModal(machineId, machineName, itemCode, itemText) {
+      activeModalTarget = { machineId, machineName, itemCode, itemText };
+      const rKey = getRecordKey(machineId, itemCode);
+      const existing = appState.records[rKey] || {};
+      document.getElementById('issue-modal-header').textContent = `[${machineId}] ${machineName} — ${itemText}`;
+      document.getElementById('issue-desc-input').value = existing.issueDesc || '';
+      document.getElementById('issue-date-input').value = existing.date || getTodayMD();
+      document.getElementById('issue-ticket-input').value = existing.ticket || '';
+      document.getElementById('issue-repair-input').value = existing.repairNote || '';
+      document.getElementById('issue-modal').classList.remove('hidden');
+    }
+
+    function saveIssueRecord() {
+      if (!activeModalTarget) return;
+      const { machineId, itemCode } = activeModalTarget;
+      const desc = document.getElementById('issue-desc-input').value.trim() || '異常待修';
+      const dateStr = document.getElementById('issue-date-input').value.trim() || getTodayMD();
+      const ticket = document.getElementById('issue-ticket-input').value.trim();
+      const repairNote = document.getElementById('issue-repair-input').value.trim();
+
+      appState.records[getRecordKey(machineId, itemCode)] = {
+        status: 'issue',
+        date: dateStr,
+        issueDesc: desc,
+        ticket,
+        repairNote
+      };
+      closeModal('issue-modal');
+      renderAll();
+      schedulePushToCloud();
+      showToast(`⚠️ 已記錄 [${machineId}] 異常待修`);
+    }
+
+    function clearIssueAndMarkOk() {
+      if (!activeModalTarget) return;
+      const { machineId, itemCode } = activeModalTarget;
+      appState.records[getRecordKey(machineId, itemCode)] = {
+        status: 'ok',
+        date: getTodayMD()
+      };
+      closeModal('issue-modal');
+      renderAll();
+      schedulePushToCloud();
+      showToast(`✅ 已解除異常並標記為正常`);
+    }
+
+    function openDateModal(machineId, itemCode, label, event) {
+      if (event) event.stopPropagation();
+      activeModalTarget = { machineId, itemCode };
+      const rec = appState.records[getRecordKey(machineId, itemCode)];
+      document.getElementById('date-modal-title').textContent = label;
+      document.getElementById('custom-date-input').value = (rec && rec.date) || getTodayMD();
+      document.getElementById('date-modal').classList.remove('hidden');
+    }
+
+    function saveCustomDate() {
+      if (!activeModalTarget) return;
+      const val = document.getElementById('custom-date-input').value.trim();
+      if (!val) return;
+      const rKey = getRecordKey(activeModalTarget.machineId, activeModalTarget.itemCode);
+      if (appState.records[rKey]) {
+        appState.records[rKey].date = val;
+      }
+      closeModal('date-modal');
+      renderAll();
+      schedulePushToCloud();
+      showToast(`📅 已更新日期為 ${val}`);
+    }
+
+    function carryOverLastMonthIssues() {
       let y = parseInt(appState.year, 10);
       let m = parseInt(appState.month, 10);
       let prevY = m === 1 ? y - 1 : y;
       let prevM = m === 1 ? 12 : m - 1;
-
-      const prevKey = getPeriodKey(String(prevY), String(prevM));
-      const currKey = getPeriodKey(String(y), String(m));
-      const prevData = appState.records[prevKey];
-
-      if (!prevData) {
-        showToast(`ℹ️ ${prevY}年${prevM}月 尚無紀錄可帶入`);
-        return;
-      }
-
+      const prevPrefix = `${prevY}-${prevM}__`;
+      const currPrefix = `${y}-${m}__`;
       let count = 0;
-      Object.keys(prevData).forEach(uid => {
-        const itemsObj = prevData[uid];
-        Object.keys(itemsObj).forEach(ic => {
-          const prevRec = itemsObj[ic];
-          if (prevRec && prevRec.status === "bad") {
-            const currRec = ensureRec(currKey, uid, ic);
-            currRec.status = "bad";
-            currRec.issueText = prevRec.issueText || "";
-            currRec.repairText = prevRec.repairText || "";
-            setItemDate(currKey, uid, ic, "");
-            count++;
+
+      Object.keys(appState.records).forEach(k => {
+        if (k.startsWith(prevPrefix)) {
+          const rec = appState.records[k];
+          if (rec && rec.status === 'issue') {
+            const suffix = k.slice(prevPrefix.length);
+            const targetKey = `${currPrefix}${suffix}`;
+            if (!appState.records[targetKey]) {
+              appState.records[targetKey] = { ...rec };
+              count++;
+            }
           }
-        });
+        }
       });
 
       if (count > 0) {
-        scheduleCloudSave();
         renderAll();
-        showToast(`🔄 已從 ${prevY}年${prevM}月 帶入 ${count} 筆未結案紅字異常`);
+        schedulePushToCloud();
+        showToast(`🔄 已帶入上月 ${count} 筆未結案異常紅字`);
       } else {
-        showToast(`✨ ${prevY}年${prevM}月 無未結案紅字異常（已完修紀錄已自動結案不帶入）`);
+        showToast('✨ 上月無未結案異常紅字需帶入');
       }
     }
 
     // =========================================================================
-    // 7. 輕量級修改/補登檢查日期彈窗
+    // 6. 編輯名稱與設定管理視窗
     // =========================================================================
-    function openDateEditor(uid, itemCode, itemLabel) {
-      const pKey = getPeriodKey();
-      const currDate = getItemDate(pKey, uid, itemCode) || getTodayShortDate();
-      const rocY = parseInt(appState.year, 10);
-      const adYear = rocY + 1911;
-      const parts = currDate.split("/");
-      const mm = parts.length === 2 ? String(parts[0]).padStart(2, "0") : String(appState.month).padStart(2, "0");
-      const dd = parts.length === 2 ? String(parts[1]).padStart(2, "0") : String(new Date().getDate()).padStart(2, "0");
-      const isoVal = `${adYear}-${mm}-${dd}`;
+    function openEditNameModal() {
+      const select = document.getElementById('edit-name-cat-select');
+      const schema = getActiveSchema();
+      select.innerHTML = schema.map(c => `<option value="${c.id}">${c.short} (${c.machines.length} 台)</option>`).join('');
+      renderEditNameList();
+      document.getElementById('edit-name-modal').classList.remove('hidden');
+    }
 
-      const box = document.getElementById("modal-box");
-      box.className = "modal-box compact";
-      box.innerHTML = `
-        <div class="modal-head">
-          <h3>📅 調整檢查完成日期</h3>
-          <button type="button" class="modal-close" onclick="closeModal()">✕</button>
+    function renderEditNameList() {
+      const catId = document.getElementById('edit-name-cat-select').value;
+      const cat = getActiveSchema().find(c => c.id === catId);
+      const box = document.getElementById('edit-name-list');
+      if (!cat) return;
+      box.innerHTML = cat.machines.map(m => `
+        <div class="flex items-center gap-2">
+          <span class="w-16 text-center bg-slate-800 text-white text-xs font-extrabold py-1.5 rounded-lg shrink-0">${m.id}</span>
+          <input type="text" data-mid="${m.id}" value="${getMachineDisplayName(m).replace(/"/g, '&quot;')}"
+            class="edit-name-field flex-1 px-3 py-1.5 text-xs sm:text-sm border border-slate-300 rounded-xl font-semibold" />
         </div>
-        <div class="modal-body">
-          <div style="font-size:12px; color:#475569; font-weight:700;">項目：${esc(itemLabel)}</div>
-          <div>
-            <label class="field-label">選擇日期：</label>
-            <input id="inp-edit-date-picker" class="text-input" type="date" value="${esc(isoVal)}" />
-          </div>
-          <div>
-            <label class="field-label">或直接輸入「月/日」（例如 12/8）：</label>
-            <input id="inp-edit-date-text" class="text-input" type="text" value="${esc(currDate)}" placeholder="M/D" />
-          </div>
-        </div>
-        <div class="modal-foot">
-          <button type="button" class="btn-dark" onclick="closeModal()">取消</button>
-          <button type="button" class="btn-print" onclick="saveEditedDate('${esc(uid)}', '${esc(itemCode)}')">儲存日期</button>
-        </div>
-      `;
+      `).join('');
+    }
 
-      const picker = document.getElementById("inp-edit-date-picker");
-      const txt = document.getElementById("inp-edit-date-text");
-      picker.addEventListener("change", () => {
-        if (!picker.value) return;
-        const p = picker.value.split("-");
-        if (p.length === 3) {
-          txt.value = `${parseInt(p[1], 10)}/${parseInt(p[2], 10)}`;
-        }
+    function saveCustomNames() {
+      document.querySelectorAll('.edit-name-field').forEach(inp => {
+        const mid = inp.getAttribute('data-mid');
+        const val = inp.value.trim();
+        if (val) appState.customNames[mid] = val;
       });
-
-      document.getElementById("modal-backdrop").classList.add("open");
-    }
-
-    function saveEditedDate(uid, itemCode) {
-      const raw = (document.getElementById("inp-edit-date-text").value || "").trim();
-      const match = raw.match(/^(\d{1,2})\s*[\/\-]\s*(\d{1,2})$/);
-      if (!match) {
-        showToast("⚠️ 請輸入正確的 月/日 格式（例如 12/9）");
-        return;
-      }
-      const mNum = parseInt(match[1], 10);
-      const dNum = parseInt(match[2], 10);
-      if (mNum < 1 || mNum > 12 || dNum < 1 || dNum > 31) {
-        showToast("⚠️ 月份或日期超出合理範圍");
-        return;
-      }
-      const formatted = `${mNum}/${dNum}`;
-      const pKey = getPeriodKey();
-      const rec = ensureRec(pKey, uid, itemCode);
-      rec.status = "ok";
-      setItemDate(pKey, uid, itemCode, formatted);
-
-      closeModal();
-      scheduleCloudSave();
+      closeModal('edit-name-modal');
       renderAll();
-      showToast(`📅 已更新完成日期為 ${formatted}`);
+      schedulePushToCloud();
+      showToast('✏️ 已更新器材顯示名稱');
     }
 
-    // =========================================================================
-    // 8. 畫面渲染
-    // =========================================================================
-    function renderHeaderMeta() {
-      const visSheets = getVisibleSheets();
-      let activeTotal = 0;
-      let doneTotal = 0;
-      let badTotal = 0;
-      let todoTotal = 0;
-      let allVisibleCount = 0;
-
-      visSheets.forEach(sh => {
-        sh.machines.forEach(mc => {
-          allVisibleCount++;
-          const st = evalMachine(sh, mc);
-          if (st === "disabled") return;
-          activeTotal++;
-          if (st === "done") doneTotal++;
-          else if (st === "bad") badTotal++;
-          else todoTotal++;
-        });
-      });
-
-      const pct = activeTotal > 0 ? Math.round((doneTotal / activeTotal) * 100) : 0;
-      document.getElementById("progress-label").textContent = `${doneTotal} / ${activeTotal} 台 (${pct}%)`;
-      document.getElementById("progress-fill").style.width = `${pct}%`;
-
-      document.getElementById("cnt-all").textContent = allVisibleCount;
-      document.getElementById("cnt-todo").textContent = todoTotal;
-      document.getElementById("cnt-bad").textContent = badTotal;
-      document.getElementById("cnt-done").textContent = doneTotal;
-    }
-
-    function renderSheetPills() {
-      const visSheets = getVisibleSheets();
-      const wrap = document.getElementById("sheet-pills");
-      let html = `<button type="button" class="pill-btn ${appState.sheetFilter === "all" ? "active" : ""}" data-sheet="all">全部表格</button>`;
-
-      visSheets.forEach(sh => {
-        const activeMachines = sh.machines.filter(m => evalMachine(sh, m) !== "disabled");
-        const doneMachines = activeMachines.filter(m => evalMachine(sh, m) === "done");
-        const isAllDone = activeMachines.length > 0 && doneMachines.length === activeMachines.length;
-        const cls = appState.sheetFilter === sh.id ? "active" : isAllDone ? "done-cat" : "";
-        html += `<button type="button" class="pill-btn ${cls}" data-sheet="${esc(sh.id)}">${esc(sh.short)} (${doneMachines.length}/${activeMachines.length})</button>`;
-      });
-
-      wrap.innerHTML = html;
-      wrap.querySelectorAll(".pill-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          appState.sheetFilter = btn.getAttribute("data-sheet");
-          renderAll();
-        });
-      });
-    }
-
-    function renderBatchChips() {
-      const wrap = document.getElementById("batch-chips");
-      wrap.innerHTML = BATCH_GROUPS.map(g => `
-        <button type="button" class="pill-btn ${appState.batchGroup === g.id ? "batch-active" : ""}" data-grp="${g.id}">${g.label}</button>
-      `).join("");
-
-      wrap.querySelectorAll(".pill-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          appState.batchGroup = btn.getAttribute("data-grp");
-          renderAll();
-        });
-      });
-    }
-
-    function renderSubItemHtml(sheet, machine, item, showMachineHeader = false) {
-      const pKey = getPeriodKey();
-      const locks = appState.baseLocks[machine.uid] || {};
-      const lockReason = locks[item.code];
-
-      if (lockReason) {
-        return `
-          <div class="sub-item-card locked">
-            <div class="sub-item-title" style="color:#334155;">
-              ${showMachineHeader ? `<strong>[${esc(machine.code)}]</strong> ` : ""}${esc(item.text)}
-            </div>
-            <span class="lock-badge">🔒 ${esc(lockReason)}</span>
-          </div>
-        `;
-      }
-
-      const rec = getRec(pKey, machine.uid, item.code);
-      const st = rec?.status || null;
-      const doneDate = st === "ok" ? getItemDate(pKey, machine.uid, item.code) : "";
-      const issueText = rec?.issueText || "";
-      const repairText = rec?.repairText || "";
-      const historyLog = Array.isArray(rec?.historyLog) ? rec.historyLog : [];
-
-      const periodTag = sheet.period === "quarterly"
-        ? `<span class="period-mini q">季</span>`
-        : sheet.period === "semiannual"
-        ? `<span class="period-mini s">半年</span>`
-        : "";
-
-      const datePillHtml = (st === "ok" && doneDate)
-        ? `<button type="button" class="date-pill" title="點擊修改完成日期" onclick="openDateEditor('${esc(machine.uid)}', '${esc(item.code)}', '${esc(machine.code + " " + item.text)}')">📅 ${esc(doneDate)}</button>`
-        : "";
-
-      const titleBlock = showMachineHeader
-        ? `<div class="sub-item-title">
-             <div style="font-size:12px; color:#475569; margin-bottom:2px;">
-               <span class="code-badge" style="font-size:11px; padding:1px 6px;">${esc(machine.code)}</span>
-               <strong>${esc(machine.name)}</strong>
-             </div>
-             <div class="sub-item-title-row">
-               <span>${esc(item.text)}</span>${periodTag}${datePillHtml}
-             </div>
-           </div>`
-        : `<div class="sub-item-title">
-             <div class="sub-item-title-row">
-               <span>${esc(item.text)}</span>${periodTag}${datePillHtml}
-             </div>
-           </div>`;
-
-      const repairedHtml = historyLog.map(h => `
-        <div class="repaired-banner">
-          <div>
-            🔧 <strong>本月已維修${h.time ? ` (${esc(h.time)})` : ""}：</strong>原異常「${esc(h.issueText)}」→ 處理「${esc(h.repairText)}」
-          </div>
-          <button type="button" class="btn-reopen" onclick="reopenAsBad('${esc(machine.uid)}', '${esc(item.code)}')">改回異常</button>
-        </div>
-      `).join("");
-
-      const editorHtml = st === "bad" ? `
-        <div class="issue-editor">
-          <div>
-            <label class="field-label red">🔴 異常狀況說明</label>
-            <input class="text-input red-border" type="text"
-              value="${esc(issueText)}"
-              oninput="onIssueInput('${esc(machine.uid)}', '${esc(item.code)}', this.value)"
-              placeholder="請輸入異常狀況描述..." />
-          </div>
-          <div>
-            <label class="field-label blue">🔧 後續維修紀錄</label>
-            <input class="text-input blue-border" type="text"
-              value="${esc(repairText)}"
-              oninput="onRepairInput('${esc(machine.uid)}', '${esc(item.code)}', this.value)"
-              placeholder="請輸入後續維修處理進度..." />
-          </div>
-          <div class="editor-footer">
-            <button type="button" class="btn-resolve" onclick="resolveRepair('${esc(machine.uid)}', '${esc(item.code)}')">✓ 標記維修完畢</button>
-          </div>
-        </div>
-      ` : "";
-
-      return `
-        <div class="sub-item-card ${st === "ok" ? "ok" : st === "bad" ? "bad" : ""}">
-          <div class="sub-item-top">
-            ${titleBlock}
-            <div class="toggle-btns">
-              <button type="button" class="btn-state ${st === "ok" ? "active-ok" : ""}" onclick="toggleItemState('${esc(machine.uid)}', '${esc(item.code)}', 'ok')">✓ 正常</button>
-              <button type="button" class="btn-state ${st === "bad" ? "active-bad" : ""}" onclick="toggleItemState('${esc(machine.uid)}', '${esc(item.code)}', 'bad')">✗ 異常</button>
-            </div>
-          </div>
-          ${repairedHtml}
-          ${editorHtml}
-        </div>
-      `;
-    }
-
-    function getBatchFilteredRows() {
-      const visSheets = getVisibleSheets();
-      const grp = BATCH_GROUPS.find(g => g.id === appState.batchGroup) || BATCH_GROUPS[0];
-      const kw = appState.batchKw.trim().toLowerCase();
-      const pKey = getPeriodKey();
-      const rows = [];
-
-      visSheets.forEach(sh => {
-        sh.machines.forEach(mc => {
-          const items = sh.items || [];
-          const locks = appState.baseLocks[mc.uid] || {};
-          items.forEach(it => {
-            if (locks[it.code]) return;
-            if (grp.keys.length > 0 && !grp.keys.some(k => it.text.includes(k))) return;
-            if (kw) {
-              const hay = `${mc.code} ${mc.name} ${it.text} ${sh.title}`.toLowerCase();
-              if (!hay.includes(kw)) return;
-            }
-            const r = getRec(pKey, mc.uid, it.code);
-            if (appState.batchOnlyTodo && r?.status === "ok") return;
-            rows.push({ sheet: sh, machine: mc, item: it });
-          });
-        });
-      });
-
-      return rows;
-    }
-
-    function toggleBatchGroupExpand(sheetId) {
-      appState.batchCollapsed[sheetId] = !appState.batchCollapsed[sheetId];
-      renderMainList();
-    }
-
-    function toggleAllBatchGroups(shouldCollapse) {
-      getVisibleSheets().forEach(sh => {
-        appState.batchCollapsed[sh.id] = shouldCollapse;
-      });
-      renderMainList();
-    }
-
-    function renderMainList() {
-      const main = document.getElementById("main-list");
-      const pKey = getPeriodKey();
-
-      if (appState.mode === "batch") {
-        const rows = getBatchFilteredRows();
-        if (rows.length === 0) {
-          main.innerHTML = `
-            <div class="machine-card" style="padding:32px; text-align:center;">
-              <div style="font-size:28px; margin-bottom:6px;">✨</div>
-              <div style="font-weight:800; font-size:15px;">目前沒有符合篩選條件的檢查項目</div>
-              <div style="font-size:12px; color:#64748b; margin-top:4px;">請切換上方工種快選標籤或清除關鍵字</div>
-            </div>
-          `;
-          return;
-        }
-
-        const doneCnt = rows.filter(r => getRec(pKey, r.machine.uid, r.item.code)?.status === "ok").length;
-        const activeSheets = getVisibleSheets().filter(sh => rows.some(r => r.sheet.id === sh.id));
-        const anyExpanded = activeSheets.some(sh => !appState.batchCollapsed[sh.id]);
-
-        let html = `
-          <div class="batch-summary-bar">
-            <span>⚡ 同工種批次清單：共 <strong>${rows.length}</strong> 項（已完成 <strong>${doneCnt}</strong> 項）</span>
-            <div style="display:flex; align-items:center; gap:8px;">
-              <span style="font-size:11px;">點標題列可收合展開</span>
-              <button type="button" class="btn-batch-toggle-all" onclick="toggleAllBatchGroups(${anyExpanded ? "true" : "false"})">
-                ${anyExpanded ? "▲ 全部收合" : "▼ 全部展開"}
-              </button>
-            </div>
-          </div>
-        `;
-
-        activeSheets.forEach(sh => {
-          const sRows = rows.filter(r => r.sheet.id === sh.id);
-          if (sRows.length === 0) return;
-          const sDone = sRows.filter(r => getRec(pKey, r.machine.uid, r.item.code)?.status === "ok").length;
-          const isCollapsed = !!appState.batchCollapsed[sh.id];
-
-          const nonBadRows = sRows.filter(r => getRec(pKey, r.machine.uid, r.item.code)?.status !== "bad");
-          const isAllChecked = nonBadRows.length > 0 && nonBadRows.every(r => getRec(pKey, r.machine.uid, r.item.code)?.status === "ok");
-
-          const batchBtnHtml = isAllChecked
-            ? `<button type="button" class="btn-batch-group-ok undo" onclick="toggleBatchSheetOk('${esc(sh.id)}')">↩️ 收回本類全勾</button>`
-            : `<button type="button" class="btn-batch-group-ok" onclick="toggleBatchSheetOk('${esc(sh.id)}')">⚡ 本類全勾正常</button>`;
-
-          html += `
-            <section class="batch-group-card">
-              <div class="batch-group-header ${isCollapsed ? "collapsed" : ""}" onclick="toggleBatchGroupExpand('${esc(sh.id)}')">
-                <div>
-                  <h2 class="batch-group-title">${esc(sh.title)}</h2>
-                  <p class="batch-group-sub">本表符合項目進度：${sDone} / ${sRows.length}</p>
-                </div>
-                <div class="batch-group-actions" onclick="event.stopPropagation()">
-                  ${batchBtnHtml}
-                  <button type="button" class="btn-expand" title="${isCollapsed ? "展開清單" : "收合清單"}" onclick="toggleBatchGroupExpand('${esc(sh.id)}')">
-                    ${isCollapsed ? "▼" : "▲"}
-                  </button>
-                </div>
-              </div>
-              ${isCollapsed ? "" : `
-                <div class="items-container">
-                  ${sRows.map(r => renderSubItemHtml(r.sheet, r.machine, r.item, true)).join("")}
-                </div>
-              `}
-            </section>
-          `;
-        });
-
-        main.innerHTML = html;
-        return;
-      }
-
-      const visSheets = getVisibleSheets();
-      const cards = [];
-
-      visSheets.forEach(sh => {
-        if (appState.sheetFilter !== "all" && sh.id !== appState.sheetFilter) return;
-
-        sh.machines.forEach(mc => {
-          const st = evalMachine(sh, mc);
-          if (appState.statusFilter !== "all" && st !== appState.statusFilter) return;
-
-          const items = sh.items || [];
-          const locks = appState.baseLocks[mc.uid] || {};
-          const isOpen = !!appState.expanded[mc.uid];
-
-          let activeSub = 0;
-          let okSub = 0;
-          let repairedSub = 0;
-          items.forEach(it => {
-            const r = getRec(pKey, mc.uid, it.code);
-            if (Array.isArray(r?.historyLog) && r.historyLog.length > 0) repairedSub += r.historyLog.length;
-            if (locks[it.code]) return;
-            activeSub++;
-            if (r?.status === "ok") okSub++;
-          });
-
-          const latestDate = st !== "disabled" ? getMachineLatestDate(pKey, sh, mc) : "";
-          const dateSuffix = latestDate ? `・${esc(latestDate)}` : "";
-
-          const pillHtml = st === "disabled"
-            ? `<span class="st-pill disabled">停用無需檢查</span>`
-            : st === "done"
-            ? `<span class="st-pill done">✅ 已完成 (${okSub}/${activeSub}${dateSuffix})</span>`
-            : st === "bad"
-            ? `<span class="st-pill issue">⚠️ 異常待修${dateSuffix}</span>`
-            : `<span class="st-pill todo">⬜ ${okSub}/${activeSub} 項${dateSuffix}</span>`;
-
-          const repairedPill = repairedSub > 0
-            ? `<span class="st-pill repaired">🔧 本月已修 ${repairedSub}</span>`
-            : "";
-
-          const cardClass = st === "disabled" ? "is-disabled" : st === "bad" ? "has-issue" : st === "done" ? "is-done" : "";
-
-          cards.push(`
-            <div class="machine-card ${cardClass}">
-              <div class="machine-header" onclick="toggleExpand('${esc(mc.uid)}')">
-                <div class="machine-info">
-                  <div class="machine-title-line">
-                    <span class="code-badge">${esc(mc.code)}</span>
-                    <h3 class="machine-name">${esc(mc.name)}</h3>
-                  </div>
-                  <div class="machine-meta">
-                    <span class="sheet-tag">${esc(sh.short)}</span>
-                    ${pillHtml}
-                    ${repairedPill}
-                  </div>
-                </div>
-                <div class="machine-actions" onclick="event.stopPropagation()">
-                  ${st !== "disabled" ? `<button type="button" class="btn-all-ok" onclick="markMachineAllOk('${esc(sh.id)}', '${esc(mc.uid)}')">✓ 全正常</button>` : ""}
-                  <button type="button" class="btn-expand" onclick="toggleExpand('${esc(mc.uid)}')">${isOpen ? "▲" : "▼"}</button>
-                </div>
-              </div>
-              ${isOpen ? `
-                <div class="items-container">
-                  <div class="items-toolbar">
-                    <span>點項目切換：✓ 正常（可點 📅 改日期）/ ✗ 異常</span>
-                    <button type="button" class="link-lock-edit" onclick="openLockModal('${esc(sh.id)}', '${esc(mc.uid)}')">🔓 修改底稿灰底鎖定</button>
-                  </div>
-                  ${items.map(it => renderSubItemHtml(sh, mc, it, false)).join("")}
-                </div>
-              ` : ""}
-            </div>
-          `);
-        });
-      });
-
-      if (cards.length === 0) {
-        main.innerHTML = `
-          <div class="machine-card" style="padding:32px; text-align:center;">
-            <div style="font-size:28px; margin-bottom:6px;">📋</div>
-            <div style="font-weight:800; font-size:15px;">此篩選條件下沒有器材</div>
-            <div style="font-size:12px; color:#64748b; margin-top:4px;">請切換上方狀態頁籤或表格分類</div>
-          </div>
-        `;
-      } else {
-        main.innerHTML = cards.join("");
-      }
-    }
-
-    function renderAll() {
-      renderHeaderMeta();
-      renderSheetPills();
-      renderBatchChips();
-      renderMainList();
-    }
-
-    function toggleExpand(uid) {
-      appState.expanded[uid] = !appState.expanded[uid];
-      renderMainList();
-    }
-
-    // =========================================================================
-    // 9. 集中式「✏️ 編輯名稱」管理面板
-    // =========================================================================
-    let editState = {
-      period: "monthly",
-      sheetId: "m1",
-      draftSchema: null
-    };
-
-    function openMasterEditor() {
-      editState.draftSchema = JSON.parse(JSON.stringify(appState.schema));
-      editState.period = "monthly";
-      const first = editState.draftSchema.find(s => s.period === "monthly") || editState.draftSchema[0];
-      editState.sheetId = first.id;
-      renderMasterEditor();
-      document.getElementById("modal-backdrop").classList.add("open");
-    }
-
-    function renderMasterEditor() {
-      const box = document.getElementById("modal-box");
-      box.className = "modal-box wide";
-
-      const pSheets = editState.draftSchema.filter(s => s.period === editState.period);
-      if (!pSheets.some(s => s.id === editState.sheetId) && pSheets.length > 0) {
-        editState.sheetId = pSheets[0].id;
-      }
-      const currSheet = editState.draftSchema.find(s => s.id === editState.sheetId);
-
-      box.innerHTML = `
-        <div class="modal-head">
-          <h3>✏️ 集中式編輯器材與項目名稱</h3>
-          <button type="button" class="modal-close" onclick="closeModal()">✕</button>
-        </div>
-        <div class="modal-body">
-          <div class="edit-period-tabs">
-            <button type="button" class="edit-period-btn ${editState.period === "monthly" ? "active" : ""}" onclick="switchEditPeriod('monthly')">月保養表</button>
-            <button type="button" class="edit-period-btn ${editState.period === "quarterly" ? "active" : ""}" onclick="switchEditPeriod('quarterly')">季保養表</button>
-            <button type="button" class="edit-period-btn ${editState.period === "semiannual" ? "active" : ""}" onclick="switchEditPeriod('semiannual')">半年保養表</button>
-          </div>
-
-          <div>
-            <label class="field-label">選擇要編輯的檢核表分類：</label>
-            <select class="text-input" onchange="switchEditSheet(this.value)">
-              ${pSheets.map(s => `<option value="${esc(s.id)}" ${s.id === currSheet.id ? "selected" : ""}>${esc(s.short)} — ${esc(s.title)}</option>`).join("")}
-            </select>
-          </div>
-
-          <div class="edit-section-box">
-            <div class="edit-section-head"><span>1. 分類標題設定</span></div>
-            <div class="edit-row">
-              <span style="width:72px; font-weight:700; font-size:12px;">按鈕短稱：</span>
-              <input class="edit-input" style="flex:1;" value="${esc(currSheet.short)}" oninput="updateSheetField('short', this.value)" />
-            </div>
-            <div class="edit-row">
-              <span style="width:72px; font-weight:700; font-size:12px;">表頭全名：</span>
-              <input class="edit-input" style="flex:1;" value="${esc(currSheet.title)}" oninput="updateSheetField('title', this.value)" />
-            </div>
-            <div class="edit-row">
-              <span style="width:72px; font-weight:700; font-size:12px;">型號備註：</span>
-              <input class="edit-input" style="flex:1;" value="${esc(currSheet.subtitle || "")}" oninput="updateSheetField('subtitle', this.value)" placeholder="選填" />
-            </div>
-          </div>
-
-          <div class="edit-section-box">
-            <div class="edit-section-head">
-              <span>2. 機台編號與名稱（共 ${currSheet.machines.length} 台）</span>
-              <button type="button" class="btn-mini-add" onclick="addDraftMachine()">+ 新增機台</button>
-            </div>
-            ${currSheet.machines.map((mc, idx) => `
-              <div class="edit-row">
-                <input class="edit-input" style="width:92px; font-weight:800;" value="${esc(mc.code)}" oninput="updateDraftMachine(${idx}, 'code', this.value)" placeholder="編號" />
-                <input class="edit-input" style="flex:1;" value="${esc(mc.name)}" oninput="updateDraftMachine(${idx}, 'name', this.value)" placeholder="器材名稱" />
-                <button type="button" class="btn-mini-del" onclick="delDraftMachine(${idx})">刪除</button>
-              </div>
-            `).join("")}
-          </div>
-
-          <div class="edit-section-box">
-            <div class="edit-section-head">
-              <span>3. 檢查細項名稱（共 ${currSheet.items.length} 項）</span>
-              <button type="button" class="btn-mini-add" onclick="addDraftItem()">+ 新增細項</button>
-            </div>
-            ${currSheet.items.map((it, idx) => `
-              <div class="edit-row">
-                <input class="edit-input" style="flex:1;" value="${esc(it.text)}" oninput="updateDraftItem(${idx}, this.value)" placeholder="檢查細項文字" />
-                <button type="button" class="btn-mini-del" onclick="delDraftItem(${idx})">刪除</button>
-              </div>
-            `).join("")}
-          </div>
-        </div>
-        <div class="modal-foot">
-          <button type="button" class="btn-mini-del" onclick="resetMasterSchema()">↺ 還原預設名稱</button>
-          <div style="display:flex; gap:8px;">
-            <button type="button" class="btn-dark" onclick="closeModal()">取消</button>
-            <button type="button" class="btn-print" onclick="saveMasterSchema()">💾 儲存並同步雲端</button>
-          </div>
-        </div>
-      `;
-    }
-
-    function switchEditPeriod(p) {
-      editState.period = p;
-      renderMasterEditor();
-    }
-    function switchEditSheet(id) {
-      editState.sheetId = id;
-      renderMasterEditor();
-    }
-    function updateSheetField(field, val) {
-      const sh = editState.draftSchema.find(s => s.id === editState.sheetId);
-      if (sh) sh[field] = val;
-    }
-    function updateDraftMachine(idx, field, val) {
-      const sh = editState.draftSchema.find(s => s.id === editState.sheetId);
-      if (sh && sh.machines[idx]) sh.machines[idx][field] = val;
-    }
-    function addDraftMachine() {
-      const sh = editState.draftSchema.find(s => s.id === editState.sheetId);
-      if (!sh) return;
-      const newUid = `${sh.id}_custom_${Date.now()}`;
-      sh.machines.push({ uid: newUid, code: "NEW-01", name: sh.title });
-      renderMasterEditor();
-    }
-    function delDraftMachine(idx) {
-      const sh = editState.draftSchema.find(s => s.id === editState.sheetId);
-      if (!sh || sh.machines.length <= 1) {
-        showToast("⚠️ 每個分類至少需保留 1 台器材");
-        return;
-      }
-      sh.machines.splice(idx, 1);
-      renderMasterEditor();
-    }
-    function updateDraftItem(idx, val) {
-      const sh = editState.draftSchema.find(s => s.id === editState.sheetId);
-      if (sh && sh.items[idx]) sh.items[idx].text = val;
-    }
-    function addDraftItem() {
-      const sh = editState.draftSchema.find(s => s.id === editState.sheetId);
-      if (!sh) return;
-      const nextNum = sh.items.length + 1;
-      sh.items.push({ code: `ic_${Date.now()}`, text: `${nextNum}.新檢查項目` });
-      renderMasterEditor();
-    }
-    function delDraftItem(idx) {
-      const sh = editState.draftSchema.find(s => s.id === editState.sheetId);
-      if (!sh || sh.items.length <= 1) {
-        showToast("⚠️ 每個分類至少需保留 1 個檢查細項");
-        return;
-      }
-      sh.items.splice(idx, 1);
-      renderMasterEditor();
-    }
-    function resetMasterSchema() {
-      editState.draftSchema = buildDefaultSchema();
-      renderMasterEditor();
-      showToast("ℹ️ 已載入原始紙本預設名稱，請按「儲存」套用");
-    }
-    function saveMasterSchema() {
-      appState.schema = editState.draftSchema;
-      appState.sheetFilter = "all";
-      closeModal();
-      scheduleCloudSave();
-      renderAll();
-      showToast("✅ 已更新器材與項目名稱並同步雲端");
-    }
-
-    // =========================================================================
-    // 10. 設定 / 備份 & 底稿鎖定彈窗
-    // =========================================================================
     function openSettingsModal() {
-      const box = document.getElementById("modal-box");
-      box.className = "modal-box";
-      const currUrl = getScriptUrl();
+      document.getElementById('gas-url-input').value = appState.gasUrl || '';
+      renderGrayManageList();
+      document.getElementById('settings-modal').classList.remove('hidden');
+    }
 
-      box.innerHTML = `
-        <div class="modal-head">
-          <h3>☁️ 雲端同步設定與本機備份</h3>
-          <button type="button" class="modal-close" onclick="closeModal()">✕</button>
-        </div>
-        <div class="modal-body">
-          <div>
-            <label class="field-label">Google Apps Script 同步網址 (/exec)：</label>
-            <input id="inp-script-url" class="text-input" type="text" value="${esc(currUrl)}" />
-            <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="btn-print" onclick="saveScriptUrl()">儲存網址並拉取雲端</button>
-              <button type="button" class="btn-dark" onclick="forcePushCloud()">⬆️ 強制上傳本機覆蓋雲端</button>
-              <button type="button" class="btn-dark" onclick="restoreDefaultScriptUrl()">還原內建網址</button>
+    function renderGrayManageList() {
+      const listEl = document.getElementById('gray-manage-list');
+      const countEl = document.getElementById('gray-manage-count');
+      const customKeys = Object.keys(appState.customGrayRules || {});
+      const removedKeys = Object.keys(appState.removedBuiltInGray || {});
+      countEl.textContent = `新增 ${customKeys.length} 項 / 解除內建 ${removedKeys.length} 項`;
+
+      if (customKeys.length === 0 && removedKeys.length === 0) {
+        listEl.innerHTML = `<div class="text-center text-slate-400 py-4">目前尚未自行新增或解除任何灰底免檢項目</div>`;
+        return;
+      }
+
+      let html = '';
+      customKeys.forEach(k => {
+        const [mid, ic] = k.split('__');
+        const label = appState.customGrayRules[k];
+        html += `
+          <div class="flex items-center justify-between bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
+            <div>
+              <span class="font-extrabold text-slate-800">[${mid}]</span>
+              <span class="text-slate-600">項目 ${ic}</span>
+              <span class="ml-1 bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded text-[11px] font-bold">🔒 ${label}</span>
             </div>
+            <button onclick="quickRemoveCustomGray('${k}')" class="text-rose-600 hover:text-rose-800 font-bold text-xs px-2 py-0.5 rounded bg-rose-50">刪除</button>
           </div>
-          <div style="border-top:1px solid #e2e8f0; padding-top:12px;">
-            <label class="field-label">本機資料備份 / 還原 (JSON)：</label>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="button" class="btn-dark" onclick="exportJsonBackup()">⬇️ 匯出備份檔</button>
-              <label class="btn-dark" style="cursor:pointer;">
-                ⬆️ 匯入還原檔
-                <input type="file" accept=".json" style="display:none;" onchange="importJsonBackup(event)" />
-              </label>
+        `;
+      });
+      removedKeys.forEach(k => {
+        const [mid, ic] = k.split('__');
+        html += `
+          <div class="flex items-center justify-between bg-amber-50 px-2.5 py-1.5 rounded-lg border border-amber-200">
+            <div>
+              <span class="font-extrabold text-slate-800">[${mid}]</span>
+              <span class="text-amber-800">已解除內建灰底 (${ic})</span>
             </div>
+            <button onclick="quickRestoreBuiltInGray('${k}')" class="text-amber-700 hover:text-amber-900 font-bold text-xs px-2 py-0.5 rounded bg-white border border-amber-300">還原灰底</button>
           </div>
-        </div>
-        <div class="modal-foot">
-          <span style="font-size:11px; color:#64748b;">HTC-TPE1 器材小保養檢核系統</span>
-          <button type="button" class="btn-dark" onclick="closeModal()">關閉</button>
-        </div>
-      `;
-      document.getElementById("modal-backdrop").classList.add("open");
+        `;
+      });
+      listEl.innerHTML = html;
     }
 
-    function saveScriptUrl() {
-      const val = document.getElementById("inp-script-url").value.trim();
-      localStorage.setItem(URL_STORAGE_KEY, val);
-      closeModal();
-      pullFromCloud(true);
+    function quickRemoveCustomGray(key) {
+      delete appState.customGrayRules[key];
+      renderGrayManageList();
+      renderAll();
+      schedulePushToCloud();
+      showToast('🔓 已刪除自訂灰底項目');
     }
 
-    function forcePushCloud() {
-      const val = document.getElementById("inp-script-url").value.trim();
-      localStorage.setItem(URL_STORAGE_KEY, val);
-      closeModal();
-      pushToCloud();
-      showToast("⬆️ 正在將本機資料強制上傳至雲端...");
+    function quickRestoreBuiltInGray(key) {
+      delete appState.removedBuiltInGray[key];
+      renderGrayManageList();
+      renderAll();
+      schedulePushToCloud();
+      showToast('🔒 已還原紙本預設灰底');
     }
 
-    function restoreDefaultScriptUrl() {
-      localStorage.removeItem(URL_STORAGE_KEY);
-      document.getElementById("inp-script-url").value = DEFAULT_SCRIPT_URL;
-      showToast("✅ 已還原預設雲端網址");
+    function saveGasUrl() {
+      appState.gasUrl = document.getElementById('gas-url-input').value.trim();
+      saveLocal();
+      pullFromCloud(false);
     }
 
-    function exportJsonBackup() {
-      const blob = new Blob([JSON.stringify({
-        schema: appState.schema,
-        baseLocks: appState.baseLocks,
-        records: appState.records,
-        dates: appState.dates
-      }, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
+    function forcePushToCloud() {
+      appState.gasUrl = document.getElementById('gas-url-input').value.trim();
+      saveLocal();
+      pushToCloud(false);
+    }
+
+    function exportBackupJson() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `HTC-TPE1_保養備份_${appState.year}-${appState.month}.json`;
+      a.download = `HTC-TPE1_器材保養備份_${appState.year}-${appState.month}.json`;
       a.click();
     }
 
-    function importJsonBackup(ev) {
-      const file = ev.target.files?.[0];
+    function importBackupJson(event) {
+      const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = e => {
         try {
           const data = JSON.parse(e.target.result);
-          if (data.schema) appState.schema = data.schema;
-          if (data.baseLocks) appState.baseLocks = data.baseLocks;
           if (data.records) appState.records = data.records;
-          if (data.dates) appState.dates = data.dates;
-          closeModal();
-          scheduleCloudSave();
+          if (data.customNames) appState.customNames = data.customNames;
+          if (data.customGrayRules) appState.customGrayRules = data.customGrayRules;
+          if (data.removedBuiltInGray) appState.removedBuiltInGray = data.removedBuiltInGray;
+          saveLocal();
           renderAll();
-          showToast("✅ 備份還原成功並已同步雲端");
+          pushToCloud(false);
+          closeModal('settings-modal');
+          showToast('✅ 備份檔匯入還原成功');
         } catch (err) {
-          showToast("⚠️ 備份檔格式錯誤");
+          showToast('⚠️ 備份檔格式錯誤');
         }
       };
       reader.readAsText(file);
     }
 
-    function openLockModal(sheetId, uid) {
-      const sh = appState.schema.find(s => s.id === sheetId);
-      const mc = sh?.machines.find(m => m.uid === uid);
-      if (!sh || !mc) return;
-
-      const box = document.getElementById("modal-box");
-      box.className = "modal-box";
-      const locks = appState.baseLocks[uid] || {};
-
-      box.innerHTML = `
-        <div class="modal-head">
-          <h3>🔓 底稿灰底鎖定設定 — [${esc(mc.code)}] ${esc(mc.name)}</h3>
-          <button type="button" class="modal-close" onclick="closeModal()">✕</button>
-        </div>
-        <div class="modal-body">
-          <div style="font-size:12px; color:#64748b;">輸入文字即鎖定為灰底免檢（例如：故障、停用、免檢）；清空即恢復正常可檢核。</div>
-          ${sh.items.map(it => `
-            <div class="edit-row">
-              <span style="flex:1; font-size:12px; font-weight:700;">${esc(it.text)}</span>
-              <input class="edit-input" style="width:140px;" value="${esc(locks[it.code] || "")}"
-                oninput="updateSingleLock('${esc(uid)}', '${esc(it.code)}', this.value)"
-                placeholder="可正常檢查" />
-            </div>
-          `).join("")}
-        </div>
-        <div class="modal-foot">
-          <span></span>
-          <button type="button" class="btn-print" onclick="finishLockEdit()">完成並套用</button>
-        </div>
-      `;
-      document.getElementById("modal-backdrop").classList.add("open");
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+      activeModalTarget = null;
     }
 
-    function updateSingleLock(uid, itemCode, val) {
-      if (!appState.baseLocks[uid]) appState.baseLocks[uid] = {};
-      const trimmed = val.trim();
-      if (trimmed) appState.baseLocks[uid][itemCode] = trimmed;
-      else delete appState.baseLocks[uid][itemCode];
-    }
-
-    function finishLockEdit() {
-      closeModal();
-      scheduleCloudSave();
+    // =========================================================================
+    // 7. 介面切換與渲染引擎
+    // =========================================================================
+    function changeYearMonth() {
+      appState.year = document.getElementById('select-year').value;
+      appState.month = document.getElementById('select-month').value;
+      appState.selectedCatId = 'all';
+      saveLocal();
       renderAll();
-      showToast("✅ 已更新灰底鎖定設定");
     }
 
-    function closeModal() {
-      document.getElementById("modal-backdrop").classList.remove("open");
+    function switchMode(mode) {
+      appState.mode = mode;
+      const btnEq = document.getElementById('mode-btn-equipment');
+      const btnBa = document.getElementById('mode-btn-batch');
+      const navEq = document.getElementById('subnav-equipment');
+      const navBa = document.getElementById('subnav-batch');
+
+      if (mode === 'equipment') {
+        btnEq.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 bg-emerald-500 text-slate-950 shadow transition';
+        btnBa.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+        navEq.classList.remove('hidden');
+        navBa.classList.add('hidden');
+      } else {
+        btnBa.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 bg-emerald-500 text-slate-950 shadow transition';
+        btnEq.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+        navBa.classList.remove('hidden');
+        navEq.classList.add('hidden');
+      }
+      renderMain();
     }
 
-    // =========================================================================
-    // 11. A4 橫向成冊預覽與列印（含完成日期標記）
-    // =========================================================================
-    function openPrintBooklet() {
-      const wrap = document.getElementById("print-sheets-wrap");
-      const visSheets = getVisibleSheets();
-      const pKey = getPeriodKey();
-      const yStr = appState.year;
-      const mStr = appState.month;
+    function setStatusFilter(filter) {
+      appState.statusFilter = filter;
+      ['all', 'pending', 'issue', 'done'].forEach(f => {
+        const el = document.getElementById(`tab-${f}`);
+        if (f === filter) {
+          el.className = 'py-2.5 text-center border-b-2 border-emerald-600 text-emerald-700 bg-emerald-50/40 font-extrabold';
+        } else {
+          el.className = 'py-2.5 text-center border-b-2 border-transparent text-slate-500 hover:text-slate-800 font-bold';
+        }
+      });
+      renderMain();
+    }
 
-      document.getElementById("print-sheet-count").textContent = visSheets.length;
-      let html = "";
+    function setCategoryFilter(catId) {
+      appState.selectedCatId = catId;
+      renderCategoryPills();
+      renderMain();
+    }
 
-      visSheets.forEach(sh => {
-        const periodLabel = sh.period === "quarterly" ? "季保養" : sh.period === "semiannual" ? "半年保養" : "月保養";
-        const cols = sh.machines;
-        const colCount = cols.length;
+    function setWorkTypeFilter(wt) {
+      appState.selectedWorkType = wt;
+      renderWorkTypePills();
+      renderMain();
+    }
 
-        const logEntries = [];
-        cols.forEach(mc => {
-          (sh.items || []).forEach(it => {
-            const r = getRec(pKey, mc.uid, it.code);
-            if (!r) return;
-            if (Array.isArray(r.historyLog)) {
-              r.historyLog.forEach(h => {
-                logEntries.push(
-                  `<span class="p-blue">[${esc(mc.code)} ${esc(it.text)}] 已維修${h.time ? ` (${esc(h.time)})` : ""}：原異常「${esc(h.issueText)}」→ 處理「${esc(h.repairText)}」</span>`
-                );
-              });
-            }
-            if (r.status === "bad") {
-              const iTxt = (r.issueText || "").trim() || "異常待修";
-              const rTxt = (r.repairText || "").trim();
-              logEntries.push(
-                `<span class="p-red">[${esc(mc.code)} ${esc(it.text)}] 異常：${esc(iTxt)}${rTxt ? `｜後續：${esc(rTxt)}` : ""}</span>`
-              );
-            }
+    function clearBatchKeyword() {
+      document.getElementById('batch-keyword').value = '';
+      renderMain();
+    }
+
+    function toggleMachineExpand(machineId) {
+      appState.expandedMachines[machineId] = !appState.expandedMachines[machineId];
+      renderMain();
+    }
+
+    function toggleBatchCategoryCollapse(catId) {
+      appState.collapsedBatchCats[catId] = !appState.collapsedBatchCats[catId];
+      renderMain();
+    }
+
+    function setAllBatchCategoriesCollapse(collapseState) {
+      getActiveSchema().forEach(c => {
+        appState.collapsedBatchCats[c.id] = collapseState;
+      });
+      renderMain();
+    }
+
+    function renderCategoryPills() {
+      const schema = getActiveSchema();
+      const container = document.getElementById('category-pills');
+      let html = `
+        <button onclick="setCategoryFilter('all')"
+          class="shrink-0 px-3 py-1 rounded-full text-xs font-extrabold border transition ${appState.selectedCatId === 'all' ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">
+          全部表格
+        </button>
+      `;
+      schema.forEach(cat => {
+        const activeMachines = cat.machines.filter(m => !m.disabled);
+        const doneCount = activeMachines.filter(m => getMachineStats(m, cat.items).isDone).length;
+        const isSel = appState.selectedCatId === cat.id;
+        html += `
+          <button onclick="setCategoryFilter('${cat.id}')"
+            class="shrink-0 px-3 py-1 rounded-full text-xs font-bold border transition ${isSel ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">
+            ${cat.short} (${doneCount}/${activeMachines.length})
+          </button>
+        `;
+      });
+      container.innerHTML = html;
+    }
+
+    const WORK_TYPES = [
+      { id: 'all', label: '全部工作項目', keywords: [] },
+      { id: 'oil', label: '🛢️ 潤滑/上油', keywords: ['潤滑', '上油'] },
+      { id: 'clean', label: '🧽 除(吸)塵/清潔', keywords: ['除(吸)塵', '清潔', '擦拭'] },
+      { id: 'wax', label: '🕯️ 椅(靠)墊上蠟', keywords: ['上蠟'] },
+      { id: 'struct', label: '🔩 螺絲/卡榫/結構', keywords: ['螺絲', '卡榫', '結構', '鋼索', '滑輪'] }
+    ];
+
+    function renderWorkTypePills() {
+      const container = document.getElementById('worktype-pills');
+      container.innerHTML = WORK_TYPES.map(wt => {
+        const isSel = appState.selectedWorkType === wt.id;
+        return `
+          <button onclick="setWorkTypeFilter('${wt.id}')"
+            class="shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold border transition ${isSel ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">
+            ${wt.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function updateCountersAndProgress() {
+      const schema = getActiveSchema();
+      let allMachines = 0;
+      let activeTotal = 0;
+      let doneTotal = 0;
+      let issueTotal = 0;
+      let pendingTotal = 0;
+
+      schema.forEach(cat => {
+        cat.machines.forEach(m => {
+          allMachines++;
+          const st = getMachineStats(m, cat.items);
+          if (st.disabled) return;
+          activeTotal++;
+          if (st.issueCount > 0) {
+            issueTotal++;
+          } else if (st.isDone) {
+            doneTotal++;
+          } else {
+            pendingTotal++;
+          }
+        });
+      });
+
+      const pct = activeTotal > 0 ? Math.round((doneTotal / activeTotal) * 100) : 0;
+      document.getElementById('overall-progress-text').textContent = `${doneTotal} / ${activeTotal} 台 (${pct}%)`;
+      document.getElementById('overall-progress-bar').style.width = `${pct}%`;
+
+      document.getElementById('count-all').textContent = allMachines;
+      document.getElementById('count-pending').textContent = pendingTotal;
+      document.getElementById('count-issue').textContent = issueTotal;
+      document.getElementById('count-done').textContent = doneTotal;
+    }
+
+    function renderMain() {
+      if (appState.mode === 'equipment') {
+        renderEquipmentMode();
+      } else {
+        renderBatchMode();
+      }
+    }
+
+    // 模式一：依器材巡檢
+    function renderEquipmentMode() {
+      const main = document.getElementById('main-content');
+      const schema = getActiveSchema();
+      const cardsHtml = [];
+
+      schema.forEach(cat => {
+        if (appState.selectedCatId !== 'all' && appState.selectedCatId !== cat.id) return;
+
+        cat.machines.forEach(machine => {
+          const st = getMachineStats(machine, cat.items);
+          if (appState.statusFilter === 'pending' && (st.disabled || st.isDone || st.issueCount > 0)) return;
+          if (appState.statusFilter === 'issue' && st.issueCount === 0) return;
+          if (appState.statusFilter === 'done' && !st.isDone) return;
+
+          const dispName = getMachineDisplayName(machine);
+          const isExpanded = !!appState.expandedMachines[machine.id];
+
+          let badgeHtml = '';
+          let cardBorder = 'border-slate-200';
+          if (st.disabled) {
+            badgeHtml = `<span class="bg-slate-200 text-slate-600 text-[11px] font-bold px-2 py-0.5 rounded-md">⛔ 已停用免檢</span>`;
+          } else if (st.issueCount > 0) {
+            cardBorder = 'border-rose-300 ring-1 ring-rose-200';
+            badgeHtml = `<span class="bg-rose-100 text-rose-700 text-[11px] font-extrabold px-2 py-0.5 rounded-md">⚠️ 異常待修 (${st.issueCount}項)</span>`;
+          } else if (st.isDone) {
+            cardBorder = 'border-emerald-300';
+            badgeHtml = `<span class="bg-emerald-100 text-emerald-700 text-[11px] font-extrabold px-2 py-0.5 rounded-md">✅ 已完成 (${st.okCount}/${st.total} 項)</span>`;
+          } else {
+            badgeHtml = `<span class="bg-slate-100 text-slate-600 text-[11px] font-bold px-2 py-0.5 rounded-md">⬜ ${st.okCount}/${st.total} 項</span>`;
+          }
+
+          let itemsHtml = '';
+          if (isExpanded && !st.disabled) {
+            itemsHtml = `<div class="border-t border-slate-200 bg-slate-50/70 p-2.5 space-y-2">` +
+              cat.items.map(item => {
+                const grayLabel = getGrayLabel(machine.id, item.code);
+                const safeMName = dispName.replace(/'/g, "\\'");
+                const safeIText = item.text.replace(/'/g, "\\'");
+
+                // 灰色免檢狀態列（含「解除灰底」刪除鈕）
+                if (grayLabel) {
+                  return `
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-200/90 border border-slate-300 rounded-xl px-3 py-2.5">
+                      <span class="text-xs sm:text-sm font-bold text-slate-700">${item.text}</span>
+                      <div class="flex items-center gap-1.5">
+                        <span class="inline-flex items-center gap-1 bg-slate-700 text-white text-xs font-bold px-2.5 py-1 rounded-lg">
+                          🔒 ${grayLabel}
+                        </span>
+                        <button onclick="openUnlockGrayModal('${machine.id}', '${safeMName}', '${item.code}', '${safeIText}', '${grayLabel.replace(/'/g, "\\'")}')"
+                          title="刪除此灰底設定並恢復檢查"
+                          class="bg-white hover:bg-amber-50 text-amber-700 border border-amber-300 text-xs font-bold px-2 py-1 rounded-lg active:scale-95 transition">
+                          🔓 解除灰底
+                        </button>
+                      </div>
+                    </div>
+                  `;
+                }
+
+                // 一般可檢核項目列（含「正常」、「異常」與「🔒 灰底」新增鈕）
+                const rec = appState.records[getRecordKey(machine.id, item.code)];
+                const isOk = rec && rec.status === 'ok';
+                const isIssue = rec && rec.status === 'issue';
+
+                let rowStyle = 'bg-white border-slate-200';
+                if (isOk) rowStyle = 'bg-emerald-50/70 border-emerald-300';
+                if (isIssue) rowStyle = 'bg-rose-50 border-rose-300';
+
+                return `
+                  <div class="border ${rowStyle} rounded-xl px-3 py-2.5 space-y-1.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-xs sm:text-sm font-bold text-slate-800">${item.text}</span>
+                        ${isOk && rec.date ? `
+                          <button onclick="openDateModal('${machine.id}', '${item.code}', '${safeIText}', event)"
+                            class="inline-flex items-center gap-1 bg-teal-50 text-teal-700 border border-teal-200 text-[11px] font-extrabold px-2 py-0.5 rounded-full hover:bg-teal-100">
+                            📅 ${rec.date}
+                          </button>
+                        ` : ''}
+                      </div>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="toggleItemOk('${machine.id}', '${item.code}')"
+                          class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold border transition active:scale-95 ${isOk ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs' : 'bg-white text-slate-700 border-slate-300 hover:bg-emerald-50'}">
+                          ✓ 正常
+                        </button>
+                        <button onclick="openIssueModal('${machine.id}', '${safeMName}', '${item.code}', '${safeIText}')"
+                          class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold border transition active:scale-95 ${isIssue ? 'bg-rose-600 text-white border-rose-600 shadow-xs' : 'bg-white text-slate-700 border-slate-300 hover:bg-rose-50'}">
+                          ✕ 異常
+                        </button>
+                        <button onclick="openAddGrayModal('${machine.id}', '${safeMName}', '${item.code}', '${safeIText}')"
+                          title="將此項設為灰色免檢"
+                          class="px-2 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-300 active:scale-95 transition">
+                          🔒 灰底
+                        </button>
+                      </div>
+                    </div>
+                    ${isIssue ? `
+                      <div class="text-xs text-rose-800 bg-rose-100/80 px-2.5 py-1.5 rounded-lg font-semibold">
+                        ⚠️ 異常說明：${rec.issueDesc || '未填寫'} ${rec.ticket ? `(單號: ${rec.ticket})` : ''} ${rec.repairNote ? `｜後續：${rec.repairNote}` : ''}
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('') +
+            `</div>`;
+          }
+
+          cardsHtml.push(`
+            <div class="bg-white rounded-2xl border ${cardBorder} shadow-xs overflow-hidden transition">
+              <div onclick="toggleMachineExpand('${machine.id}')" class="p-3 sm:px-4 flex items-center justify-between gap-2 cursor-pointer hover:bg-slate-50/80">
+                <div class="min-w-0 flex-1 space-y-1">
+                  <div class="flex items-center gap-2">
+                    <span class="bg-slate-900 text-white text-xs font-extrabold px-2 py-0.5 rounded-md shrink-0">${machine.id}</span>
+                    <span class="font-extrabold text-sm sm:text-base text-slate-900 truncate">${dispName}</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs text-slate-500 font-medium">${cat.short}</span>
+                    ${badgeHtml}
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  ${!st.disabled ? `
+                    <button onclick="toggleMachineAllOk('${machine.id}', '${cat.id}', event)"
+                      class="px-3 py-1.5 rounded-xl text-xs font-extrabold border transition active:scale-95 ${st.isDone ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'}">
+                      ${st.isDone ? '↩️ 收回' : '✓ 全正常'}
+                    </button>
+                  ` : ''}
+                  <button class="w-8 h-8 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-center text-slate-600 text-xs font-bold">
+                    ${isExpanded ? '▲' : '▼'}
+                  </button>
+                </div>
+              </div>
+              ${itemsHtml}
+            </div>
+          `);
+        });
+      });
+
+      main.innerHTML = cardsHtml.length > 0
+        ? cardsHtml.join('')
+        : `<div class="bg-white rounded-2xl p-8 text-center text-slate-400 font-bold text-sm border border-slate-200">此篩選條件下目前沒有器材</div>`;
+    }
+
+    // 模式二：依項目批次（同工種一次掃完 + 類別大卡片收合展開 + 本類全勾雙向收回）
+    function renderBatchMode() {
+      const main = document.getElementById('main-content');
+      const schema = getActiveSchema();
+      const wtObj = WORK_TYPES.find(w => w.id === appState.selectedWorkType) || WORK_TYPES[0];
+      const kw = (document.getElementById('batch-keyword').value || '').trim().toLowerCase();
+      const onlyPending = document.getElementById('batch-only-pending').checked;
+
+      let totalMatched = 0;
+      let totalDone = 0;
+      const groups = [];
+
+      schema.forEach(cat => {
+        const pairs = [];
+        cat.machines.forEach(machine => {
+          if (machine.disabled) return;
+          const mName = getMachineDisplayName(machine);
+          cat.items.forEach(item => {
+            if (getGrayLabel(machine.id, item.code)) return; // 灰底項目自動排除
+            if (wtObj.keywords.length > 0 && !wtObj.keywords.some(k => item.text.includes(k))) return;
+            if (kw && !`${machine.id} ${mName} ${item.text}`.toLowerCase().includes(kw)) return;
+
+            const rec = appState.records[getRecordKey(machine.id, item.code)];
+            const isOk = rec && rec.status === 'ok';
+            if (onlyPending && isOk) return;
+
+            pairs.push({ machine, mName, item, rec });
+            totalMatched++;
+            if (isOk) totalDone++;
           });
         });
+        if (pairs.length > 0) {
+          groups.push({ cat, pairs });
+        }
+      });
+
+      if (groups.length === 0) {
+        main.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-slate-400 font-bold text-sm border border-slate-200">沒有符合條件的批次保養項目</div>`;
+        return;
+      }
+
+      const anyExpanded = groups.some(g => !appState.collapsedBatchCats[g.cat.id]);
+
+      let html = `
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-emerald-900">
+          <span>⚡ 同工種批次清單：共 <strong class="text-sm">${totalMatched}</strong> 項（已完成 <strong class="text-sm">${totalDone}</strong> 項）</span>
+          <div class="flex items-center gap-2">
+            <span class="text-emerald-700 hidden sm:inline">點擊類別標題列可收合展開</span>
+            <button onclick="setAllBatchCategoriesCollapse(${anyExpanded})"
+              class="bg-white border border-emerald-300 text-emerald-800 px-2.5 py-1 rounded-xl font-extrabold hover:bg-emerald-100 active:scale-95 transition">
+              ${anyExpanded ? '▲ 全部收合' : '▼ 全部展開'}
+            </button>
+          </div>
+        </div>
+      `;
+
+      groups.forEach(({ cat, pairs }) => {
+        const isCollapsed = !!appState.collapsedBatchCats[cat.id];
+        const doneInCat = pairs.filter(p => p.rec && p.rec.status === 'ok').length;
+        const nonIssuePairs = pairs.filter(p => !p.rec || p.rec.status !== 'issue');
+        const isAllCatOk = nonIssuePairs.length > 0 && nonIssuePairs.every(p => p.rec && p.rec.status === 'ok');
+
+        // 暫存此分類 pairs 供全勾/收回按鈕呼叫
+        window[`__batchPairs_${cat.id}`] = pairs;
 
         html += `
-          <div class="binder-sheet">
-            <div class="sheet-top-title">
-              <span>HTC-TPE1器材小保養檢核表</span>
-              <span>建檔日期： ${esc(yStr)} 年 ${esc(mStr)} 月　日(${periodLabel})　　${esc(mStr)} 月</span>
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div onclick="toggleBatchCategoryCollapse('${cat.id}')"
+              class="p-3.5 bg-slate-50/90 hover:bg-slate-100/80 flex items-center justify-between gap-2 cursor-pointer border-b ${isCollapsed ? 'border-transparent' : 'border-slate-200'}">
+              <div>
+                <h2 class="font-extrabold text-sm sm:text-base text-slate-900">${cat.title}</h2>
+                <p class="text-xs text-slate-500 font-semibold mt-0.5">本表符合項目進度：${doneInCat} / ${pairs.length}</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button onclick="toggleBatchCategoryAllOk('${cat.id}', window['__batchPairs_${cat.id}'], event)"
+                  class="px-3 py-1.5 rounded-xl text-xs font-extrabold border transition active:scale-95 ${isAllCatOk ? 'bg-white text-rose-600 border-rose-300 hover:bg-rose-50' : 'bg-emerald-600 text-white border-emerald-600 shadow-xs hover:bg-emerald-500'}">
+                  ${isAllCatOk ? '↩️ 收回本類全勾' : '⚡ 本類全勾正常'}
+                </button>
+                <button class="w-8 h-8 rounded-xl border border-slate-300 bg-white flex items-center justify-center text-slate-700 text-xs font-bold">
+                  ${isCollapsed ? '▼' : '▲'}
+                </button>
+              </div>
             </div>
-
-            <table class="binder-table">
-              <thead>
-                <tr>
-                  <th style="width:22%;">器材名稱</th>
-                  <th colspan="${colCount}">${esc(sh.title)} ${sh.subtitle ? `(${esc(sh.subtitle)})` : ""}</th>
-                </tr>
-                <tr>
-                  <th>編號</th>
-                  ${cols.map(mc => {
-                    const mDate = getMachineLatestDate(pKey, sh, mc);
-                    return `<th>${esc(mc.code)}${mDate ? `<span class="p-date">${esc(mDate)}</span>` : ""}</th>`;
-                  }).join("")}
-                </tr>
-              </thead>
-              <tbody>
-                ${(sh.items || []).map(it => {
+            ${!isCollapsed ? `
+              <div class="p-2.5 space-y-2">
+                ${pairs.map(({ machine, mName, item, rec }) => {
+                  const isOk = rec && rec.status === 'ok';
+                  const isIssue = rec && rec.status === 'issue';
+                  const safeMName = mName.replace(/'/g, "\\'");
+                  const safeIText = item.text.replace(/'/g, "\\'");
                   return `
-                    <tr>
-                      <td class="item-name-cell">${esc(it.text)}</td>
-                      ${cols.map(mc => {
-                        const lockReason = (appState.baseLocks[mc.uid] || {})[it.code];
-                        if (lockReason) {
-                          return `<td class="gray-cell">${esc(lockReason)}</td>`;
-                        }
-                        const r = getRec(pKey, mc.uid, it.code);
-                        if (r?.status === "ok") {
-                          const dStr = getItemDate(pKey, mc.uid, it.code);
-                          return `<td class="p-chk">✓${dStr ? `<span class="p-date">${esc(dStr)}</span>` : ""}</td>`;
-                        }
-                        if (r?.status === "bad") return `<td class="p-red">✗</td>`;
-                        return `<td></td>`;
-                      }).join("")}
-                    </tr>
+                    <div class="border ${isOk ? 'bg-emerald-50/60 border-emerald-300' : isIssue ? 'bg-rose-50 border-rose-300' : 'bg-white border-slate-200'} rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                      <div class="space-y-0.5">
+                        <div class="flex items-center gap-1.5">
+                          <span class="bg-slate-900 text-white text-[11px] font-extrabold px-1.5 py-0.5 rounded">${machine.id}</span>
+                          <span class="text-xs font-bold text-slate-700">${mName}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                          <span class="text-xs sm:text-sm font-extrabold text-slate-900">${item.text}</span>
+                          ${isOk && rec.date ? `<span class="bg-teal-50 text-teal-700 border border-teal-200 text-[11px] font-bold px-2 py-0.5 rounded-full">📅 ${rec.date}</span>` : ''}
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-1.5">
+                        <button onclick="toggleItemOk('${machine.id}', '${item.code}')"
+                          class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold border transition active:scale-95 ${isOk ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-300'}">
+                          ✓ 正常
+                        </button>
+                        <button onclick="openIssueModal('${machine.id}', '${safeMName}', '${item.code}', '${safeIText}')"
+                          class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold border transition active:scale-95 ${isIssue ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-700 border-slate-300'}">
+                          ✕ 異常
+                        </button>
+                      </div>
+                    </div>
                   `;
-                }).join("")}
-                <tr>
-                  <td style="font-weight:700; height:85px;">問題描述記錄</td>
-                  <td colspan="${colCount}" class="notes-cell">
-                    ${logEntries.length > 0 ? logEntries.join("　／　") : ""}
-                  </td>
-                </tr>
-                <tr>
-                  <td style="font-weight:700; height:26px;">報修填入104流水編號</td>
-                  ${cols.map(() => `<td></td>`).join("")}
-                </tr>
-              </tbody>
-            </table>
+                }).join('')}
+              </div>
+            ` : ''}
           </div>
         `;
       });
 
-      wrap.innerHTML = html;
-      document.getElementById("app-root").style.display = "none";
-      document.getElementById("printView").classList.add("active");
-      window.scrollTo(0, 0);
-
-      setTimeout(() => {
-        try { window.print(); } catch (e) {}
-      }, 300);
+      main.innerHTML = html;
     }
 
-    function closePrintView() {
-      document.getElementById("printView").classList.remove("active");
-      document.getElementById("app-root").style.display = "block";
+    function renderAll() {
+      document.getElementById('select-year').value = appState.year;
+      document.getElementById('select-month').value = appState.month;
+      updateCountersAndProgress();
+      renderCategoryPills();
+      renderWorkTypePills();
+      renderMain();
     }
 
     // =========================================================================
-    // 12. DOMContentLoaded 初始化與完整事件綁定
+    // 8. A4 橫向成冊列印
     // =========================================================================
-    document.addEventListener("DOMContentLoaded", () => {
+    function prepareAndPrint() {
+      const schema = getActiveSchema();
+      const printArea = document.getElementById('print-area');
+      let sheetsHtml = '';
+
+      schema.forEach((cat, idx) => {
+        const machines = cat.machines;
+        const issueLogs = [];
+
+        const rowsHtml = cat.items.map(item => {
+          const cells = machines.map(m => {
+            if (m.disabled) return `<td class="print-gray-cell">停用</td>`;
+            const grayLabel = getGrayLabel(m.id, item.code);
+            if (grayLabel) return `<td class="print-gray-cell">${grayLabel}</td>`;
+
+            const rec = appState.records[getRecordKey(m.id, item.code)];
+            if (rec && rec.status === 'ok') {
+              return `<td class="font-bold text-emerald-900">✓<div style="font-size:6.5pt;">${rec.date || ''}</div></td>`;
+            }
+            if (rec && rec.status === 'issue') {
+              issueLogs.push(`[${m.id} ${getMachineDisplayName(m)}] ${item.text}：${rec.issueDesc || '異常'} ${rec.ticket ? `(${rec.ticket})` : ''} ${rec.repairNote ? `→ ${rec.repairNote}` : ''}`);
+              return `<td class="font-bold text-red-700">✕</td>`;
+            }
+            return `<td></td>`;
+          }).join('');
+
+          return `
+            <tr>
+              <td style="text-align:left; padding-left:4px; font-weight:600; width:190px;">${item.text}</td>
+              ${cells}
+            </tr>
+          `;
+        }).join('');
+
+        sheetsHtml += `
+          <div class="print-sheet">
+            <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:4px;">
+              <div style="font-size:12pt; font-weight:800;">HTC-TPE1 健身房器材保養檢核表 — ${cat.title}</div>
+              <div style="font-size:9pt; font-weight:700;">民國 ${appState.year} 年 ${appState.month} 月（表 ${idx + 1} / ${schema.length}）</div>
+            </div>
+            <table class="print-table">
+              <thead>
+                <tr>
+                  <th style="width:190px;">檢查項目 \\ 機台編號</th>
+                  ${machines.map(m => `<th>${m.id}<div style="font-size:6.5pt; font-weight:400;">${getMachineDisplayName(m).slice(0, 8)}</div></th>`).join('')}
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml}
+                <tr>
+                  <td style="text-align:left; padding-left:4px; font-weight:700; height:36px;">異常問題描述與104報修紀錄</td>
+                  <td colspan="${machines.length}" style="text-align:left; padding:4px 6px; font-size:8pt; color:#b91c1c; font-weight:600;">
+                    ${issueLogs.length > 0 ? issueLogs.join(' ／ ') : '本月無異常紀錄'}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <div style="display:flex; justify-content:space-between; margin-top:6px; font-size:8.5pt; font-weight:700;">
+              <span>巡檢人員簽章：______________________</span>
+              <span>單位主管覆核：______________________</span>
+            </div>
+          </div>
+        `;
+      });
+
+      printArea.innerHTML = sheetsHtml;
+      setTimeout(() => window.print(), 150);
+    }
+
+    // =========================================================================
+    // 9. 啟動初始化
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', async () => {
       loadLocal();
-      const now = new Date();
-      const rocYear = String(now.getFullYear() - 1911);
-      const yearSel = document.getElementById("sel-year");
-      if ([...yearSel.options].some(o => o.value === rocYear)) {
-        appState.year = rocYear;
-        yearSel.value = rocYear;
-      }
-      const currMonth = String(now.getMonth() + 1);
-      appState.month = currMonth;
-      document.getElementById("sel-month").value = currMonth;
-
-      document.getElementById("btn-open-master").addEventListener("click", openMasterEditor);
-      document.getElementById("btn-manual-sync").addEventListener("click", () => pullFromCloud(true));
-      document.getElementById("btn-open-settings").addEventListener("click", openSettingsModal);
-
-      yearSel.addEventListener("change", e => {
-        appState.year = e.target.value;
-        renderAll();
-      });
-      document.getElementById("sel-month").addEventListener("change", e => {
-        appState.month = e.target.value;
-        appState.sheetFilter = "all";
-        renderAll();
-      });
-
-      document.getElementById("btn-carry-over").addEventListener("click", carryOverUnresolved);
-      document.getElementById("btn-print-booklet").addEventListener("click", openPrintBooklet);
-
-      document.getElementById("tab-mode-eq").addEventListener("click", () => {
-        appState.mode = "eq";
-        document.getElementById("tab-mode-eq").classList.add("active");
-        document.getElementById("tab-mode-batch").classList.remove("active");
-        document.getElementById("subnav-eq").style.display = "block";
-        document.getElementById("subnav-batch").style.display = "none";
-        renderAll();
-      });
-
-      document.getElementById("tab-mode-batch").addEventListener("click", () => {
-        appState.mode = "batch";
-        document.getElementById("tab-mode-batch").classList.add("active");
-        document.getElementById("tab-mode-eq").classList.remove("active");
-        document.getElementById("subnav-eq").style.display = "none";
-        document.getElementById("subnav-batch").style.display = "block";
-        renderAll();
-      });
-
-      document.querySelectorAll(".status-tab").forEach(tab => {
-        tab.addEventListener("click", () => {
-          document.querySelectorAll(".status-tab").forEach(t => t.classList.remove("active"));
-          tab.classList.add("active");
-          appState.statusFilter = tab.getAttribute("data-st");
-          renderAll();
-        });
-      });
-
-      const kwInput = document.getElementById("batch-kw");
-      const kwClear = document.getElementById("batch-kw-clear");
-      kwInput.addEventListener("input", e => {
-        appState.batchKw = e.target.value;
-        kwClear.style.display = appState.batchKw ? "block" : "none";
-        renderMainList();
-      });
-      kwClear.addEventListener("click", () => {
-        appState.batchKw = "";
-        kwInput.value = "";
-        kwClear.style.display = "none";
-        renderMainList();
-      });
-      document.getElementById("batch-only-todo").addEventListener("change", e => {
-        appState.batchOnlyTodo = e.target.checked;
-        renderMainList();
-      });
-
-      document.getElementById("btn-close-print").addEventListener("click", closePrintView);
-      document.getElementById("btn-trigger-print").addEventListener("click", () => {
-        try { window.print(); } catch (e) {}
-      });
-      document.getElementById("modal-backdrop").addEventListener("click", e => {
-        if (e.target.id === "modal-backdrop") closeModal();
-      });
-
       renderAll();
-      pullFromCloud(false);
+      await pullFromCloud(true);
     });
   </script>
 </body>
