@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>場館清潔與設備保養紀錄表（可列印成冊版）</title>
+  <style>
+    /* ================= 基礎變數與重置 ================= */
+    :root {
+      --bg-page: #e2e8f0;
+      --bg-header: #0f172a;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-line: #1e293b;
+      --border-light: #cbd5e1;
+      --green-main: #10b981;
+      --green-dark: #059669;
+      --indigo-main: #4f46e5;
+      --indigo-dark: #3730a3;
+      --red-main: #dc2626;
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.4;
+    }
+
+    /* ================= 頂部深色工具列（列印時隱藏） ================= */
+    .app-header {
+      background: var(--bg-header);
+      color: #ffffff;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-md);
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-badge {
+      background: var(--green-main);
+      color: #022c22;
+      font-weight: 800;
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+
+    .controls-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .select-dark {
+      background: #1e293b;
+      color: #ffffff;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .select-dark:focus {
+      border-color: var(--green-main);
+    }
+
+    .btn-tool {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+
+    .btn-tool:active {
+      transform: scale(0.96);
+    }
+
+    .btn-edit {
+      background: #312e81;
+      color: #e0e7ff;
+      border: 1px solid #6366f1;
+    }
+
+    .btn-edit:hover {
+      background: #3730a3;
+    }
+
+    .btn-print {
+      background: var(--green-main);
+      color: #022c22;
+      box-shadow: 0 2px 6px rgba(16, 185, 129, 0.35);
+    }
+
+    .btn-print:hover {
+      background: #34d399;
+    }
+
+    .hint-bar {
+      max-width: 1180px;
+      margin: 12px auto 0;
+      padding: 0 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .hint-pill {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 4px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ================= A4 橫向模擬紙張預覽區 ================= */
+    .preview-wrap {
+      max-width: 1180px;
+      margin: 12px auto 48px;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .a4-sheet {
+      background: #ffffff;
+      border-radius: 6px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+      padding: 18px 20px;
+      overflow-x: auto;
+    }
+
+    .sheet-inner {
+      min-width: 960px;
+    }
+
+    .sheet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 2px solid #000000;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+
+    .sheet-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      color: #000000;
+    }
+
+    .sheet-meta {
+      font-size: 13px;
+      font-weight: 800;
+      color: #000000;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #000000;
+      margin: 10px 0 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .section-label .sub-tip {
+      font-size: 11px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    /* 表格通用樣式（省墨水、高對比實線） */
+    table.print-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 11px;
+      color: #000000;
+    }
+
+    table.print-table th,
+    table.print-table td {
+      border: 1px solid #1e293b;
+      padding: 3px 2px;
+      text-align: center;
+      vertical-align: middle;
+      word-wrap: break-word;
+    }
+
+    table.print-table th {
+      background-color: #f1f5f9;
+      font-weight: 800;
+      color: #000000;
+    }
+
+    table.print-table td.left {
+      text-align: left;
+      padding-left: 6px;
+    }
+
+    /* 日清潔表格高度與欄寬 */
+    table.daily-table th.col-name,
+    table.daily-table td.col-name {
+      width: 86px;
+      font-weight: 700;
+      text-align: left;
+      padding-left: 5px;
+    }
+
+    table.daily-table th.col-day {
+      font-size: 10px;
+      padding: 3px 0;
+    }
+
+    table.daily-table tbody tr {
+      height: 25px;
+    }
+
+    table.daily-table tr.sign-row {
+      height: 36px;
+      background-color: #f8fafc;
+    }
+
+    table.daily-table tr.sign-row td.col-name {
+      font-size: 10.5px;
+      text-align: center;
+      padding-left: 2px;
+      line-height: 1.2;
+    }
+
+    /* 週清潔與月清潔並排區 */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    table.weekly-table tbody tr,
+    table.monthly-table tbody tr {
+      height: 28px;
+    }
+
+    /* 第 2 頁設備表 */
+    table.equip-table th,
+    table.equip-table td {
+      padding: 5px 4px;
+      font-size: 11.5px;
+    }
+
+    table.equip-table tbody tr {
+      height: 28px;
+    }
+
+    .checkbox-inline {
+      font-size: 11px;
+      white-space: nowrap;
+      letter-spacing: 0.2px;
+    }
+
+    /* 頁面底部簽核區 */
+    .sheet-footer {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.6fr;
+      border: 1px solid #1e293b;
+      font-size: 12px;
+    }
+
+    .footer-box {
+      padding: 6px 10px;
+      min-height: 46px;
+      border-right: 1px solid #1e293b;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .footer-box:last-child {
+      border-right: none;
+    }
+
+    .footer-box .f-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: #000000;
+    }
+
+    .footer-box .f-line {
+      font-size: 11px;
+      color: #334155;
+      margin-top: 12px;
+    }
+
+    /* ================= 集中式編輯彈窗 ================= */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: #ffffff;
+      width: 100%;
+      max-width: 780px;
+      max-height: 88vh;
+      border-radius: 14px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.3);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    .modal-close:hover {
+      color: #ffffff;
+    }
+
+    .modal-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 16px;
+      background: #f1f5f9;
+      border-bottom: 1px solid #cbd5e1;
+      overflow-x: auto;
+    }
+
+    .m-tab {
+      flex-shrink: 0;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .m-tab.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .edit-desc {
+      margin: 0 0 4px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .item-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .item-index {
+      width: 28px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .item-input {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .item-input:focus {
+      border-color: var(--indigo-main);
+      box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.15);
+    }
+
+    .btn-del {
+      background: #fef2f2;
+      color: var(--red-main);
+      border: 1px solid #fca5a5;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-del:hover {
+      background: #fee2e2;
+    }
+
+    .btn-add-item {
+      align-self: flex-start;
+      margin-top: 6px;
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px dashed #10b981;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-add-item:hover {
+      background: #d1fae5;
+    }
+
+    .blank-rows-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .blank-rows-box label {
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+
+    .modal-footer {
+      padding: 12px 18px;
+      background: #f8fafc;
+      border-top: 1px solid #cbd5e1;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-reset {
+      background: #ffffff;
+      color: var(--red-main);
+      border: 1px solid #fca5a5;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .modal-footer-right {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-cancel {
+      background: #e2e8f0;
+      color: #1e293b;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-save {
+      background: var(--green-dark);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* 提示訊息 Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ================= A4 橫向列印專用樣式 ================= */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 8mm;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+
+      .no-print,
+      .app-header,
+      .hint-bar,
+      .modal-backdrop,
+      .toast {
+        display: none !important;
+      }
+
+      .preview-wrap {
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        gap: 0 !important;
+      }
+
+      .a4-sheet {
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .a4-sheet:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      .sheet-inner {
+        min-width: 0 !important;
+        width: 100% !important;
+      }
+
+      .sheet-header {
+        margin-bottom: 6px !important;
+        padding-bottom: 4px !important;
+      }
+
+      .sheet-title {
+        font-size: 14pt !important;
+      }
+
+      .sheet-meta {
+        font-size: 9.5pt !important;
+      }
+
+      .section-label {
+        font-size: 9pt !important;
+        margin: 6px 0 3px !important;
+      }
+
+      .section-label .sub-tip {
+        font-size: 7.5pt !important;
+      }
+
+      table.print-table th {
+        background-color: #f1f5f9 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      table.daily-table tr.sign-row {
+        background-color: #f8fafc !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      table.daily-table th.col-name,
+      table.daily-table td.col-name {
+        width: 72px !important;
+        font-size: 8pt !important;
+      }
+
+      table.daily-table th.col-day {
+        font-size: 7pt !important;
+      }
+
+      table.daily-table tbody tr {
+        height: 20px !important;
+      }
+
+      table.daily-table tr.sign-row {
+        height: 30px !important;
+      }
+
+      table.weekly-table tbody tr,
+      table.monthly-table tbody tr {
+        height: 22px !important;
+      }
+
+      table.print-table {
+        font-size: 7.5pt !important;
+      }
+
+      table.equip-table th,
+      table.equip-table td {
+        font-size: 8.5pt !important;
+        padding: 3px 3px !important;
+      }
+
+      table.equip-table tbody tr {
+        height: 24px !important;
+      }
+
+      .checkbox-inline {
+        font-size: 8pt !important;
+      }
+
+      .sheet-footer {
+        margin-top: 8px !important;
+        font-size: 8.5pt !important;
+      }
+
+      .footer-box {
+        min-height: 38px !important;
+        padding: 4px 8px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ================= 頂部深色工具列 ================= -->
+  <header class="app-header no-print">
+    <div class="header-inner">
+      <div class="brand-group">
+        <span class="brand-badge">A4 橫向成冊</span>
+        <h1 class="app-title">場館清潔與設備保養紀錄表（可列印成冊版）</h1>
+      </div>
+
+      <div class="controls-group">
+        <select id="yearSelect" class="select-dark" aria-label="選擇民國年份"></select>
+        <select id="monthSelect" class="select-dark" aria-label="選擇月份"></select>
+        <button type="button" id="openEditBtn" class="btn-tool btn-edit">✏️ 編輯項目</button>
+        <button type="button" id="printBtn" class="btn-tool btn-print">🖨️ 印出 A4 橫向成冊</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="hint-bar no-print">
+    <div class="hint-pill">💡 提示：點擊右上角「✏️ 編輯項目」可隨時增減或修改名稱，變更會自動儲存在瀏覽器中。</div>
+    <div class="hint-pill" id="quarterBadge">目前顯示：民國 115 年 12 月（Q4）</div>
+  </div>
+
+  <!-- ================= A4 橫向紙本預覽區 ================= -->
+  <main class="preview-wrap">
+    <!-- 第 1 頁：環境清潔保養檢核表 -->
+    <section class="a4-sheet" id="sheet1">
+      <div class="sheet-inner">
+        <div class="sheet-header">
+          <h2 class="sheet-title">場館環境清潔保養紀錄表</h2>
+          <div class="sheet-meta">
+            <span id="s1PeriodText">民國 115 年 12 月</span>
+            <span>場館／分區：________________</span>
+          </div>
+        </div>
+
+        <!-- 區塊 A：日清潔 -->
+        <div class="section-label">
+          <span>A. 日清潔（完成請打 ✓，異常請標 ✗ 並於備註欄說明）</span>
+          <span class="sub-tip">1～31 日每日檢核</span>
+        </div>
+        <table class="print-table daily-table">
+          <thead>
+            <tr id="dailyHeadRow"></tr>
+          </thead>
+          <tbody id="dailyBody"></tbody>
+        </table>
+
+        <!-- 區塊 B：週清潔 ＆ 區塊 C：月清潔 -->
+        <div class="split-grid">
+          <div>
+            <div class="section-label">
+              <span>B. 週清潔（每週填寫日期、打勾與簽名）</span>
+            </div>
+            <table class="print-table weekly-table">
+              <thead>
+                <tr>
+                  <th style="width: 78px;">項目名稱</th>
+                  <th>第 1 週<br /><span style="font-weight:600;font-size:9px;">日期／✓／簽名</span></th>
+                  <th>第 2 週<br /><span style="font-weight:600;font-size:9px;">日期／✓／簽名</span></th>
+                  <th>第 3 週<br /><span style="font-weight:600;font-size:9px;">日期／✓／簽名</span></th>
+                  <th>第 4 週<br /><span style="font-weight:600;font-size:9px;">日期／✓／簽名</span></th>
+                  <th>第 5 週<br /><span style="font-weight:600;font-size:9px;">日期／✓／簽名</span></th>
+                </tr>
+              </thead>
+              <tbody id="weeklyBody"></tbody>
+            </table>
+          </div>
+
+          <div>
+            <div class="section-label">
+              <span>C. 月清潔（每月完成紀錄）</span>
+            </div>
+            <table class="print-table monthly-table">
+              <thead>
+                <tr>
+                  <th style="width: 82px;">項目名稱</th>
+                  <th style="width: 62px;">完成日期</th>
+                  <th style="width: 78px;">執行狀況</th>
+                  <th style="width: 68px;">執行簽名</th>
+                  <th>備註</th>
+                </tr>
+              </thead>
+              <tbody id="monthlyBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 底部簽核 -->
+        <div class="sheet-footer">
+          <div class="footer-box">
+            <span class="f-label">檢查人員簽名</span>
+            <span class="f-line">日期：______ / ______　簽名：_________________</span>
+          </div>
+          <div class="footer-box">
+            <span class="f-label">主管簽核</span>
+            <span class="f-line">日期：______ / ______　簽名：_________________</span>
+          </div>
+          <div class="footer-box">
+            <span class="f-label">本月清潔異常與補充備註</span>
+            <span class="f-line">&nbsp;</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 2 頁：設備保養、清潔與維修紀錄表 -->
+    <section class="a4-sheet" id="sheet2">
+      <div class="sheet-inner">
+        <div class="sheet-header">
+          <h2 class="sheet-title">場館設備保養、清潔與維修紀錄表</h2>
+          <div class="sheet-meta">
+            <span id="s2PeriodText">民國 115 年 12 月（第 4 季）</span>
+            <span>場館／分區：________________</span>
+          </div>
+        </div>
+
+        <div class="section-label">
+          <span>器材季保養・電器設備週／月清潔・維修紀錄</span>
+          <span class="sub-tip">※ 表格下方預留空白列，可供臨時新增設備或維修案件手寫登記</span>
+        </div>
+
+        <table class="print-table equip-table">
+          <thead>
+            <tr>
+              <th style="width: 42px;">序號</th>
+              <th style="width: 88px;">設備類別</th>
+              <th style="width: 140px;">設備名稱</th>
+              <th style="width: 112px;">週期</th>
+              <th style="width: 78px;">日期<br /><span style="font-weight:600;font-size:9px;">(例:12/24)</span></th>
+              <th style="width: 155px;">狀態勾選</th>
+              <th style="width: 96px;">執行人員簽名</th>
+              <th>異常與維修備註</th>
+            </tr>
+          </thead>
+          <tbody id="equipBody"></tbody>
+        </table>
+
+        <!-- 底部簽核 -->
+        <div class="sheet-footer">
+          <div class="footer-box">
+            <span class="f-label">檢查人員簽名</span>
+            <span class="f-line">日期：______ / ______　簽名：_________________</span>
+          </div>
+          <div class="footer-box">
+            <span class="f-label">主管簽核</span>
+            <span class="f-line">日期：______ / ______　簽名：_________________</span>
+          </div>
+          <div class="footer-box">
+            <span class="f-label">本月異常與維修總結備註</span>
+            <span class="f-line">&nbsp;</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= 集中式編輯彈窗 ================= -->
+  <div id="editModal" class="modal-backdrop no-print" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="editModalTitle">✏️ 編輯清潔與設備項目</h2>
+        <button type="button" id="closeEditBtn" class="modal-close" aria-label="關閉視窗">✕</button>
+      </div>
+
+      <div class="modal-tabs" id="modalTabs"></div>
+
+      <div class="modal-body" id="modalBody"></div>
+
+      <div class="modal-footer">
+        <button type="button" id="resetDefaultBtn" class="btn-reset">↺ 還原紙本預設值</button>
+        <div class="modal-footer-right">
+          <button type="button" id="cancelEditBtn" class="btn-cancel">取消</button>
+          <button type="button" id="saveEditBtn" class="btn-save">💾 儲存變更</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 提示訊息 -->
+  <div id="toast" class="toast no-print">已儲存變更！</div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'venue_clean_maintenance_v1';
+
+      // 預設紙本項目（依手寫草稿與使用者確認之「鞋櫃」、「重訓」）
+      var DEFAULT_DATA = {
+        daily: [
+          '樓梯',
+          '桌椅',
+          '垃圾',
+          '彈繃',
+          '毛巾',
+          '雨傘架',
+          '洗手台',
+          '洗碗槽',
+          '樓梯扶手'
+        ],
+        weekly: [
+          '廁所',
+          '淋浴',
+          '鞋櫃'
+        ],
+        monthly: [
+          '吸地',
+          '腳踏墊',
+          '書櫃除塵',
+          '後陽台區'
+        ],
+        equipQuarter: [
+          '重訓',
+          '循環扇',
+          'Tanita',
+          '飲水機',
+          '微波爐',
+          '電磁爐',
+          '吸塵器'
+        ],
+        equipClean: [
+          '冷氣',
+          '電燈',
+          '洗衣機',
+          '烘衣機',
+          '電風扇',
+          '除濕機',
+          '電腦'
+        ],
+        blankRows: 5
+      };
+
+      var TABS = [
+        { key: 'daily', label: '日清潔', desc: '第 1 頁 A 區：每天（1～31 日）皆需執行打勾的清潔項目。' },
+        { key: 'weekly', label: '週清潔', desc: '第 1 頁 B 區：每週（第 1～5 週）執行一次的清潔項目。' },
+        { key: 'monthly', label: '月清潔', desc: '第 1 頁 C 區：每月執行一次的清潔項目。' },
+        { key: 'equipQuarter', label: '季保養-器材', desc: '第 2 頁：器材類（週期自動標示為「季保養」）。' },
+        { key: 'equipClean', label: '清潔-電器/設備', desc: '第 2 頁：電器／設備類（週期自動標示為「週／月清潔」）。' },
+        { key: 'blankRows', label: '備用空白列數', desc: '設定第 2 頁設備表底部要預留多少列空白列，方便印出後手寫新增或登記維修。' }
+      ];
+
+      var state = {
+        year: 115,
+        month: 12,
+        data: loadData(),
+        draft: null,
+        activeTab: 'daily'
+      };
+
+      function clone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function loadData() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return clone(DEFAULT_DATA);
+          var parsed = JSON.parse(raw);
+          return {
+            daily: Array.isArray(parsed.daily) ? parsed.daily : clone(DEFAULT_DATA.daily),
+            weekly: Array.isArray(parsed.weekly) ? parsed.weekly : clone(DEFAULT_DATA.weekly),
+            monthly: Array.isArray(parsed.monthly) ? parsed.monthly : clone(DEFAULT_DATA.monthly),
+            equipQuarter: Array.isArray(parsed.equipQuarter) ? parsed.equipQuarter : clone(DEFAULT_DATA.equipQuarter),
+            equipClean: Array.isArray(parsed.equipClean) ? parsed.equipClean : clone(DEFAULT_DATA.equipClean),
+            blankRows: typeof parsed.blankRows === 'number' && parsed.blankRows >= 0 ? parsed.blankRows : DEFAULT_DATA.blankRows
+          };
+        } catch (err) {
+          return clone(DEFAULT_DATA);
+        }
+      }
+
+      function saveData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+        } catch (err) {
+          // 忽略瀏覽器無痕模式限制
+        }
+      }
+
+      function getQuarter(month) {
+        return Math.ceil(month / 3);
+      }
+
+      function showToast(msg) {
+        var el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(function () {
+          el.classList.remove('show');
+        }, 2200);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // 初始化年份與月份下拉選單
+      function initSelectors() {
+        var yearSel = document.getElementById('yearSelect');
+        var monthSel = document.getElementById('monthSelect');
+        yearSel.innerHTML = '';
+        monthSel.innerHTML = '';
+
+        for (var y = 114; y <= 120; y++) {
+          var optY = document.createElement('option');
+          optY.value = y;
+          optY.textContent = '民國 ' + y + ' 年';
+          if (y === state.year) optY.selected = true;
+          yearSel.appendChild(optY);
+        }
+
+        for (var m = 1; m <= 12; m++) {
+          var optM = document.createElement('option');
+          optM.value = m;
+          optM.textContent = m + ' 月';
+          if (m === state.month) optM.selected = true;
+          monthSel.appendChild(optM);
+        }
+
+        yearSel.addEventListener('change', function () {
+          state.year = Number(yearSel.value);
+          renderPeriodTexts();
+        });
+
+        monthSel.addEventListener('change', function () {
+          state.month = Number(monthSel.value);
+          renderPeriodTexts();
+        });
+      }
+
+      function renderPeriodTexts() {
+        var q = getQuarter(state.month);
+        var ymStr = '民國 ' + state.year + ' 年 ' + state.month + ' 月';
+        document.getElementById('quarterBadge').textContent = '目前顯示：' + ymStr + '（Q' + q + '）';
+        document.getElementById('s1PeriodText').textContent = ymStr;
+        document.getElementById('s2PeriodText').textContent = ymStr + '（第 ' + q + ' 季）';
+      }
+
+      // 渲染第 1 頁：日、週、月清潔
+      function renderSheet1() {
+        // 表頭 1~31 日
+        var headRow = document.getElementById('dailyHeadRow');
+        var headHtml = '<th class="col-name">項目名稱</th>';
+        for (var d = 1; d <= 31; d++) {
+          headHtml += '<th class="col-day">' + d + '</th>';
+        }
+        headRow.innerHTML = headHtml;
+
+        // 日清潔內容
+        var dailyBody = document.getElementById('dailyBody');
+        var dHtml = '';
+        state.data.daily.forEach(function (name) {
+          dHtml += '<tr><td class="col-name">' + escapeHtml(name) + '</td>';
+          for (var i = 1; i <= 31; i++) {
+            dHtml += '<td></td>';
+          }
+          dHtml += '</tr>';
+        });
+        // 執行人員簽名列
+        dHtml += '<tr class="sign-row"><td class="col-name">執行人員<br />簽名</td>';
+        for (var j = 1; j <= 31; j++) {
+          dHtml += '<td></td>';
+        }
+        dHtml += '</tr>';
+        dailyBody.innerHTML = dHtml;
+
+        // 週清潔內容
+        var weeklyBody = document.getElementById('weeklyBody');
+        var wHtml = '';
+        state.data.weekly.forEach(function (name) {
+          wHtml += '<tr>' +
+            '<td class="left" style="font-weight:700;">' + escapeHtml(name) + '</td>' +
+            '<td></td><td></td><td></td><td></td><td></td>' +
+            '</tr>';
+        });
+        weeklyBody.innerHTML = wHtml;
+
+        // 月清潔內容
+        var monthlyBody = document.getElementById('monthlyBody');
+        var mHtml = '';
+        state.data.monthly.forEach(function (name) {
+          mHtml += '<tr>' +
+            '<td class="left" style="font-weight:700;">' + escapeHtml(name) + '</td>' +
+            '<td>/</td>' +
+            '<td class="checkbox-inline">□正常 □異常</td>' +
+            '<td></td>' +
+            '<td></td>' +
+            '</tr>';
+        });
+        monthlyBody.innerHTML = mHtml;
+      }
+
+      // 渲染第 2 頁：設備保養・清潔・維修
+      function renderSheet2() {
+        var tbody = document.getElementById('equipBody');
+        var html = '';
+        var idx = 1;
+
+        // 器材類（季保養）
+        state.data.equipQuarter.forEach(function (name) {
+          html += buildEquipRow(idx++, '器材類', name, '季保養');
+        });
+
+        // 電器／設備類（週／月清潔）
+        state.data.equipClean.forEach(function (name) {
+          html += buildEquipRow(idx++, '電器／設備', name, '週／月清潔');
+        });
+
+        // 預留空白列
+        for (var b = 0; b < state.data.blankRows; b++) {
+          html += '<tr>' +
+            '<td>' + (idx++) + '</td>' +
+            '<td></td>' +
+            '<td></td>' +
+            '<td class="checkbox-inline" style="font-size:9.5px;">□保養 □清潔 □維修</td>' +
+            '<td>/</td>' +
+            '<td class="checkbox-inline">□正常 □異常 □待修</td>' +
+            '<td></td>' +
+            '<td></td>' +
+            '</tr>';
+        }
+
+        tbody.innerHTML = html;
+      }
+
+      function buildEquipRow(no, cat, name, cycle) {
+        return '<tr>' +
+          '<td>' + no + '</td>' +
+          '<td>' + escapeHtml(cat) + '</td>' +
+          '<td class="left" style="font-weight:700;">' + escapeHtml(name) + '</td>' +
+          '<td>' + escapeHtml(cycle) + '</td>' +
+          '<td>/</td>' +
+          '<td class="checkbox-inline">□正常 □異常 □待修</td>' +
+          '<td></td>' +
+          '<td></td>' +
+          '</tr>';
+      }
+
+      function renderAll() {
+        renderPeriodTexts();
+        renderSheet1();
+        renderSheet2();
+      }
+
+      // ================= 編輯彈窗邏輯 =================
+      function openModal() {
+        state.draft = clone(state.data);
+        renderModalTabs();
+        renderModalBody();
+        document.getElementById('editModal').classList.add('open');
+      }
+
+      function closeModal() {
+        document.getElementById('editModal').classList.remove('open');
+      }
+
+      function renderModalTabs() {
+        var wrap = document.getElementById('modalTabs');
+        wrap.innerHTML = '';
+        TABS.forEach(function (t) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'm-tab' + (state.activeTab === t.key ? ' active' : '');
+          btn.textContent = t.label;
+          btn.addEventListener('click', function () {
+            state.activeTab = t.key;
+            renderModalTabs();
+            renderModalBody();
+          });
+          wrap.appendChild(btn);
+        });
+      }
+
+      function renderModalBody() {
+        var body = document.getElementById('modalBody');
+        var tabInfo = TABS.find(function (t) { return t.key === state.activeTab; });
+        body.innerHTML = '';
+
+        var desc = document.createElement('p');
+        desc.className = 'edit-desc';
+        desc.textContent = tabInfo.desc;
+        body.appendChild(desc);
+
+        if (state.activeTab === 'blankRows') {
+          var box = document.createElement('div');
+          box.className = 'blank-rows-box';
+          box.innerHTML =
+            '<label for="blankRowsInput">第 2 頁設備表底部預留空白列數（0～20 列）：</label>' +
+            '<input id="blankRowsInput" type="number" min="0" max="20" class="item-input" style="max-width:140px;" value="' + state.draft.blankRows + '" />';
+          body.appendChild(box);
+
+          var input = box.querySelector('#blankRowsInput');
+          input.addEventListener('input', function () {
+            var val = parseInt(input.value, 10);
+            if (isNaN(val)) val = 0;
+            if (val < 0) val = 0;
+            if (val > 20) val = 20;
+            state.draft.blankRows = val;
+          });
+          return;
+        }
+
+        var list = state.draft[state.activeTab];
+        list.forEach(function (val, index) {
+          var row = document.createElement('div');
+          row.className = 'item-row';
+
+          var num = document.createElement('span');
+          num.className = 'item-index';
+          num.textContent = (index + 1) + '.';
+
+          var inp = document.createElement('input');
+          inp.type = 'text';
+          inp.className = 'item-input';
+          inp.value = val;
+          inp.placeholder = '請輸入項目名稱...';
+          inp.addEventListener('input', function () {
+            state.draft[state.activeTab][index] = inp.value;
+          });
+
+          var delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn-del';
+          delBtn.textContent = '刪除';
+          delBtn.addEventListener('click', function () {
+            state.draft[state.activeTab].splice(index, 1);
+            renderModalBody();
+          });
+
+          row.appendChild(num);
+          row.appendChild(inp);
+          row.appendChild(delBtn);
+          body.appendChild(row);
+        });
+
+        var addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'btn-add-item';
+        addBtn.textContent = '＋ 新增一項';
+        addBtn.addEventListener('click', function () {
+          state.draft[state.activeTab].push('');
+          renderModalBody();
+          var inputs = body.querySelectorAll('.item-input');
+          if (inputs.length) inputs[inputs.length - 1].focus();
+        });
+        body.appendChild(addBtn);
+      }
+
+      function applySave() {
+        var keys = ['daily', 'weekly', 'monthly', 'equipQuarter', 'equipClean'];
+        keys.forEach(function (k) {
+          state.draft[k] = state.draft[k]
+            .map(function (s) { return s.trim(); })
+            .filter(function (s) { return s.length > 0; });
+        });
+        state.data = clone(state.draft);
+        saveData();
+        renderAll();
+        closeModal();
+        showToast('✅ 已儲存變更並更新預覽！');
+      }
+
+      function resetDefaults() {
+        state.draft = clone(DEFAULT_DATA);
+        renderModalBody();
+        showToast('已帶入紙本預設值，請按「儲存變更」生效');
+      }
+
+      // 綁定按鈕事件
+      document.getElementById('openEditBtn').addEventListener('click', openModal);
+      document.getElementById('closeEditBtn').addEventListener('click', closeModal);
+      document.getElementById('cancelEditBtn').addEventListener('click', closeModal);
+      document.getElementById('saveEditBtn').addEventListener('click', applySave);
+      document.getElementById('resetDefaultBtn').addEventListener('click', resetDefaults);
+      document.getElementById('printBtn').addEventListener('click', function () {
+        window.print();
+      });
+
+      // 點擊遮罩關閉視窗
+      document.getElementById('editModal').addEventListener('click', function (e) {
+        if (e.target.id === 'editModal') closeModal();
+      });
+
+      // 啟動
+      initSelectors();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
