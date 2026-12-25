@@ -495,7 +495,6 @@
     .st-pill.repaired { background: #dbeafe; color: #1d4ed8; }
     .st-pill.disabled { background: #64748b; color: #fff; }
 
-    /* 日期標記膠囊按鈕 */
     .date-pill {
       display: inline-flex;
       align-items: center;
@@ -509,14 +508,8 @@
       font-weight: 800;
       cursor: pointer;
       vertical-align: middle;
-      transition: transform 0.12s ease, background-color 0.15s ease;
     }
-    .date-pill:hover {
-      background: #ccfbf1;
-    }
-    .date-pill:active {
-      transform: scale(0.94);
-    }
+    .date-pill:hover { background: #ccfbf1; }
 
     .machine-actions {
       display: flex;
@@ -534,8 +527,6 @@
       font-weight: 800;
       cursor: pointer;
     }
-    .btn-all-ok:active { transform: scale(0.95); }
-
     .btn-expand {
       width: 34px;
       height: 34px;
@@ -565,8 +556,6 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
       font-size: 11px;
       color: var(--text-muted);
       padding: 0 2px;
@@ -596,18 +585,18 @@
       background: var(--gray-lock-bg);
       border-color: #94a3b8;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .sub-item-top {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
     }
     .sub-item-title {
       font-size: 14px;
@@ -633,12 +622,6 @@
     .period-mini.q { background: #e0e7ff; color: #3730a3; }
     .period-mini.s { background: #fef3c7; color: #92400e; }
 
-    .lock-actions-wrap {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
     .lock-badge {
       background: #475569;
       color: #fff;
@@ -648,35 +631,44 @@
       border-radius: 8px;
       flex-shrink: 0;
     }
-    .btn-unlock-gray {
+    .btn-unlock {
       background: #fff;
-      color: #b45309;
-      border: 1px solid #f59e0b;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
       border-radius: 8px;
       padding: 4px 8px;
       font-size: 11px;
       font-weight: 800;
       cursor: pointer;
     }
-    .btn-unlock-gray:active { transform: scale(0.95); }
+    .btn-lock-quick {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
 
     .toggle-btns {
       display: flex;
       align-items: center;
       gap: 5px;
       flex-shrink: 0;
+      flex-wrap: wrap;
     }
     .btn-state {
       border: 1px solid #cbd5e1;
       background: #f1f5f9;
       color: #475569;
       border-radius: 10px;
-      padding: 7px 10px;
+      padding: 6px 10px;
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
     }
-    .btn-state:active { transform: scale(0.95); }
     .btn-state.active-ok {
       background: var(--green-dark);
       color: #fff;
@@ -687,36 +679,24 @@
       color: #fff;
       border-color: var(--red-dark);
     }
-    .btn-set-gray {
-      border: 1px solid #cbd5e1;
-      background: #e2e8f0;
-      color: #334155;
-      border-radius: 10px;
-      padding: 7px 9px;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .btn-set-gray:hover { background: #cbd5e1; }
-    .btn-set-gray:active { transform: scale(0.95); }
 
-    /* 快速灰底標籤選項按鈕 */
-    .preset-gray-chips {
+    .preset-tags {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
+      margin-top: 6px;
     }
-    .preset-gray-chip {
+    .preset-tag-btn {
       background: #e2e8f0;
       color: #1e293b;
-      border: 1px solid #94a3b8;
+      border: 1px solid #cbd5e1;
       border-radius: 8px;
       padding: 5px 10px;
       font-size: 12px;
-      font-weight: 800;
+      font-weight: 700;
       cursor: pointer;
     }
-    .preset-gray-chip:hover { background: #cbd5e1; }
+    .preset-tag-btn:hover { background: #cbd5e1; }
 
     /* 異常與後續維修填寫區 */
     .issue-editor {
@@ -745,9 +725,7 @@
       outline: none;
     }
     .text-input.red-border { border-color: #fca5a5; }
-    .text-input.red-border:focus { border-color: #dc2626; }
     .text-input.blue-border { border-color: #93c5fd; }
-    .text-input.blue-border:focus { border-color: #2563eb; }
 
     .editor-footer {
       display: flex;
@@ -763,9 +741,7 @@
       font-weight: 800;
       cursor: pointer;
     }
-    .btn-resolve:active { transform: scale(0.96); }
 
-    /* 當月已維修完畢藍色歷程條 */
     .repaired-banner {
       margin-top: 8px;
       background: var(--blue-bg);
@@ -825,12 +801,7 @@
       cursor: pointer;
       user-select: none;
     }
-    .batch-group-header:active {
-      background: #e2e8f0;
-    }
-    .batch-group-header.collapsed {
-      border-bottom: none;
-    }
+    .batch-group-header.collapsed { border-bottom: none; }
     .batch-group-title {
       margin: 0;
       font-size: 14px;
@@ -859,9 +830,6 @@
       font-weight: 800;
       cursor: pointer;
     }
-    .btn-batch-toggle-all:active {
-      transform: scale(0.95);
-    }
     .btn-batch-group-ok {
       background: var(--green-dark);
       color: #fff;
@@ -872,19 +840,14 @@
       font-weight: 800;
       cursor: pointer;
       flex-shrink: 0;
-      transition: all 0.15s ease;
     }
-    .btn-batch-group-ok:active { transform: scale(0.95); }
     .btn-batch-group-ok.undo {
       background: #fff;
       color: var(--red-dark);
       border: 1.5px solid #fca5a5;
     }
-    .btn-batch-group-ok.undo:hover {
-      background: var(--red-bg);
-    }
 
-    /* ================= 彈出視窗與集中式編輯名稱面板 ================= */
+    /* ================= 彈出視窗 ================= */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -907,13 +870,8 @@
       overflow: hidden;
       box-shadow: 0 20px 35px rgba(0, 0, 0, 0.25);
     }
-    .modal-box.wide {
-      max-width: 760px;
-      height: 90vh;
-    }
-    .modal-box.compact {
-      max-width: 400px;
-    }
+    .modal-box.wide { max-width: 760px; height: 90vh; }
+    .modal-box.compact { max-width: 380px; }
     .modal-head {
       background: #0f172a;
       color: #fff;
@@ -1003,7 +961,6 @@
       background: #fff;
       outline: none;
     }
-    .edit-input:focus { border-color: #4f46e5; }
     .btn-mini-add {
       background: #e0e7ff;
       color: #3730a3;
@@ -1049,9 +1006,7 @@
       background: #e2e8f0;
       min-height: 100vh;
     }
-    #printView.active {
-      display: block;
-    }
+    #printView.active { display: block; }
     .print-toolbar {
       position: sticky;
       top: 0;
@@ -1127,40 +1082,17 @@
       font-size: 11px;
       line-height: 1.4;
     }
-    .p-chk {
-      font-weight: 700;
-      line-height: 1.15;
-    }
-    .p-date {
-      display: block;
-      font-size: 8.5px;
-      font-weight: 600;
-      color: #0f766e;
-    }
+    .p-chk { font-weight: 700; line-height: 1.15; }
+    .p-date { display: block; font-size: 8.5px; font-weight: 600; color: #0f766e; }
     .p-red { color: #dc2626; font-weight: 700; }
     .p-blue { color: #1d4ed8; font-weight: 700; }
 
     @media print {
-      @page {
-        size: A4 landscape;
-        margin: 8mm;
-      }
-      body {
-        background: #fff !important;
-        color: #000 !important;
-      }
-      #app-root, #modal-backdrop, #toast, .no-print {
-        display: none !important;
-      }
-      #printView {
-        display: block !important;
-        background: #fff !important;
-      }
-      .print-sheets-wrap {
-        max-width: none !important;
-        padding: 0 !important;
-        gap: 0 !important;
-      }
+      @page { size: A4 landscape; margin: 8mm; }
+      body { background: #fff !important; color: #000 !important; }
+      #app-root, #modal-backdrop, #toast, .no-print { display: none !important; }
+      #printView { display: block !important; background: #fff !important; }
+      .print-sheets-wrap { max-width: none !important; padding: 0 !important; gap: 0 !important; }
       .binder-sheet {
         page-break-after: always;
         break-after: page;
@@ -1170,58 +1102,17 @@
         box-shadow: none !important;
         overflow: visible !important;
       }
-      .binder-sheet:last-child {
-        page-break-after: auto;
-        break-after: auto;
-      }
-      .sheet-top-title {
-        font-size: 12pt !important;
-        margin-bottom: 4px !important;
-        padding-bottom: 3px !important;
-      }
-      table.binder-table {
-        min-width: 0 !important;
-        font-size: 7.5pt !important;
-      }
-      table.binder-table th,
-      table.binder-table td {
-        padding: 2px 2px !important;
-      }
-      table.binder-table th {
-        background-color: #e2e8f0 !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-      td.item-name-cell {
-        padding-left: 5px !important;
-      }
-      td.gray-cell {
-        background-color: #94a3b8 !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-        font-size: 7pt !important;
-      }
-      .p-date {
-        font-size: 6pt !important;
-        color: #0f766e !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-      td.notes-cell {
-        padding: 4px 6px !important;
-        font-size: 7.5pt !important;
-        line-height: 1.35 !important;
-      }
-      .p-red {
-        color: #dc2626 !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-      .p-blue {
-        color: #1d4ed8 !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
+      .binder-sheet:last-child { page-break-after: auto; break-after: auto; }
+      .sheet-top-title { font-size: 12pt !important; margin-bottom: 4px !important; padding-bottom: 3px !important; }
+      table.binder-table { min-width: 0 !important; font-size: 7.5pt !important; }
+      table.binder-table th, table.binder-table td { padding: 2px 2px !important; }
+      table.binder-table th { background-color: #e2e8f0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      td.item-name-cell { padding-left: 5px !important; }
+      td.gray-cell { background-color: #94a3b8 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-size: 7pt !important; }
+      .p-date { font-size: 6pt !important; color: #0f766e !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      td.notes-cell { padding: 4px 6px !important; font-size: 7.5pt !important; line-height: 1.35 !important; }
+      .p-red { color: #dc2626 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .p-blue { color: #1d4ed8 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
   </style>
 </head>
@@ -1335,7 +1226,7 @@
     <main id="main-list" class="main-container"></main>
   </div>
 
-  <!-- 彈出視窗（集中式編輯名稱 / 設定備份 / 單項灰底新增與解除 / 修改日期） -->
+  <!-- 彈出視窗 -->
   <div id="modal-backdrop" class="modal-backdrop">
     <div id="modal-box" class="modal-box"></div>
   </div>
@@ -1355,7 +1246,7 @@
 
   <script>
     // =========================================================================
-    // 1. 雲端設定與儲存鍵值（完全保留原本 Key 與網址，無縫銜接舊存檔）
+    // 1. 雲端設定與儲存鍵值
     // =========================================================================
     const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwFYGg6MuUEInPmSE3I7u6BcWPDgwo_n8n1GLzPlsYiBFxkJhdQj0CwmlAoxIhWIPoE/exec";
     const STORAGE_KEY = "HTC_TPE1_GYM_STATE_V5";
@@ -1363,7 +1254,7 @@
     const URL_STORAGE_KEY = "HTC_TPE1_GYM_SCRIPT_URL";
 
     // =========================================================================
-    // 2. 完整紙本檢核表資料庫 (218 台總數，扣除 2 台停用 = 216 台運作機台)
+    // 2. 完整 13 張紙本檢核表資料庫 (218 台總數，扣除 2 台停用 = 216 台運作機台)
     // =========================================================================
     function buildDefaultSchema() {
       const m1_items = [
@@ -1619,13 +1510,11 @@
         locks[uid][itemCode] = reason;
       };
 
-      // 1. 跑步機
       ["C-01", "C-03", "C-05", "C-06", "C-07"].forEach(c => setLock("m1_" + c, "i4", "故障"));
       for (let i = 1; i <= 10; i++) {
         setLock("m1_C-" + String(i).padStart(2, "0"), "i5", "無提供電視訊號設備");
       }
 
-      // 2. 交叉訓練
       ["H-03", "H-05", "H-08"].forEach(c => setLock("m2_" + c, "i4", "故障"));
       for (let i = 1; i <= 8; i++) {
         setLock("m2_H-" + String(i).padStart(2, "0"), "i5", "無提供電視訊號設備");
@@ -1634,35 +1523,29 @@
         setLock("m2_H-12", "i" + k, "停用");
       }
 
-      // 3. 踏步機 / 健身車
       ["D-01", "D-02", "E-01", "E-02", "E-03", "G-01", "G-02", "G-03"].forEach(c => {
         setLock("m3_" + c, "i5", "無提供電視訊號設備");
       });
       ["D-01", "D-02"].forEach(c => setLock("m3_" + c, "i12", "免檢"));
       ["G-01", "G-02", "G-03"].forEach(c => setLock("m3_" + c, "i1", "坐墊破損，無料可換"));
 
-      // 5 & 6. 重量訓練機 (1-21)
       ["i5", "i10"].forEach(ic => setLock("m5_12", ic, "免檢"));
       ["i5", "i8"].forEach(ic => setLock("m5_18", ic, "免檢"));
       ["i5", "i10"].forEach(ic => setLock("m5_19", ic, "免檢"));
       ["i5", "i8", "i10"].forEach(ic => setLock("m5_20", ic, "免檢"));
       ["i4", "i5", "i8", "i9"].forEach(ic => setLock("m5_21", ic, "免檢"));
 
-      // 7. 訓練椅 / 羅馬椅
       setLock("m6_L-02", "i5", "*免檢");
       ["i4", "i7"].forEach(ic => setLock("m6_N01", ic, "免檢"));
 
-      // 11. 架類/槓鈴
       ["M01", "M02", "M03", "M04", "M05", "W01", "W02", "W03", "W04"].forEach(c => {
         setLock("m10_" + c, "i6", "免檢");
         setLock("m10_" + c, "i7", "免檢");
       });
 
-      // 季保養交叉訓練 H12 停用
       setLock("q2_H12", "i1", "停用");
       setLock("q2_H12", "i2", "停用");
 
-      // 半年保養重量訓練機 12, 18, 20, 21 第2項免檢
       ["12", "18", "20", "21"].forEach(num => setLock("s1_" + num, "i2", "免檢"));
 
       return locks;
@@ -1677,7 +1560,7 @@
     ];
 
     // =========================================================================
-    // 3. 應用程式狀態與輕量雲端同步管理（防超過 50,000 字元 & 防空白覆蓋）
+    // 3. 應用程式狀態與儲存管理
     // =========================================================================
     let appState = {
       year: "115",
@@ -1691,10 +1574,10 @@
       expanded: {},
       batchCollapsed: {},
       schema: buildDefaultSchema(),
-      schemaModified: false,
       baseLocks: buildDefaultLocks(),
       records: {},
-      dates: {}
+      dates: {},
+      schemaDirty: false
     };
 
     let syncTimer = null;
@@ -1741,19 +1624,10 @@
       label.textContent = text;
     }
 
-    function hasAnyRecordData(recordsObj) {
-      if (!recordsObj || typeof recordsObj !== "object") return false;
-      return Object.keys(recordsObj).some(pk => {
-        const uids = recordsObj[pk];
-        return uids && typeof uids === "object" && Object.keys(uids).length > 0;
-      });
-    }
-
     function saveLocal() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          schema: appState.schemaModified ? appState.schema : null,
-          schemaModified: appState.schemaModified,
+          schema: appState.schema,
           baseLocks: appState.baseLocks,
           records: appState.records,
           dates: appState.dates
@@ -1770,7 +1644,6 @@
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed.schema) && parsed.schema.length > 0) {
           appState.schema = parsed.schema;
-          appState.schemaModified = true;
         }
         if (parsed.baseLocks && typeof parsed.baseLocks === "object") {
           appState.baseLocks = parsed.baseLocks;
@@ -1808,16 +1681,17 @@
       };
     }
 
-    function scheduleCloudSave() {
+    function scheduleCloudSave(includeSchema = false) {
+      if (includeSchema) appState.schemaDirty = true;
       saveLocal();
       clearTimeout(syncTimer);
       setSyncStatus("syncing", "🔄 同步中...");
       syncTimer = setTimeout(() => {
-        pushToCloud();
+        pushToCloud(appState.schemaDirty);
       }, 650);
     }
 
-    async function pushToCloud() {
+    async function pushToCloud(forceIncludeSchema = false) {
       const url = getScriptUrl();
       if (!url) {
         setSyncStatus("offline", "⚠️ 未設網址");
@@ -1825,19 +1699,18 @@
       }
       setSyncStatus("syncing", "🔄 同步中...");
       try {
-        // 輕量化傳輸：除非有自訂編輯過器材名稱，否則不重複傳送幾萬字的固定 schema，避免超過單格字元上限
-        const compactData = {
+        // 輕量上傳：平常打勾只傳 records, dates, baseLocks（避開 50,000 字元上限）
+        const dataPayload = {
           baseLocks: appState.baseLocks,
           records: appState.records,
           dates: appState.dates
         };
-        if (appState.schemaModified) {
-          compactData.schema = appState.schema;
+        if (forceIncludeSchema || appState.schemaDirty) {
+          dataPayload.schema = appState.schema;
         }
-
         const payload = {
           action: "save",
-          data: compactData,
+          data: dataPayload,
           summary: buildSummaryPayload()
         };
         const res = await fetch(url, {
@@ -1846,6 +1719,7 @@
           body: JSON.stringify(payload)
         });
         if (!res.ok) throw new Error("HTTP " + res.status);
+        appState.schemaDirty = false;
         const now = new Date();
         const hhmm = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
         setSyncStatus("ok", `☁️ 雲端已同步 ${hhmm}`);
@@ -1869,16 +1743,15 @@
         if (remote && typeof remote === "object") {
           if (Array.isArray(remote.schema) && remote.schema.length > 0) {
             appState.schema = remote.schema;
-            appState.schemaModified = true;
           }
-          if (remote.baseLocks && typeof remote.baseLocks === "object") {
-            appState.baseLocks = { ...appState.baseLocks, ...remote.baseLocks };
+          if (remote.baseLocks && typeof remote.baseLocks === "object" && Object.keys(remote.baseLocks).length > 0) {
+            appState.baseLocks = remote.baseLocks;
           }
-          if (remote.records && typeof remote.records === "object" && hasAnyRecordData(remote.records)) {
-            appState.records = { ...remote.records, ...appState.records };
+          if (remote.records && typeof remote.records === "object" && Object.keys(remote.records).length > 0) {
+            appState.records = remote.records;
           }
-          if (remote.dates && typeof remote.dates === "object") {
-            appState.dates = { ...remote.dates, ...appState.dates };
+          if (remote.dates && typeof remote.dates === "object" && Object.keys(remote.dates).length > 0) {
+            appState.dates = remote.dates;
           }
           saveLocal();
           renderAll();
@@ -2015,7 +1888,7 @@
         setItemDate(pKey, uid, itemCode, "");
       }
 
-      scheduleCloudSave();
+      scheduleCloudSave(false);
       renderAll();
     }
 
@@ -2023,14 +1896,14 @@
       const pKey = getPeriodKey();
       const rec = ensureRec(pKey, uid, itemCode);
       rec.issueText = val;
-      scheduleCloudSave();
+      scheduleCloudSave(false);
     }
 
     function onRepairInput(uid, itemCode, val) {
       const pKey = getPeriodKey();
       const rec = ensureRec(pKey, uid, itemCode);
       rec.repairText = val;
-      scheduleCloudSave();
+      scheduleCloudSave(false);
     }
 
     function resolveRepair(uid, itemCode) {
@@ -2052,7 +1925,7 @@
       rec.repairText = "";
       setItemDate(pKey, uid, itemCode, dateTag);
 
-      scheduleCloudSave();
+      scheduleCloudSave(false);
       renderAll();
       showToast(`✅ 已標記維修完畢 (${dateTag})，狀態恢復正常並保留本月歷程`);
     }
@@ -2067,7 +1940,7 @@
       }
       rec.status = "bad";
       setItemDate(pKey, uid, itemCode, "");
-      scheduleCloudSave();
+      scheduleCloudSave(false);
       renderAll();
     }
 
@@ -2089,12 +1962,11 @@
         }
       });
 
-      scheduleCloudSave();
+      scheduleCloudSave(false);
       renderAll();
       showToast(`✅ 已標記全正常並記錄日期 (${todayStr})`);
     }
 
-    // 批次模式：雙向切換「本類全勾正常 / 收回本類全勾」
     function toggleBatchSheetOk(sheetId) {
       const rows = getBatchFilteredRows().filter(r => r.sheet.id === sheetId);
       if (rows.length === 0) return;
@@ -2115,7 +1987,7 @@
           rec.status = null;
           setItemDate(pKey, r.machine.uid, r.item.code, "");
         });
-        scheduleCloudSave();
+        scheduleCloudSave(false);
         renderAll();
         showToast(`↩️ 已收回本類 ${nonBadRows.length} 項正常勾選`);
       } else {
@@ -2128,7 +2000,7 @@
             setItemDate(pKey, r.machine.uid, r.item.code, todayStr);
           }
         });
-        scheduleCloudSave();
+        scheduleCloudSave(false);
         renderAll();
         showToast(`✅ 已批次完成 ${newlyChecked} 項檢查 (${todayStr})`);
       }
@@ -2166,110 +2038,64 @@
       });
 
       if (count > 0) {
-        scheduleCloudSave();
+        scheduleCloudSave(false);
         renderAll();
         showToast(`🔄 已從 ${prevY}年${prevM}月 帶入 ${count} 筆未結案紅字異常`);
       } else {
-        showToast(`✨ ${prevY}年${prevM}月 無未結案紅字異常（已完修紀錄已自動結案不帶入）`);
+        showToast(`✨ ${prevY}年${prevM}月 無未結案紅字異常`);
       }
     }
 
     // =========================================================================
-    // 7. 單項灰底新增 / 解除彈窗 & 修改日期彈窗
+    // 7. 快速「🔒 灰底」新增 / 「🔓 解除」刪除 與 日期編輯彈窗
     // =========================================================================
-    function openSingleItemGrayModal(uid, itemCode, machineLabel, itemLabel) {
+    function openQuickLockModal(uid, itemCode, itemLabel) {
       const box = document.getElementById("modal-box");
       box.className = "modal-box compact";
       box.innerHTML = `
         <div class="modal-head">
-          <h3>🔒 設為灰色免檢項目</h3>
+          <h3>🔒 設為灰底免檢項目</h3>
           <button type="button" class="modal-close" onclick="closeModal()">✕</button>
         </div>
         <div class="modal-body">
-          <div style="background:#f1f5f9; padding:8px 10px; border-radius:10px; font-size:12px;">
-            <div style="font-weight:800; color:#0f172a;">${esc(machineLabel)}</div>
-            <div style="color:#475569; margin-top:2px;">${esc(itemLabel)}</div>
-          </div>
+          <div style="font-size:12px; color:#475569; font-weight:700;">項目：${esc(itemLabel)}</div>
           <div>
-            <label class="field-label">快速點選灰底標籤：</label>
-            <div class="preset-gray-chips">
-              <button type="button" class="preset-gray-chip" onclick="document.getElementById('inp-single-gray-reason').value='故障'">故障</button>
-              <button type="button" class="preset-gray-chip" onclick="document.getElementById('inp-single-gray-reason').value='免檢'">免檢</button>
-              <button type="button" class="preset-gray-chip" onclick="document.getElementById('inp-single-gray-reason').value='無此配備'">無此配備</button>
-              <button type="button" class="preset-gray-chip" onclick="document.getElementById('inp-single-gray-reason').value='待料停用'">待料停用</button>
-              <button type="button" class="preset-gray-chip" onclick="document.getElementById('inp-single-gray-reason').value='無提供電視訊號設備'">無提供電視訊號設備</button>
+            <label class="field-label">點選常用標籤，或自行輸入原因：</label>
+            <input id="inp-quick-lock-reason" class="text-input" type="text" placeholder="例如：故障、無此配備、免檢..." value="免檢" />
+            <div class="preset-tags">
+              <button type="button" class="preset-tag-btn" onclick="document.getElementById('inp-quick-lock-reason').value='故障'">故障</button>
+              <button type="button" class="preset-tag-btn" onclick="document.getElementById('inp-quick-lock-reason').value='無此配備'">無此配備</button>
+              <button type="button" class="preset-tag-btn" onclick="document.getElementById('inp-quick-lock-reason').value='免檢'">免檢</button>
+              <button type="button" class="preset-tag-btn" onclick="document.getElementById('inp-quick-lock-reason').value='待料'">待料</button>
+              <button type="button" class="preset-tag-btn" onclick="document.getElementById('inp-quick-lock-reason').value='停用'">停用</button>
             </div>
           </div>
-          <div>
-            <label class="field-label">或自訂灰底顯示文字：</label>
-            <input id="inp-single-gray-reason" class="text-input" type="text" placeholder="例如：故障、免檢、無此功能..." />
-          </div>
-          <div style="font-size:11px; color:#64748b;">
-            套用後此項目將不計入該器材應檢項數，且印出成冊時會自動顯示為灰底格。日後隨時可點右側「🔓 解除」刪除。
-          </div>
         </div>
         <div class="modal-foot">
           <button type="button" class="btn-dark" onclick="closeModal()">取消</button>
-          <button type="button" class="btn-print" onclick="confirmSingleItemGray('${esc(uid)}', '${esc(itemCode)}')">確認設為灰底</button>
+          <button type="button" class="btn-print" onclick="applyQuickLock('${esc(uid)}', '${esc(itemCode)}')">套用灰底</button>
         </div>
       `;
       document.getElementById("modal-backdrop").classList.add("open");
-      setTimeout(() => {
-        const inp = document.getElementById("inp-single-gray-reason");
-        if (inp) inp.focus();
-      }, 60);
     }
 
-    function confirmSingleItemGray(uid, itemCode) {
-      const val = (document.getElementById("inp-single-gray-reason").value || "").trim() || "免檢";
+    function applyQuickLock(uid, itemCode) {
+      const reason = (document.getElementById("inp-quick-lock-reason").value || "").trim() || "免檢";
       if (!appState.baseLocks[uid]) appState.baseLocks[uid] = {};
-      appState.baseLocks[uid][itemCode] = val;
-
-      // 清除該格當月原有的正常/異常狀態
-      const pKey = getPeriodKey();
-      if (appState.records?.[pKey]?.[uid]?.[itemCode]) {
-        delete appState.records[pKey][uid][itemCode];
-      }
-      setItemDate(pKey, uid, itemCode, "");
-
+      appState.baseLocks[uid][itemCode] = reason;
       closeModal();
-      scheduleCloudSave();
+      scheduleCloudSave(false);
       renderAll();
-      showToast(`🔒 已設為灰底免檢（${val}）`);
+      showToast(`🔒 已設為灰底免檢：「${reason}」`);
     }
 
-    function openUnlockSingleGrayModal(uid, itemCode, machineLabel, itemLabel, reason) {
-      const box = document.getElementById("modal-box");
-      box.className = "modal-box compact";
-      box.innerHTML = `
-        <div class="modal-head">
-          <h3>🔓 解除灰色免檢項目</h3>
-          <button type="button" class="modal-close" onclick="closeModal()">✕</button>
-        </div>
-        <div class="modal-body">
-          <div style="font-size:13px; color:#334155; font-weight:600; line-height:1.5;">
-            確定要刪除 <strong>${esc(machineLabel)}</strong> 的「<strong>${esc(itemLabel)}</strong>」灰底鎖定（目前標籤：${esc(reason)}），並恢復為正常可檢核項目嗎？
-          </div>
-        </div>
-        <div class="modal-foot">
-          <button type="button" class="btn-dark" onclick="closeModal()">取消</button>
-          <button type="button" class="btn-amber" onclick="confirmUnlockSingleGray('${esc(uid)}', '${esc(itemCode)}')">確認解除灰底</button>
-        </div>
-      `;
-      document.getElementById("modal-backdrop").classList.add("open");
-    }
-
-    function confirmUnlockSingleGray(uid, itemCode) {
-      if (appState.baseLocks[uid]) {
+    function removeSingleLock(uid, itemCode) {
+      if (appState.baseLocks[uid] && appState.baseLocks[uid][itemCode]) {
         delete appState.baseLocks[uid][itemCode];
-        if (Object.keys(appState.baseLocks[uid]).length === 0) {
-          delete appState.baseLocks[uid];
-        }
+        scheduleCloudSave(false);
+        renderAll();
+        showToast("🔓 已解除灰底，恢復正常檢查");
       }
-      closeModal();
-      scheduleCloudSave();
-      renderAll();
-      showToast("🔓 已解除灰底，恢復為正常可檢核項目");
     }
 
     function openDateEditor(uid, itemCode, itemLabel) {
@@ -2339,7 +2165,7 @@
       setItemDate(pKey, uid, itemCode, formatted);
 
       closeModal();
-      scheduleCloudSave();
+      scheduleCloudSave(false);
       renderAll();
       showToast(`📅 已更新完成日期為 ${formatted}`);
     }
@@ -2417,7 +2243,6 @@
       const pKey = getPeriodKey();
       const locks = appState.baseLocks[machine.uid] || {};
       const lockReason = locks[item.code];
-      const mLabel = `[${machine.code}] ${machine.name}`;
 
       if (lockReason) {
         return `
@@ -2425,14 +2250,9 @@
             <div class="sub-item-title" style="color:#334155;">
               ${showMachineHeader ? `<strong>[${esc(machine.code)}]</strong> ` : ""}${esc(item.text)}
             </div>
-            <div class="lock-actions-wrap">
+            <div style="display:flex; align-items:center; gap:6px;">
               <span class="lock-badge">🔒 ${esc(lockReason)}</span>
-              ${!showMachineHeader ? `
-                <button type="button" class="btn-unlock-gray" title="刪除此灰底鎖定並恢復檢查"
-                  onclick="openUnlockSingleGrayModal('${esc(machine.uid)}', '${esc(item.code)}', '${esc(mLabel)}', '${esc(item.text)}', '${esc(lockReason)}')">
-                  🔓 解除
-                </button>
-              ` : ""}
+              <button type="button" class="btn-unlock" onclick="removeSingleLock('${esc(machine.uid)}', '${esc(item.code)}')">🔓 解除</button>
             </div>
           </div>
         `;
@@ -2509,12 +2329,7 @@
             <div class="toggle-btns">
               <button type="button" class="btn-state ${st === "ok" ? "active-ok" : ""}" onclick="toggleItemState('${esc(machine.uid)}', '${esc(item.code)}', 'ok')">✓ 正常</button>
               <button type="button" class="btn-state ${st === "bad" ? "active-bad" : ""}" onclick="toggleItemState('${esc(machine.uid)}', '${esc(item.code)}', 'bad')">✗ 異常</button>
-              ${!showMachineHeader ? `
-                <button type="button" class="btn-set-gray" title="將此項設為灰底免檢"
-                  onclick="openSingleItemGrayModal('${esc(machine.uid)}', '${esc(item.code)}', '${esc(mLabel)}', '${esc(item.text)}')">
-                  🔒 灰底
-                </button>
-              ` : ""}
+              ${showMachineHeader ? "" : `<button type="button" class="btn-lock-quick" title="設為灰底免檢" onclick="openQuickLockModal('${esc(machine.uid)}', '${esc(item.code)}', '${esc(machine.code + " " + item.text)}')">🔒 灰底</button>`}
             </div>
           </div>
           ${repairedHtml}
@@ -2700,8 +2515,8 @@
               ${isOpen ? `
                 <div class="items-container">
                   <div class="items-toolbar">
-                    <span>點項目切換：✓ 正常 / ✗ 異常 / 🔒 灰底免檢</span>
-                    <button type="button" class="link-lock-edit" onclick="openLockModal('${esc(sh.id)}', '${esc(mc.uid)}')">🔓 整台灰底總覽設定</button>
+                    <span>點項目切換：✓ 正常 / ✗ 異常 / 🔒 灰底</span>
+                    <button type="button" class="link-lock-edit" onclick="openLockModal('${esc(sh.id)}', '${esc(mc.uid)}')">🔓 整台灰底管理</button>
                   </div>
                   ${items.map(it => renderSubItemHtml(sh, mc, it, false)).join("")}
                 </div>
@@ -2836,14 +2651,8 @@
       `;
     }
 
-    function switchEditPeriod(p) {
-      editState.period = p;
-      renderMasterEditor();
-    }
-    function switchEditSheet(id) {
-      editState.sheetId = id;
-      renderMasterEditor();
-    }
+    function switchEditPeriod(p) { editState.period = p; renderMasterEditor(); }
+    function switchEditSheet(id) { editState.sheetId = id; renderMasterEditor(); }
     function updateSheetField(field, val) {
       const sh = editState.draftSchema.find(s => s.id === editState.sheetId);
       if (sh) sh[field] = val;
@@ -2855,16 +2664,12 @@
     function addDraftMachine() {
       const sh = editState.draftSchema.find(s => s.id === editState.sheetId);
       if (!sh) return;
-      const newUid = `${sh.id}_custom_${Date.now()}`;
-      sh.machines.push({ uid: newUid, code: "NEW-01", name: sh.title });
+      sh.machines.push({ uid: `${sh.id}_custom_${Date.now()}`, code: "NEW-01", name: sh.title });
       renderMasterEditor();
     }
     function delDraftMachine(idx) {
       const sh = editState.draftSchema.find(s => s.id === editState.sheetId);
-      if (!sh || sh.machines.length <= 1) {
-        showToast("⚠️ 每個分類至少需保留 1 台器材");
-        return;
-      }
+      if (!sh || sh.machines.length <= 1) { showToast("⚠️ 每個分類至少需保留 1 台器材"); return; }
       sh.machines.splice(idx, 1);
       renderMasterEditor();
     }
@@ -2875,37 +2680,31 @@
     function addDraftItem() {
       const sh = editState.draftSchema.find(s => s.id === editState.sheetId);
       if (!sh) return;
-      const nextNum = sh.items.length + 1;
-      sh.items.push({ code: `ic_${Date.now()}`, text: `${nextNum}.新檢查項目` });
+      sh.items.push({ code: `ic_${Date.now()}`, text: `${sh.items.length + 1}.新檢查項目` });
       renderMasterEditor();
     }
     function delDraftItem(idx) {
       const sh = editState.draftSchema.find(s => s.id === editState.sheetId);
-      if (!sh || sh.items.length <= 1) {
-        showToast("⚠️ 每個分類至少需保留 1 個檢查細項");
-        return;
-      }
+      if (!sh || sh.items.length <= 1) { showToast("⚠️ 每個分類至少需保留 1 個檢查細項"); return; }
       sh.items.splice(idx, 1);
       renderMasterEditor();
     }
     function resetMasterSchema() {
       editState.draftSchema = buildDefaultSchema();
-      appState.schemaModified = false;
       renderMasterEditor();
       showToast("ℹ️ 已載入原始紙本預設名稱，請按「儲存」套用");
     }
     function saveMasterSchema() {
       appState.schema = editState.draftSchema;
-      appState.schemaModified = true;
       appState.sheetFilter = "all";
       closeModal();
-      scheduleCloudSave();
+      scheduleCloudSave(true);
       renderAll();
       showToast("✅ 已更新器材與項目名稱並同步雲端");
     }
 
     // =========================================================================
-    // 10. 設定 / 備份 & 底稿鎖定彈窗
+    // 10. 設定 / 備份 & 整台灰底鎖定管理彈窗
     // =========================================================================
     function openSettingsModal() {
       const box = document.getElementById("modal-box");
@@ -2957,7 +2756,7 @@
       const val = document.getElementById("inp-script-url").value.trim();
       localStorage.setItem(URL_STORAGE_KEY, val);
       closeModal();
-      pushToCloud();
+      pushToCloud(true);
       showToast("⬆️ 正在將本機資料強制上傳至雲端...");
     }
 
@@ -2970,7 +2769,6 @@
     function exportJsonBackup() {
       const blob = new Blob([JSON.stringify({
         schema: appState.schema,
-        schemaModified: appState.schemaModified,
         baseLocks: appState.baseLocks,
         records: appState.records,
         dates: appState.dates
@@ -2988,15 +2786,12 @@
       reader.onload = e => {
         try {
           const data = JSON.parse(e.target.result);
-          if (data.schema) {
-            appState.schema = data.schema;
-            appState.schemaModified = true;
-          }
+          if (data.schema) appState.schema = data.schema;
           if (data.baseLocks) appState.baseLocks = data.baseLocks;
           if (data.records) appState.records = data.records;
           if (data.dates) appState.dates = data.dates;
           closeModal();
-          scheduleCloudSave();
+          scheduleCloudSave(true);
           renderAll();
           showToast("✅ 備份還原成功並已同步雲端");
         } catch (err) {
@@ -3017,11 +2812,11 @@
 
       box.innerHTML = `
         <div class="modal-head">
-          <h3>🔓 整台灰底總覽設定 — [${esc(mc.code)}] ${esc(mc.name)}</h3>
+          <h3>🔓 底稿灰底鎖定設定 — [${esc(mc.code)}] ${esc(mc.name)}</h3>
           <button type="button" class="modal-close" onclick="closeModal()">✕</button>
         </div>
         <div class="modal-body">
-          <div style="font-size:12px; color:#64748b;">輸入文字即鎖定為灰底免檢（例如：故障、停用、免檢）；清空即刪除灰底並恢復正常可檢核。</div>
+          <div style="font-size:12px; color:#64748b;">輸入文字即鎖定為灰底免檢（例如：故障、停用、免檢）；清空即恢復正常可檢核。</div>
           ${sh.items.map(it => `
             <div class="edit-row">
               <span style="flex:1; font-size:12px; font-weight:700;">${esc(it.text)}</span>
@@ -3048,7 +2843,7 @@
 
     function finishLockEdit() {
       closeModal();
-      scheduleCloudSave();
+      scheduleCloudSave(false);
       renderAll();
       showToast("✅ 已更新灰底鎖定設定");
     }
@@ -3058,7 +2853,7 @@
     }
 
     // =========================================================================
-    // 11. A4 橫向成冊預覽與列印（含完成日期標記）
+    // 11. A4 橫向成冊預覽與列印
     // =========================================================================
     function openPrintBooklet() {
       const wrap = document.getElementById("print-sheets-wrap");
@@ -3159,10 +2954,6 @@
       document.getElementById("app-root").style.display = "none";
       document.getElementById("printView").classList.add("active");
       window.scrollTo(0, 0);
-
-      setTimeout(() => {
-        try { window.print(); } catch (e) {}
-      }, 300);
     }
 
     function closePrintView() {
